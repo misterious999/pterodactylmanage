@@ -1,6 +1,6 @@
 // zeroix-gatekeeper - Proxy aman ke Pterodactyl Application API
 // API key disimpan di Cloudflare: Settings -> Variables and Secrets (PRVT_API, PUB_API, PUB_V2_API)
-// + endpoint /pay/* untuk pembayaran QRIS toko (secret RAFLYSHOP_PAY_KEY)
+// + endpoint /pay/* untuk pembayaran QRIS toko via JagoBayar API (secret JAGOBAYAR_LIVE_KEY / JAGOBAYAR_SANDBOX_KEY)
 
 // Website yang boleh memakai Worker ini
 const ALLOWED_ORIGINS = [
@@ -111,7 +111,7 @@ function fromB64url(str) {
 }
 
 async function authKey(env) {
-    const secret = env.AUTH_SECRET || env.FIREBASE_SECRET || env.RAFLYSHOP_PAY_KEY || '';
+    const secret = env.AUTH_SECRET || env.FIREBASE_SECRET || getPayKey(env) || '';
     if (!secret) throw new Error('AUTH_SECRET belum diisi di Cloudflare Worker');
     return crypto.subtle.importKey('raw', txtEnc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 }
@@ -129,7 +129,7 @@ async function signSession(env, sess) {
 }
 
 async function pendingAesKey(env, usage) {
-    const secret = env.AUTH_SECRET || env.FIREBASE_SECRET || env.RAFLYSHOP_PAY_KEY || '';
+    const secret = env.AUTH_SECRET || env.FIREBASE_SECRET || getPayKey(env) || '';
     if (!secret) throw new Error('AUTH_SECRET belum diisi di Cloudflare Worker');
     const digest = await crypto.subtle.digest('SHA-256', txtEnc.encode('pending:' + secret));
     return crypto.subtle.importKey('raw', digest, { name: 'AES-GCM' }, false, [usage]);
@@ -567,6 +567,12 @@ export default {
     // Pembungkus: error tak-terduga dijawab sebagai JSON + CORS (bukan halaman
     // Error 1101 Cloudflare tanpa CORS yang di browser tampil "Failed to fetch").
     async fetch(request, env) {
+        const pathname = new URL(request.url).pathname;
+        // Webhook server-to-server JagoBayar tidak membawa header Origin browser; verifikasi dilakukan via X-Signature HMAC-SHA256.
+        if (pathname === '/pay/webhook') {
+            return coreGateway(request, env, '', {}).catch((z) =>
+                reply('Kesalahan internal server. Coba beberapa saat lagi. (' + String(z && z.message || z).slice(0, 100) + ')', 500, {}));
+        }
         const origin = request.headers.get('Origin') || '';
         if (!ALLOWED_ORIGINS.includes(origin)) {
             return reply('Forbidden origin', 403, {});
@@ -589,7 +595,7 @@ async function coreGateway(request, env, origin, cors) {
             return reply('Method not allowed', 405, cors);
         }
 
-        // Pembayaran QRIS toko (store.html) -> RaflyShop Payment
+        // Pembayaran QRIS toko (store.html) -> JagoBayar API
         const pathname = new URL(request.url).pathname;
         if (pathname === '/status/nodes' && request.method === 'GET') {
             return handleNodeStatus(env, cors);
@@ -712,17 +718,40 @@ async function scheduledHandler(event, env, ctx) {
 }
 
 // ==========================================
-// PEMBAYARAN QRIS (RaflyShop Payment) untuk store.html
-//   Secret key disimpan di Cloudflare: Settings -> Variables and Secrets (RAFLYSHOP_PAY_KEY)
+// PEMBAYARAN QRIS (JagoBayar Payment API) untuk store.html
+//   Dokumentasi: https://jagobayar.id/docs (Base URL: https://jagobayar.id/api/v1)
+//   Variables/Secrets opsional di Cloudflare: JAGOBAYAR_MODE ('live'|'sandbox'),
+//   JAGOBAYAR_LIVE_KEY, JAGOBAYAR_SANDBOX_KEY, JAGOBAYAR_WEBHOOK_SECRET
 //   Harga diambil dari Firebase store_products di sini, bukan dari browser, supaya tidak bisa diubah pembeli.
-//   Order dicatat di Firebase store_orders/{nexpay_transaction_id}
+//   Order dicatat di Firebase store_orders/{order_id}
 // ==========================================
-// Catatan: docs.html menulis /charge/..., tapi endpoint aslinya ada di /api/charge/...
-const PAY_API = 'https://raflyshop.officialteam.my.id/api';
-const NEX_ID = /^NEX-[A-Za-z0-9-]{1,64}$/;
+const PAY_API = 'https://jagobayar.id/api/v1';
+const DEFAULT_JAGOBAYAR_LIVE_KEY = 'byr_live_c535d1ffba5966a114e83c4637eb3fac8bd02203';
+const DEFAULT_JAGOBAYAR_SANDBOX_KEY = 'byr_test_6d6071a1204c7713b625891f15ebde231a5d9eed';
+const ORDER_ID_RE = /^(?:ord_[A-Za-z0-9_-]{4,80}|NEX-[A-Za-z0-9-]{1,64})$/;
+const PAID_STATUSES = ['paid', 'settlement', 'success', 'completed'];
 
-// Status asli dari gateway: pending, settlement, cancelled, expired (docs menulis "cancel")
+// Status asli JagoBayar: pending, paid, expired, cancelled
 const payStatus = (data) => String(data?.status || '').toLowerCase();
+
+function isSandboxMode(env) {
+    const m = String(env.JAGOBAYAR_MODE || env.PAY_MODE || 'live').trim().toLowerCase();
+    return m === 'sandbox' || m === 'test';
+}
+
+function getPayKey(env, forceSandbox = null) {
+    const sandbox = forceSandbox !== null ? Boolean(forceSandbox) : isSandboxMode(env);
+    if (sandbox) {
+        return String(env.JAGOBAYAR_SANDBOX_KEY || env.JAGOBAYAR_TEST_KEY || DEFAULT_JAGOBAYAR_SANDBOX_KEY).trim();
+    }
+    return String(env.JAGOBAYAR_LIVE_KEY || env.JAGOBAYAR_KEY || env.JAGOBAYAR_API_KEY || DEFAULT_JAGOBAYAR_LIVE_KEY).trim();
+}
+
+function generateReferenceId(prefix = 'INV') {
+    const ts = Date.now().toString(36).toUpperCase();
+    const rnd = toHex(crypto.getRandomValues(new Uint8Array(3))).toUpperCase();
+    return `${prefix}-${ts}-${rnd}`.slice(0, 64);
+}
 
 async function firebaseRest(env, path, method = 'GET', body) {
     const auth = env.FIREBASE_SECRET ? `?auth=${env.FIREBASE_SECRET}` : '';
@@ -735,22 +764,57 @@ async function firebaseRest(env, path, method = 'GET', body) {
     return res.json();
 }
 
-async function payApi(env, endpoint, body) {
-    const res = await fetch(`${PAY_API}${endpoint}`, {
-        method: 'POST',
-        headers: {
-            'Authorization': `Bearer ${env.RAFLYSHOP_PAY_KEY}`,
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(body),
+function formatJagoBayarError(status, result) {
+    const code = String(result?.code || '').trim();
+    const rawMsg = String(result?.error || result?.message || '').trim();
+    if (code === 'qris_not_set' || code === 'detector_inactive') {
+        return new PayError(rawMsg || 'Pembayaran QRIS merchant belum aktif atau sesi detektor kedaluwarsa. Hubungi Admin.', 503);
+    }
+    if (code === 'subscription_expired' || status === 402) {
+        return new PayError('Layanan payment gateway merchant sedang tidak aktif. Hubungi Admin.', 503);
+    }
+    if (code === 'busy' || code === 'amount_in_use') {
+        return new PayError('Semua variasi nominal sedang dipakai transaksi lain. Tunggu sebentar lalu coba lagi.', 503);
+    }
+    if (code === 'rate_limited' || status === 429) {
+        return new PayError('Permintaan terlalu cepat, tunggu beberapa detik lalu coba lagi.', 429);
+    }
+    if (code === 'invalid_api_key' || code === 'missing_api_key' || status === 401) {
+        return new PayError('Konfigurasi API key JagoBayar tidak valid.', 502);
+    }
+    if (code === 'invalid_status' || status === 409) {
+        return new PayError(rawMsg || 'Status tagihan sudah tidak dapat diubah.', 409);
+    }
+    return new PayError(rawMsg || `JagoBayar API error (${status})`, status >= 400 && status < 500 ? status : 502);
+}
+
+async function payApi(env, endpoint, body = undefined, method = 'POST', forceSandbox = null) {
+    const apiKey = getPayKey(env, forceSandbox);
+    if (!apiKey) throw new PayError('Payment key JagoBayar belum diisi di Worker.', 500);
+    const headers = {
+        'Authorization': `Bearer ${apiKey}`,
+        'Accept': 'application/json',
+    };
+    const init = {
+        method,
+        headers,
         redirect: 'manual', // jangan ikuti redirect, supaya key tidak terbawa ke domain lain
-    });
+    };
+    if (body !== undefined && method !== 'GET') {
+        headers['Content-Type'] = 'application/json';
+        init.body = JSON.stringify(body);
+    }
+    const res = await fetch(`${PAY_API}${endpoint}`, init);
     let result = null;
     try { result = await res.json(); } catch {}
-    if (!res.ok || !result?.success || !result.data) {
-        throw new Error(result?.message || `Payment gateway error ${res.status}`);
+    if (res.ok && result?.success === true && result.data) {
+        return result.data;
     }
-    return result.data;
+    // GET /me mengembalikan metadata merchant langsung di root JSON tanpa wrapper { success, data }
+    if (res.ok && result && !result.error && (endpoint === '/me' || result.merchant_name)) {
+        return result;
+    }
+    throw formatJagoBayarError(res.status, result);
 }
 
 // Error dengan HTTP status, pesannya aman ditampilkan ke pembeli
@@ -760,12 +824,31 @@ class PayError extends Error {
 
 // Tanda tangan order dibuat Worker saat tagihan dibuat. Firebase bisa ditulis dari browser,
 // jadi order tanpa tanda tangan yang cocok tidak boleh dipakai untuk membuat panel.
-async function signOrder(env, nexId, productId, amount, extra = '') {
+async function signOrder(env, orderId, productId, amount, extra = '', forceSandbox = null) {
     const enc = new TextEncoder();
-    const key = await crypto.subtle.importKey('raw', enc.encode(env.RAFLYSHOP_PAY_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    const payload = extra ? `${nexId}|${productId}|${amount}|${extra}` : `${nexId}|${productId}|${amount}`;
+    const payKey = getPayKey(env, forceSandbox);
+    const key = await crypto.subtle.importKey('raw', enc.encode(payKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const payload = extra ? `${orderId}|${productId}|${amount}|${extra}` : `${orderId}|${productId}|${amount}`;
     const sig = await crypto.subtle.sign('HMAC', key, enc.encode(payload));
     return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function constantTimeEqualHex(a, b) {
+    const sa = String(a || '').toLowerCase();
+    const sb = String(b || '').toLowerCase();
+    if (!sa || sa.length !== sb.length) return false;
+    let diff = 0;
+    for (let i = 0; i < sa.length; i++) {
+        diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+    }
+    return diff === 0;
+}
+
+async function verifyWebhookSignature(rawBody, signatureHex, secret) {
+    if (!secret || !signatureHex) return false;
+    const key = await crypto.subtle.importKey('raw', txtEnc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const mac = toHex(await crypto.subtle.sign('HMAC', key, txtEnc.encode(rawBody)));
+    return constantTimeEqualHex(signatureHex, mac);
 }
 
 function normalizePhoneDigits(raw) {
@@ -899,17 +982,80 @@ async function findRenewTarget(env, targetType, mode, username) {
 }
 
 async function handlePayment(pathname, request, env, cors) {
-    if (request.method !== 'POST') return reply('Method not allowed', 405, cors);
-    if (!env.RAFLYSHOP_PAY_KEY) return reply('Payment key not configured in Worker', 500, cors);
-
-    let input;
-    try { input = await request.json(); } catch { return reply('Invalid JSON', 400, cors); }
     const ok200 = (data) => new Response(JSON.stringify({ success: true, data }), {
         status: 200,
         headers: { 'Content-Type': 'application/json', ...cors },
     });
 
     try {
+        // ---------- STATUS KONEKSI MERCHANT JAGOBAYAR ----------
+        if (pathname === '/pay/me' && request.method === 'GET') {
+            if (!getPayKey(env)) return reply('Payment key JagoBayar belum dikonfigurasi di Worker', 500, cors);
+            const me = await payApi(env, '/me', undefined, 'GET');
+            return ok200({
+                project: me.project || null,
+                mode: me.mode || (isSandboxMode(env) ? 'sandbox' : 'live'),
+                merchant_name: me.merchant_name || me.name || '',
+                qris_ready: Boolean(me.qris_ready),
+                pay_method: me.pay_method || null,
+                detector_status: me.detector_status || null,
+                shopee_status: me.shopee_status || null,
+                gopay_status: me.gopay_status || null,
+                plan_active: me.plan_active !== false,
+                plan_until: me.plan_until || null,
+            });
+        }
+
+        // ---------- WEBHOOK JAGOBAYAR (HMAC-SHA256 X-Signature) ----------
+        if (pathname === '/pay/webhook') {
+            if (request.method !== 'POST') return reply('Method not allowed', 405, cors);
+            const rawBody = await request.text();
+            const webhookSecret = String(env.JAGOBAYAR_WEBHOOK_SECRET || '').trim();
+            if (!webhookSecret) return reply('Webhook secret belum dikonfigurasi.', 503, cors);
+
+            const sigHex = request.headers.get('X-Signature') || request.headers.get('x-signature') || '';
+            const validSig = await verifyWebhookSignature(rawBody, sigHex, webhookSecret);
+            if (!validSig) return reply('Invalid webhook signature', 401, cors);
+
+            let payload;
+            try { payload = JSON.parse(rawBody); } catch { return reply('Invalid JSON', 400, cors); }
+            const event = String(payload?.event || request.headers.get('X-Webhook-Event') || '').trim();
+            const data = payload?.data && typeof payload.data === 'object' ? payload.data : null;
+            const orderId = String(data?.id || '').trim();
+            if (event === 'test' || !orderId) {
+                return ok200({ received: true, event: event || 'unknown' });
+            }
+            if (!ORDER_ID_RE.test(orderId)) return reply('ID order webhook tidak valid', 400, cors);
+
+            const existing = await firebaseRest(env, `store_orders/${orderId}`).catch(() => null);
+            if (existing) {
+                const incomingStatus = payStatus(data) || event.replace(/^order\./, '') || existing.status;
+                const curStatus = String(existing.status || '').toLowerCase();
+                // Status akhir (paid / cancelled) tidak diturunkan lagi; order expired tetap bisa menjadi paid
+                const keepExisting =
+                    (PAID_STATUSES.includes(curStatus) && !PAID_STATUSES.includes(incomingStatus)) ||
+                    ((curStatus === 'cancelled' || curStatus === 'cancel') && !PAID_STATUSES.includes(incomingStatus));
+                const nextStatus = keepExisting ? curStatus : incomingStatus;
+                const patch = {
+                    status: nextStatus,
+                    updatedAt: Date.now(),
+                };
+                if (data.receipt_url) patch.receipt_url = data.receipt_url;
+                if (data.issuer) patch.issuer = data.issuer;
+                if (data.paid_by) patch.paid_by = data.paid_by;
+                if (data.transaction_id) patch.transaction_id = data.transaction_id;
+                if (data.paid_at) patch.paid_at = data.paid_at;
+                await firebaseRest(env, `store_orders/${orderId}`, 'PATCH', patch);
+            }
+            return ok200({ received: true, event, orderId });
+        }
+
+        if (request.method !== 'POST') return reply('Method not allowed', 405, cors);
+        if (!getPayKey(env)) return reply('Payment key JagoBayar belum dikonfigurasi di Worker', 500, cors);
+
+        let input;
+        try { input = await request.json(); } catch { return reply('Invalid JSON', 400, cors); }
+
         // ---------- CEK TARGET PERPANJANGAN ----------
         if (pathname === '/pay/renew-check') {
             const target = await findRenewTarget(env, String(input.targetType || 'panel'), String(input.mode || 'private'), input.username);
@@ -949,18 +1095,39 @@ async function handlePayment(pathname, request, env, cors) {
             const mode = targetType === 'role' ? 'website' : (spec?.mode || String(input.mode || 'private'));
             const target = await findRenewTarget(env, targetType, mode, input.username);
 
-            const data = await payApi(env, '/charge/qris', { amount })
-                .catch(e => e.message === 'fetch failed' ? payApi(env, '/charge/qris', { amount }) : Promise.reject(e));
-            const nexId = data.nexpay_transaction_id;
+            const sandbox = isSandboxMode(env);
+            const referenceId = generateReferenceId('RNW');
+            const payload = {
+                amount,
+                reference_id: referenceId,
+                description: `Perpanjang ${product.nama || productId} (${target.username})`.slice(0, 120),
+                customer_name: String(target.username || '').slice(0, 64),
+                return_url: 'https://zeroixdarkmarket.web.id/store',
+                metadata: { order_type: 'renew', product_id: productId, target_type: target.targetType, mode: target.mode, username: target.username },
+            };
+            const data = await payApi(env, '/orders', payload, 'POST', sandbox);
+            const nexId = String(data.id || '');
+            if (!ORDER_ID_RE.test(nexId)) throw new PayError('ID order gateway tidak valid.', 502);
+
+            const chargeAmount = Number(data.total ?? data.amount ?? amount);
+            const uniqueCode = Number(data.unique_code || 0);
+            const isTestOrder = Boolean(data.test ?? sandbox);
+            const invoice = String(data.reference_id || referenceId);
             const renewTag = `${target.targetType}:${target.mode}:${target.username}`;
             const order = {
                 orderType: 'renew',
                 productId,
                 productName: `Perpanjang: ${product.nama || '-'}`,
-                amount: data.amount,
-                fee: data.fee ?? null,
-                invoice: data.merchant_order_id,
+                baseAmount: amount,
+                amount: chargeAmount,
+                total: chargeAmount,
+                unique_code: uniqueCode,
+                fee: uniqueCode,
+                test: isTestOrder,
+                invoice,
                 status: payStatus(data) || 'pending',
+                checkout_url: data.checkout_url || null,
+                receipt_url: data.receipt_url || null,
                 expiresAt: data.expires_at || null,
                 createdAt: Date.now(),
                 renewTarget: {
@@ -970,19 +1137,27 @@ async function handlePayment(pathname, request, env, cors) {
                     uid: target.uid || null,
                     pteroUserId: target.pteroUserId || null,
                 },
-                sig: await signOrder(env, nexId, productId, data.amount, renewTag),
+                sig: await signOrder(env, nexId, productId, chargeAmount, renewTag, isTestOrder),
             };
             await firebaseRest(env, `store_orders/${nexId}`, 'PUT', order);
             return ok200({
                 orderType: 'renew',
                 nexpay_transaction_id: nexId,
+                id: nexId,
                 invoice: order.invoice,
                 productName: order.productName,
-                amount: order.amount,
+                baseAmount: amount,
+                amount: chargeAmount,
+                total: chargeAmount,
+                unique_code: uniqueCode,
+                test: isTestOrder,
                 status: order.status,
                 renewTarget: order.renewTarget,
-                qr_string: data.qr_string,
-                qr_image: data.qr_image,
+                qr_string: data.qris_string || data.qr_string || '',
+                qr_image: data.qr_image_url || data.qr_image || '',
+                qr_image_url: data.qr_image_url || data.qr_image || '',
+                checkout_url: order.checkout_url,
+                receipt_url: order.receipt_url,
                 expires_at: order.expiresAt,
             });
         }
@@ -1001,12 +1176,20 @@ async function handlePayment(pathname, request, env, cors) {
 
             const [nexId, order] = entry;
             let status = order.status;
-            if (status === 'pending') {
-                const live = await payApi(env, '/charge/status', { nexpay_transaction_id: nexId }).catch(() => null);
+            let receiptUrl = order.receipt_url || null;
+            if (status === 'pending' || status === 'expired') {
+                const live = await payApi(env, `/orders/${encodeURIComponent(nexId)}`, undefined, 'GET', Boolean(order.test)).catch(() => null);
                 const liveStatus = live ? payStatus(live) : '';
+                if (live?.receipt_url) receiptUrl = live.receipt_url;
                 if (liveStatus && liveStatus !== status) {
                     status = liveStatus;
-                    await firebaseRest(env, `store_orders/${nexId}`, 'PATCH', { status, updatedAt: Date.now() }).catch(() => {});
+                    const patch = { status, updatedAt: Date.now() };
+                    if (live?.receipt_url) patch.receipt_url = live.receipt_url;
+                    if (live?.issuer) patch.issuer = live.issuer;
+                    if (live?.paid_by) patch.paid_by = live.paid_by;
+                    if (live?.transaction_id) patch.transaction_id = live.transaction_id;
+                    if (live?.paid_at) patch.paid_at = live.paid_at;
+                    await firebaseRest(env, `store_orders/${nexId}`, 'PATCH', patch).catch(() => {});
                 }
             }
 
@@ -1018,10 +1201,15 @@ async function handlePayment(pathname, request, env, cors) {
                 }
                 return ok200({
                     nexpay_transaction_id: nexId,
+                    id: nexId,
                     invoice: order.invoice,
                     productId: order.productId,
                     productName: order.productName,
-                    amount: order.amount,
+                    amount: Number(order.total ?? order.amount),
+                    total: Number(order.total ?? order.amount),
+                    unique_code: Number(order.unique_code || 0),
+                    test: Boolean(order.test),
+                    receipt_url: receiptUrl,
                     status,
                     orderType: order.orderType || 'new',
                     renewTarget: order.renewTarget || null,
@@ -1032,10 +1220,16 @@ async function handlePayment(pathname, request, env, cors) {
 
             return ok200({
                 nexpay_transaction_id: nexId,
+                id: nexId,
                 invoice: order.invoice,
                 productId: order.productId,
                 productName: order.productName,
-                amount: order.amount,
+                amount: Number(order.total ?? order.amount),
+                total: Number(order.total ?? order.amount),
+                unique_code: Number(order.unique_code || 0),
+                test: Boolean(order.test),
+                receipt_url: receiptUrl,
+                checkout_url: order.checkout_url || null,
                 status,
                 orderType: order.orderType || 'new',
                 renewTarget: order.renewTarget || null,
@@ -1051,7 +1245,7 @@ async function handlePayment(pathname, request, env, cors) {
             const productId = String(input.productId || '');
             if (!/^[A-Za-z0-9_-]{1,128}$/.test(productId)) return reply('Produk tidak valid', 400, cors);
             const product = await firebaseRest(env, `store_products/${productId}`);
-            const amount = parseInt(product?.harga);
+            const amount = parseInt(product?.harga, 10);
             if (!product || !(amount > 0)) return reply('Produk tidak ditemukan', 404, cors);
 
             // Validasi data panel & cek username + kapasitas node sebelum membuat tagihan QRIS
@@ -1106,20 +1300,42 @@ async function handlePayment(pathname, request, env, cors) {
                 }
             }
 
-            // Gateway kadang membalas "fetch failed" (gangguan di sisi mereka), coba sekali lagi
-            const data = await payApi(env, '/charge/qris', { amount })
-                .catch(e => e.message === 'fetch failed' ? payApi(env, '/charge/qris', { amount }) : Promise.reject(e));
-            const nexId = data.nexpay_transaction_id;
+            const sandbox = isSandboxMode(env);
+            const referenceId = generateReferenceId('INV');
+            const payload = {
+                amount,
+                reference_id: referenceId,
+                description: `Pembelian ${product.nama || productId}`.slice(0, 120),
+                return_url: 'https://zeroixdarkmarket.web.id/store',
+                metadata: { order_type: 'new', product_id: productId },
+            };
+            if (prefillClean?.username) {
+                payload.customer_name = String(prefillClean.username).slice(0, 64);
+            }
+            const data = await payApi(env, '/orders', payload, 'POST', sandbox);
+            const nexId = String(data.id || '');
+            if (!ORDER_ID_RE.test(nexId)) throw new PayError('ID order gateway tidak valid.', 502);
+
+            const chargeAmount = Number(data.total ?? data.amount ?? amount);
+            const uniqueCode = Number(data.unique_code || 0);
+            const isTestOrder = Boolean(data.test ?? sandbox);
+            const invoice = String(data.reference_id || referenceId);
             const order = {
                 productId,
                 productName: product.nama || '-',
-                amount: data.amount,
-                fee: data.fee ?? null,
-                invoice: data.merchant_order_id,
+                baseAmount: amount,
+                amount: chargeAmount,
+                total: chargeAmount,
+                unique_code: uniqueCode,
+                fee: uniqueCode,
+                test: isTestOrder,
+                invoice,
                 status: payStatus(data) || 'pending',
+                checkout_url: data.checkout_url || null,
+                receipt_url: data.receipt_url || null,
                 expiresAt: data.expires_at || null,
                 createdAt: Date.now(),
-                sig: await signOrder(env, nexId, productId, data.amount),
+                sig: await signOrder(env, nexId, productId, chargeAmount, '', isTestOrder),
             };
             if (prefillClean) {
                 order.pendingData = await encryptPendingInput(env, prefillClean);
@@ -1127,21 +1343,29 @@ async function handlePayment(pathname, request, env, cors) {
             await firebaseRest(env, `store_orders/${nexId}`, 'PUT', order);
             return ok200({
                 nexpay_transaction_id: nexId,
+                id: nexId,
                 invoice: order.invoice,
                 productName: order.productName,
-                amount: order.amount,
+                baseAmount: amount,
+                amount: chargeAmount,
+                total: chargeAmount,
+                unique_code: uniqueCode,
+                test: isTestOrder,
                 status: order.status,
                 hasPrefill: Boolean(prefillClean),
-                qr_string: data.qr_string,
-                qr_image: data.qr_image, // URL gambar QR (.jpg) dari gateway
+                qr_string: data.qris_string || data.qr_string || '',
+                qr_image: data.qr_image_url || data.qr_image || '',
+                qr_image_url: data.qr_image_url || data.qr_image || '',
+                checkout_url: order.checkout_url,
+                receipt_url: order.receipt_url,
                 expires_at: order.expiresAt,
             });
         }
 
-        // ---------- CEK STATUS / BATALKAN / BUAT PANEL / PERPANJANG ----------
-        if (!['/pay/status', '/pay/cancel', '/pay/provision', '/pay/renew-apply'].includes(pathname)) return reply('Not found', 404, cors);
-        const nexId = String(input.nexpay_transaction_id || '');
-        if (!NEX_ID.test(nexId)) return reply('ID transaksi tidak valid', 400, cors);
+        // ---------- CEK STATUS / BATALKAN / SIMULASI SANDBOX / BUAT PANEL / PERPANJANG ----------
+        if (!['/pay/status', '/pay/cancel', '/pay/simulate', '/pay/provision', '/pay/renew-apply'].includes(pathname)) return reply('Not found', 404, cors);
+        const nexId = String(input.nexpay_transaction_id || input.order_id || input.id || '');
+        if (!ORDER_ID_RE.test(nexId)) return reply('ID transaksi tidak valid', 400, cors);
         const order = await firebaseRest(env, `store_orders/${nexId}`);
         if (!order) return reply('Order tidak ditemukan', 404, cors);
 
@@ -1153,17 +1377,92 @@ async function handlePayment(pathname, request, env, cors) {
             return ok200(await provisionPanel(env, nexId, order, input));
         }
 
-        // Sudah final (lunas/batal), tidak perlu tanya gateway lagi
-        if (order.status !== 'pending') {
-            return ok200({ nexpay_transaction_id: nexId, invoice: order.invoice, status: order.status });
+        const isTestOrder = Boolean(order.test);
+        if (pathname === '/pay/simulate') {
+            if (!isSandboxMode(env) || !isTestOrder) {
+                return reply('Simulasi pembayaran hanya tersedia untuk order mode Sandbox.', 403, cors);
+            }
+            if (order.status !== 'pending') {
+                return ok200({
+                    nexpay_transaction_id: nexId,
+                    id: nexId,
+                    invoice: order.invoice,
+                    status: order.status,
+                    receipt_url: order.receipt_url || null,
+                    checkout_url: order.checkout_url || null,
+                    test: isTestOrder,
+                });
+            }
+            const data = await payApi(env, `/orders/${encodeURIComponent(nexId)}/simulate`, {}, 'POST', true);
+            const status = payStatus(data) || 'paid';
+            const patch = { status, updatedAt: Date.now() };
+            if (data.receipt_url) patch.receipt_url = data.receipt_url;
+            if (data.issuer) patch.issuer = data.issuer;
+            if (data.paid_by) patch.paid_by = data.paid_by;
+            if (data.transaction_id) patch.transaction_id = data.transaction_id;
+            if (data.paid_at) patch.paid_at = data.paid_at;
+            await firebaseRest(env, `store_orders/${nexId}`, 'PATCH', patch);
+            return ok200({
+                nexpay_transaction_id: nexId,
+                id: nexId,
+                invoice: order.invoice,
+                status,
+                total: Number(data.total ?? order.total ?? order.amount),
+                unique_code: Number(data.unique_code ?? order.unique_code ?? 0),
+                receipt_url: data.receipt_url || order.receipt_url || null,
+                checkout_url: data.checkout_url || order.checkout_url || null,
+                test: isTestOrder,
+            });
+        }
+        if (pathname === '/pay/cancel') {
+            if (order.status !== 'pending') {
+                return ok200({ nexpay_transaction_id: nexId, id: nexId, invoice: order.invoice, status: order.status });
+            }
+            const data = await payApi(env, `/orders/${encodeURIComponent(nexId)}/cancel`, {}, 'POST', isTestOrder);
+            const status = payStatus(data) || 'cancelled';
+            if (status !== order.status) {
+                await firebaseRest(env, `store_orders/${nexId}`, 'PATCH', { status, updatedAt: Date.now() });
+            }
+            return ok200({ nexpay_transaction_id: nexId, id: nexId, invoice: order.invoice, status });
         }
 
-        const data = await payApi(env, pathname === '/pay/status' ? '/charge/status' : '/charge/cancel', { nexpay_transaction_id: nexId });
-        const status = payStatus(data) || order.status;
-        if (status !== order.status) {
-            await firebaseRest(env, `store_orders/${nexId}`, 'PATCH', { status, updatedAt: Date.now() });
+        // /pay/status: JagoBayar memungkinkan order expired berubah menjadi paid bila ditandai manual oleh seller
+        if (PAID_STATUSES.includes(order.status) || order.status === 'cancelled' || order.status === 'cancel') {
+            return ok200({
+                nexpay_transaction_id: nexId,
+                id: nexId,
+                invoice: order.invoice,
+                status: order.status,
+                total: Number(order.total ?? order.amount),
+                unique_code: Number(order.unique_code || 0),
+                receipt_url: order.receipt_url || null,
+                checkout_url: order.checkout_url || null,
+                test: isTestOrder,
+            });
         }
-        return ok200({ nexpay_transaction_id: nexId, invoice: order.invoice, status });
+
+        const data = await payApi(env, `/orders/${encodeURIComponent(nexId)}`, undefined, 'GET', isTestOrder);
+        const status = payStatus(data) || order.status;
+        if (status !== order.status || (data.receipt_url && data.receipt_url !== order.receipt_url)) {
+            const patch = { status, updatedAt: Date.now() };
+            if (data.receipt_url) patch.receipt_url = data.receipt_url;
+            if (data.issuer) patch.issuer = data.issuer;
+            if (data.paid_by) patch.paid_by = data.paid_by;
+            if (data.transaction_id) patch.transaction_id = data.transaction_id;
+            if (data.paid_at) patch.paid_at = data.paid_at;
+            await firebaseRest(env, `store_orders/${nexId}`, 'PATCH', patch);
+        }
+        return ok200({
+            nexpay_transaction_id: nexId,
+            id: nexId,
+            invoice: order.invoice,
+            status,
+            total: Number(data.total ?? order.total ?? order.amount),
+            unique_code: Number(data.unique_code ?? order.unique_code ?? 0),
+            receipt_url: data.receipt_url || order.receipt_url || null,
+            checkout_url: data.checkout_url || order.checkout_url || null,
+            test: isTestOrder,
+        });
     } catch (error) {
         return reply(error.message, error.status || 502, cors);
     }
@@ -1177,7 +1476,6 @@ async function handlePayment(pathname, request, env, cors) {
 // ==========================================
 const PANEL_DAYS = 30;
 const PANEL_AUTHOR = 'admin';
-const PAID_STATUSES = ['settlement', 'paid', 'success', 'completed'];
 const DEPLOY = { locationId: 1, nestId: 5 }; // sama dengan GlobalConfig.getDefaultDeploy()
 const EGG_IMAGES = { 15: 'ghcr.io/parkervcp/yolks:nodejs_20', 20: 'ghcr.io/parkervcp/yolks:python_3.9' };
 // Sama persis dengan startup di manage_ptero_users.html
@@ -1191,14 +1489,17 @@ async function applyRenewalOrder(env, nexId, order) {
     }
     const rt = order.renewTarget;
     const renewTag = `${rt.targetType}:${rt.mode}:${rt.username}`;
-    if (!order.sig || order.sig !== await signOrder(env, nexId, order.productId, order.amount, renewTag)) {
+    const isTestOrder = Boolean(order.test);
+    const expectedTotal = Number(order.total ?? order.amount);
+    if (!order.sig || order.sig !== await signOrder(env, nexId, order.productId, expectedTotal, renewTag, isTestOrder)) {
         throw new PayError('Order perpanjangan tidak valid.', 403);
     }
 
-    const pay = await payApi(env, '/charge/status', { nexpay_transaction_id: nexId });
-    if (!PAID_STATUSES.includes(payStatus(pay)) || Number(pay.amount) !== Number(order.amount)) {
+    const pay = await payApi(env, `/orders/${encodeURIComponent(nexId)}`, undefined, 'GET', isTestOrder);
+    if (!PAID_STATUSES.includes(payStatus(pay)) || Number(pay.total ?? pay.amount) !== expectedTotal) {
         throw new PayError('Pembayaran belum terverifikasi lunas.', 402);
     }
+    const receiptUrl = pay.receipt_url || order.receipt_url || null;
 
     await claimProvision(env, nexId);
     const now = Date.now();
@@ -1214,11 +1515,12 @@ async function applyRenewalOrder(env, nexId, order) {
                 username: target.username,
                 role: target.role,
                 loginUrl: WEB_LOGIN_URL,
+                receiptUrl,
                 createdAt: now,
                 expiredAt: newExpiredAt,
             };
             const pesan = `Toko: perpanjangan lisensi website ${target.username} (+${PANEL_DAYS} hari) lunas, invoice ${order.invoice}. Expired baru ${tanggalWIB(newExpiredAt)}.`;
-            await firebaseRest(env, '', 'PATCH', {
+            const patch = {
                 [`users/${target.uid}/expiredAt`]: newExpiredAt,
                 [`users/${target.uid}/expiredStatus`]: 'active',
                 [`users/${target.uid}/expiredNote`]: `Perpanjangan otomatis ${PANEL_DAYS} Hari via QRIS (${order.invoice}).`,
@@ -1228,7 +1530,13 @@ async function applyRenewalOrder(env, nexId, order) {
                 [`store_orders/${nexId}/status`]: payStatus(pay),
                 [`activity_logs/store_${now}`]: { uid: 'system', username: 'Toko Otomatis', role: 'system', action: pesan, timestamp: now },
                 [`notifikasi/${now}_toko`]: { tipe: 'toko', pesan, maker: PANEL_AUTHOR, timestamp: now },
-            });
+            };
+            if (receiptUrl) patch[`store_orders/${nexId}/receipt_url`] = receiptUrl;
+            if (pay.issuer) patch[`store_orders/${nexId}/issuer`] = pay.issuer;
+            if (pay.paid_by) patch[`store_orders/${nexId}/paid_by`] = pay.paid_by;
+            if (pay.transaction_id) patch[`store_orders/${nexId}/transaction_id`] = pay.transaction_id;
+            if (pay.paid_at) patch[`store_orders/${nexId}/paid_at`] = pay.paid_at;
+            await firebaseRest(env, '', 'PATCH', patch);
             return { ...result, productName: order.productName, invoice: order.invoice };
         }
 
@@ -1271,12 +1579,18 @@ async function applyRenewalOrder(env, nexId, order) {
             mode: rt.mode,
             panelUrl: `https://${panel.host}`,
             serversCount: servers.length,
+            receiptUrl,
             createdAt: now,
             expiredAt: newExpiredAt,
         };
         const pesan = `[${rt.mode}] Toko: perpanjangan panel ${target.username} (+${PANEL_DAYS} hari, ${servers.length} server dipulihkan) lunas, invoice ${order.invoice}. Expired baru ${tanggalWIB(newExpiredAt)}.`;
         updates[`store_orders/${nexId}/provision`] = { status: 'done', ...result };
         updates[`store_orders/${nexId}/status`] = payStatus(pay);
+        if (receiptUrl) updates[`store_orders/${nexId}/receipt_url`] = receiptUrl;
+        if (pay.issuer) updates[`store_orders/${nexId}/issuer`] = pay.issuer;
+        if (pay.paid_by) updates[`store_orders/${nexId}/paid_by`] = pay.paid_by;
+        if (pay.transaction_id) updates[`store_orders/${nexId}/transaction_id`] = pay.transaction_id;
+        if (pay.paid_at) updates[`store_orders/${nexId}/paid_at`] = pay.paid_at;
         updates[`activity_logs/store_${now}`] = { uid: 'system', username: 'Toko Otomatis', role: 'system', action: pesan, timestamp: now };
         updates[`notifikasi/${now}_toko`] = { tipe: 'toko', pesan, maker: PANEL_AUTHOR, timestamp: now };
 
@@ -1473,7 +1787,8 @@ async function claimProvision(env, nexId) {
 
 async function provisionPanel(env, nexId, order, input) {
     // 1. Order harus asli dari Worker ini dan produknya bisa diproses otomatis
-    if (!order.sig || order.sig !== await signOrder(env, nexId, order.productId, order.amount)) {
+    const isTestOrder = Boolean(order.test);
+    if (!order.sig || order.sig !== await signOrder(env, nexId, order.productId, order.amount, '', isTestOrder)) {
         throw new PayError('Order tidak valid.', 403);
     }
     const product = await firebaseRest(env, `store_products/${order.productId}`);
@@ -1494,16 +1809,28 @@ async function provisionPanel(env, nexId, order, input) {
     }
     const { username, password, serverName, phone, eggId } = validateProvisionFields(spec, rawInput);
 
-    // 3. Cek ulang ke gateway, jangan percaya status di Firebase
-    const pay = await payApi(env, '/charge/status', { nexpay_transaction_id: nexId });
-    if (!PAID_STATUSES.includes(payStatus(pay)) || Number(pay.amount) !== Number(order.amount)) {
+    // 3. Cek ulang ke JagoBayar API, jangan percaya status di Firebase
+    const pay = await payApi(env, `/orders/${encodeURIComponent(nexId)}`, undefined, 'GET', isTestOrder);
+    const expectedTotal = Number(order.total ?? order.amount);
+    const gatewayTotal = Number(pay.total ?? pay.amount);
+    if (!PAID_STATUSES.includes(payStatus(pay)) || gatewayTotal !== expectedTotal) {
         throw new PayError('Pembayaran belum terverifikasi lunas.', 402);
     }
+    const receiptUrl = pay.receipt_url || order.receipt_url || order.receiptUrl || null;
 
     await claimProvision(env, nexId);
     if (spec.type === 'role') {
         try {
-            return await buatAkunWebsite(env, nexId, order, spec, { username, password, phone });
+            const roleRes = await buatAkunWebsite(env, nexId, order, spec, { username, password, phone });
+            await firebaseRest(env, `store_orders/${nexId}`, 'PATCH', {
+                status: payStatus(pay),
+                ...(receiptUrl ? { receiptUrl, receipt_url: receiptUrl } : {}),
+                ...(pay.issuer ? { issuer: pay.issuer } : {}),
+                ...(pay.paid_by ? { paidBy: pay.paid_by, paid_by: pay.paid_by } : {}),
+                ...(pay.transaction_id ? { transactionId: pay.transaction_id, transaction_id: pay.transaction_id } : {}),
+                ...(pay.paid_at ? { paidAt: pay.paid_at, paid_at: pay.paid_at } : {}),
+            }).catch(() => {});
+            return { ...roleRes, receiptUrl };
         } catch (error) {
             if (!(error instanceof PayError && error.status === 500)) {
                 await firebaseRest(env, `store_orders/${nexId}/provision`, 'DELETE').catch(() => {});
@@ -1585,12 +1912,18 @@ async function provisionPanel(env, nexId, order, input) {
             userId, serverId: server.attributes.id, mode: spec.mode,
             panelUrl: `https://${panel.host}`,
             ram: parseInt(spec.ram) || 0, disk: parseInt(spec.disk) || 0, cpu: parseInt(spec.cpu) || 0,
+            receiptUrl,
             createdAt, expiredAt,
         };
         await firebaseRest(env, '', 'PATCH', {
             [`ptero_users_expired/${domainKey}/${userId}`]: { expiredAt, username, maker: PANEL_AUTHOR },
             [`store_orders/${nexId}/provision`]: { status: 'done', ...result },
             [`store_orders/${nexId}/status`]: payStatus(pay),
+            ...(receiptUrl ? { [`store_orders/${nexId}/receiptUrl`]: receiptUrl, [`store_orders/${nexId}/receipt_url`]: receiptUrl } : {}),
+            ...(pay.issuer ? { [`store_orders/${nexId}/issuer`]: pay.issuer } : {}),
+            ...(pay.paid_by ? { [`store_orders/${nexId}/paidBy`]: pay.paid_by, [`store_orders/${nexId}/paid_by`]: pay.paid_by } : {}),
+            ...(pay.transaction_id ? { [`store_orders/${nexId}/transactionId`]: pay.transaction_id, [`store_orders/${nexId}/transaction_id`]: pay.transaction_id } : {}),
+            ...(pay.paid_at ? { [`store_orders/${nexId}/paidAt`]: pay.paid_at, [`store_orders/${nexId}/paid_at`]: pay.paid_at } : {}),
             [`store_orders/${nexId}/pendingData`]: null,
             [`activity_logs/store_${createdAt}`]: { uid: 'system', username: 'Toko Otomatis', role: 'system', action: pesan, timestamp: createdAt },
             [`notifikasi/${createdAt}_toko`]: { tipe: 'toko', pesan, maker: PANEL_AUTHOR, timestamp: createdAt },

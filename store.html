@@ -992,7 +992,7 @@
             <div class="lookup-box">
                 <div class="lookup-title"><i class="ri-search-eye-line"></i> Ganti HP / Browser? Lacak Pesanan Kamu</div>
                 <div class="lookup-row">
-                    <input type="text" id="lookupQuery" placeholder="Invoice / ID NEX-..." autocomplete="off">
+                    <input type="text" id="lookupQuery" placeholder="Invoice (INV-...) / ID (ord_...)" autocomplete="off">
                     <input type="tel" id="lookupPhone" placeholder="No. WA (08xxx)" autocomplete="tel">
                     <button type="button" id="btnLookupOrder" onclick="lacakPesananLintasPerangkat()">Lacak</button>
                 </div>
@@ -1068,6 +1068,8 @@
                 <button class="pay-primary" id="payUnlockBtn" hidden>Kirim Invoice ke Owner, lalu Unlock Data Lengkap</button>
                 <button class="pay-primary" id="payCopyBtn" hidden>Salin Data Panel</button>
                 <button class="pay-primary" id="payWaBtn" hidden>Konfirmasi via WhatsApp</button>
+                <button id="payCheckoutBtn" hidden>Buka Halaman Pembayaran</button>
+                <button class="pay-primary" id="paySimulateBtn" hidden>Simulasi Bayar (Sandbox)</button>
                 <button id="payCancelBtn" hidden>Batalkan Pembayaran</button>
                 <button id="payCloseBtn">Tutup</button>
             </div>
@@ -1471,9 +1473,17 @@
                 const idx = list.findIndex(o => o.nexpay_transaction_id === nexId);
                 if (idx >= 0) {
                     list[idx].status = data.status;
+                    if (data.receipt_url) list[idx].receipt_url = data.receipt_url;
+                    if (data.checkout_url) list[idx].checkout_url = data.checkout_url;
+                    if (data.total !== undefined) {
+                        list[idx].total = data.total;
+                        list[idx].amount = data.total;
+                    }
                     simpanRiwayatPesanan(list);
                     if (payOrder && payOrder.nexpay_transaction_id === nexId) {
                         payOrder.status = data.status;
+                        if (data.receipt_url) payOrder.receipt_url = data.receipt_url;
+                        if (data.checkout_url) payOrder.checkout_url = data.checkout_url;
                         simpanPesanan();
                     }
                 }
@@ -1535,7 +1545,7 @@
             const msgEl = document.getElementById('lookupMsg');
             const btn = document.getElementById('btnLookupOrder');
             if (!q) {
-                if (msgEl) msgEl.innerText = 'Masukkan Nomor Invoice (INV-...) atau ID Transaksi (NEX-...).';
+                if (msgEl) msgEl.innerText = 'Masukkan Nomor Invoice (INV-...) atau ID Transaksi (ord_...).';
                 return;
             }
             if (msgEl) msgEl.innerText = '';
@@ -1708,6 +1718,7 @@
                 } else if (isLunas) {
                     statusBadge = `<span class="history-status-badge status-badge-success"><i class="ri-checkbox-circle-fill"></i> Lunas</span>`;
                     actionButtons = `
+                        ${o.receipt_url ? `<a class="btn-hist-action btn-hist-sec" href="${escapeHtml(o.receipt_url)}" target="_blank" rel="noopener"><i class="ri-receipt-line"></i> Struk</a>` : ''}
                         <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${o.nexpay_transaction_id}')">
                             <i class="ri-whatsapp-line"></i> Konfirmasi WA
                         </button>
@@ -1724,6 +1735,13 @@
                     `;
                 } else if (PAY_GAGAL[o.status]) {
                     statusBadge = `<span class="history-status-badge status-badge-failed"><i class="ri-close-circle-fill"></i> ${o.status === 'expired' ? 'Kedaluwarsa' : 'Dibatalkan'}</span>`;
+                    if (o.status === 'expired') {
+                        actionButtons = `
+                            <button type="button" class="btn-hist-action btn-hist-sec" onclick="cekStatusPesananRiwayat('${o.nexpay_transaction_id}', this)">
+                                <i class="ri-refresh-line"></i> Cek Status
+                            </button>
+                        `;
+                    }
                 } else {
                     statusBadge = `<span class="history-status-badge status-badge-wait">${escapeHtml(o.status || '-')}</span>`;
                     actionButtons = `
@@ -1741,7 +1759,7 @@
                                 <div class="history-invoice">Inv: ${escapeHtml(o.invoice || '-')} · ${tglStr}</div>
                             </div>
                             <div style="text-align:right;">
-                                <div class="history-amount">${formatRupiah(o.amount || 0)}</div>
+                                <div class="history-amount">${formatRupiah((o.total ?? o.amount) || 0)}</div>
                                 <div style="margin-top:4px;">${statusBadge}</div>
                             </div>
                         </div>
@@ -1876,6 +1894,8 @@
                 baris('Paket', o.productName);
                 baris('Spesifikasi', specLimit(p));
             }
+            const receiptHref = p.receiptUrl || o.receipt_url || '';
+            if (receiptHref) baris('Struk Pembayaran', 'Lihat Struk JagoBayar', receiptHref);
             baris('Dibuat', tanggalWIB(p.createdAt));
             baris('Expired', tanggalWIB(p.expiredAt));
             baris('Invoice', o.invoice);
@@ -1889,7 +1909,7 @@
         function tampilkanDraft() {
             const d = payDraft;
             if (!d) return;
-            ['payForm', 'payStruk', 'payUnlockBtn', 'payCopyBtn', 'payWaBtn', 'payCancelBtn'].forEach(id => payEl(id).hidden = true);
+            ['payForm', 'payStruk', 'payUnlockBtn', 'payCopyBtn', 'payWaBtn', 'payCheckoutBtn', 'paySimulateBtn', 'payCancelBtn'].forEach(id => payEl(id).hidden = true);
             payEl('payQr').innerHTML = '';
             payEl('payModalTitle').innerText = d.isRole ? 'Isi Data Akun Website' : 'Isi Data Panel';
             payEl('payProduct').innerText = d.produk.nama || 'Produk';
@@ -1920,21 +1940,36 @@
         function tampilkanPesanan() {
             const o = payOrder;
             if (!o) return;
-            ['payForm', 'payStruk', 'payUnlockBtn', 'payCopyBtn', 'payWaBtn', 'payCancelBtn'].forEach(id => payEl(id).hidden = true);
+            ['payForm', 'payStruk', 'payUnlockBtn', 'payCopyBtn', 'payWaBtn', 'payCheckoutBtn', 'paySimulateBtn', 'payCancelBtn'].forEach(id => payEl(id).hidden = true);
             payEl('payWaBtn').innerText = 'Konfirmasi via WhatsApp';
             payEl('payProduct').innerText = o.productName || 'Produk';
-            payEl('payAmount').innerText = formatRupiah(o.amount);
-            payEl('payMeta').innerText = `Invoice: ${o.invoice}`;
+            const totalBayar = o.total ?? o.amount;
+            payEl('payAmount').innerText = formatRupiah(totalBayar);
+            const kodeUnik = Number(o.unique_code || 0);
+            payEl('payMeta').innerText = kodeUnik > 0
+                ? `Invoice: ${o.invoice} · Termasuk kode unik +${formatRupiah(kodeUnik)} (bayar PERSIS sebesar nominal tertera)`
+                : `Invoice: ${o.invoice}`;
 
             if (o.status !== 'pending') payEl('payQr').innerHTML = '';
 
             if (o.status === 'pending') {
-                payEl('payModalTitle').innerText = 'Pembayaran QRIS';
+                payEl('payModalTitle').innerText = o.test ? 'Pembayaran QRIS (Sandbox)' : 'Pembayaran QRIS';
                 renderQr(o);
+                if (o.checkout_url) {
+                    const chkBtn = payEl('payCheckoutBtn');
+                    chkBtn.innerText = o.test ? 'Buka Halaman Simulasi Sandbox' : 'Buka Halaman JagoBayar';
+                    chkBtn.hidden = false;
+                }
+                if (o.test) {
+                    const simBtn = payEl('paySimulateBtn');
+                    simBtn.disabled = false;
+                    simBtn.innerText = 'Simulasi Bayar (Sandbox)';
+                    simBtn.hidden = false;
+                }
                 payEl('payCancelBtn').hidden = false;
                 const preNote = (o.prefill || o.hasPrefill)
-                    ? '⏳ Langkah 2 dari 3 · Menunggu pembayaran...\nScan QR di atas dengan e-wallet / m-banking. Website akan langsung membuat panel otomatis setelah bayar!'
-                    : '⏳ Menunggu pembayaran...\nScan QR di atas dengan e-wallet / m-banking.';
+                    ? '⏳ Langkah 2 dari 3 · Menunggu pembayaran...\nScan QR di atas dengan e-wallet / m-banking sesuai nominal persis. Website akan langsung membuat panel otomatis setelah bayar!'
+                    : '⏳ Menunggu pembayaran...\nScan QR di atas dengan e-wallet / m-banking sesuai nominal persis.';
                 setPayStatus(preNote);
             } else if (o.panel && o.unlocked) {
                 const isRenew = o.panel.kind === 'renew_role' || o.panel.kind === 'renew_panel';
@@ -1986,6 +2021,11 @@
                 }
             } else if (PAY_LUNAS.includes(o.status)) {
                 payEl('payModalTitle').innerText = 'Pembayaran Lunas';
+                if (o.receipt_url) {
+                    const chkBtn = payEl('payCheckoutBtn');
+                    chkBtn.innerText = 'Lihat Struk JagoBayar';
+                    chkBtn.hidden = false;
+                }
                 payEl('payWaBtn').hidden = false;
                 setPayStatus('✅ Pembayaran berhasil!\nKirim konfirmasi ke admin untuk memproses pesanan.', 'success');
             } else if (PAY_GAGAL[o.status]) {
@@ -2002,18 +2042,21 @@
         function renderQr(o) {
             const wadah = payEl('payQr');
             if (wadah.childElementCount) return; // sudah tergambar
-            try {
-                new QRCode(wadah, { text: o.qr_string, width: 440, height: 440, correctLevel: QRCode.CorrectLevel.M });
-            } catch (e) {
-                // Cadangan: pakai gambar QR dari gateway
-                console.error('[Pay] Gagal render QR:', e);
-                wadah.innerHTML = '';
-                if (o.qr_image) {
-                    const img = document.createElement('img');
-                    img.src = o.qr_image;
-                    img.alt = 'QRIS';
-                    wadah.appendChild(img);
+            const qrImgUrl = o.qr_image_url || o.qr_image;
+            if (o.qr_string) {
+                try {
+                    new QRCode(wadah, { text: o.qr_string, width: 440, height: 440, correctLevel: QRCode.CorrectLevel.M });
+                    return;
+                } catch (e) {
+                    console.error('[Pay] Gagal render QR:', e);
+                    wadah.innerHTML = '';
                 }
+            }
+            if (qrImgUrl) {
+                const img = document.createElement('img');
+                img.src = qrImgUrl;
+                img.alt = 'QRIS';
+                wadah.appendChild(img);
             }
         }
 
@@ -2023,6 +2066,7 @@
             try {
                 const data = await payRequest('status', { nexpay_transaction_id: nexId });
                 if (payOrder?.nexpay_transaction_id !== nexId) return; // modal sudah ganti order
+                if (data.receipt_url) payOrder.receipt_url = data.receipt_url;
                 if (data.status !== payOrder.status) {
                     payOrder.status = data.status;
                     simpanPesanan();
@@ -2051,7 +2095,7 @@
             payEl('pfEgg').value = '15';
             payEl('payModal').classList.add('show');
             tampilkanPesanan();
-            if (order.status === 'pending') cekStatusPembayaran();
+            if (order.status === 'pending' || order.status === 'expired') cekStatusPembayaran();
         }
 
         let provisioningId = null;
@@ -2186,7 +2230,7 @@
             }
 
             // Produk manual tanpa auto-deploy: langsung buat QRIS
-            ['payForm', 'payStruk', 'payUnlockBtn', 'payCopyBtn', 'payWaBtn', 'payCancelBtn'].forEach(id => payEl(id).hidden = true);
+            ['payForm', 'payStruk', 'payUnlockBtn', 'payCopyBtn', 'payWaBtn', 'payCheckoutBtn', 'paySimulateBtn', 'payCancelBtn'].forEach(id => payEl(id).hidden = true);
             payEl('payModalTitle').innerText = 'Pembayaran QRIS';
             payEl('payWaBtn').innerText = 'Konfirmasi via WhatsApp';
             payEl('payProduct').innerText = produk.nama || 'Produk';
@@ -2297,14 +2341,15 @@
             const pesanInvoice =
                 `🧾 *INVOICE PEMBAYARAN & AKTIVASI PANEL*\n\n` +
                 `Produk: *${payOrder.productName}*\n` +
-                `Nominal: ${formatRupiah(payOrder.amount)}\n` +
+                `Nominal: ${formatRupiah(payOrder.total ?? payOrder.amount)}\n` +
                 `Invoice: ${payOrder.invoice}\n` +
                 `ID Transaksi: ${payOrder.nexpay_transaction_id}\n` +
                 `Username: ${p.username}\n` +
                 (p.serverName ? `Server: ${p.serverName}\n` : '') +
                 `No. WA: ${p.phone}\n` +
-                `Aktif s/d: ${tanggalWIB(p.expiredAt)}\n\n` +
-                `Halo Owner, pembayaran QRIS saya sudah lunas dan ${jenis} sudah dibuat otomatis oleh website. Berikut pesan invoice saya, terima kasih!`;
+                `Aktif s/d: ${tanggalWIB(p.expiredAt)}\n` +
+                (payOrder.receipt_url ? `Struk: ${payOrder.receipt_url}\n` : '') +
+                `\nHalo Owner, pembayaran QRIS saya sudah lunas dan ${jenis} sudah dibuat otomatis oleh website. Berikut pesan invoice saya, terima kasih!`;
 
             // Simpan & buka data lengkap dulu sebelum berpindah ke aplikasi WhatsApp
             payOrder.unlocked = true;
@@ -2339,7 +2384,35 @@
 
         payEl('payWaBtn').onclick = () => {
             if (!payOrder) return;
-            bukaWa(`Halo min, saya sudah membayar via QRIS:\n\n*${payOrder.productName}*\nNominal: ${formatRupiah(payOrder.amount)}\nInvoice: ${payOrder.invoice}\nID Transaksi: ${payOrder.nexpay_transaction_id}\n\nMohon diproses ya.`);
+            const strukLine = payOrder.receipt_url ? `\nStruk: ${payOrder.receipt_url}` : '';
+            bukaWa(`Halo min, saya sudah membayar via QRIS:\n\n*${payOrder.productName}*\nNominal: ${formatRupiah(payOrder.total ?? payOrder.amount)}\nInvoice: ${payOrder.invoice}\nID Transaksi: ${payOrder.nexpay_transaction_id}${strukLine}\n\nMohon diproses ya.`);
+        };
+
+        payEl('payCheckoutBtn').onclick = () => {
+            if (!payOrder) return;
+            const url = PAY_LUNAS.includes(payOrder.status)
+                ? (payOrder.receipt_url || payOrder.checkout_url)
+                : payOrder.checkout_url;
+            if (url) window.open(url, '_blank', 'noopener');
+        };
+
+        payEl('paySimulateBtn').onclick = async () => {
+            if (!payOrder || !payOrder.test) return;
+            const btn = payEl('paySimulateBtn');
+            btn.disabled = true;
+            btn.innerText = 'Mensimulasikan...';
+            try {
+                const data = await payRequest('simulate', { nexpay_transaction_id: payOrder.nexpay_transaction_id });
+                if (data.receipt_url) payOrder.receipt_url = data.receipt_url;
+                payOrder.status = data.status || 'paid';
+                stopPolling();
+                simpanPesanan();
+                tampilkanPesanan();
+            } catch (e) {
+                beritahu({ judul: 'Gagal Simulasi', pesan: e.message, tipe: 'error' });
+                btn.disabled = false;
+                btn.innerText = 'Simulasi Bayar (Sandbox)';
+            }
         };
 
         payEl('payCancelBtn').onclick = async () => {

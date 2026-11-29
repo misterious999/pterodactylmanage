@@ -68,7 +68,7 @@ Cloudflare Dashboard → Workers & Pages → `zeroix-gatekeeper` → Settings �
 |---|---|
 | `FIREBASE_SECRET` | Database secret dari langkah 1 |
 | `AUTH_SECRET` | String acak panjang (mis. 40+ karakter), demi token sesi |
-| `PRVT_API`, `PUB_API`, `PUB_V2_API`, `RAFLYSHOP_PAY_KEY` | (sudah ada sebelumnya) |
+| `PRVT_API`, `PUB_API`, `PUB_V2_API`, `JAGOBAYAR_LIVE_KEY`, `JAGOBAYAR_SANDBOX_KEY`, `JAGOBAYAR_MODE` | Key panel Pterodactyl & JagoBayar API (`live` / `sandbox`) |
 
 Jika `AUTH_SECRET` tidak diisi, fallback ke `FIREBASE_SECRET` (boleh, tapi lebih baik dipisah).
 
