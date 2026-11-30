@@ -169,6 +169,22 @@
         .vps-bar > i.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
         .vps-bar > i.high { background: linear-gradient(90deg, #ef4444, #f472b6); }
         .vps-sub { font-size: .72rem; color: var(--muted); }
+        .vps-triple {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+            font-size: .72rem; margin-top: 2px;
+        }
+        .vps-triple > div {
+            background: rgba(255,255,255,.03); border: 1px solid var(--line);
+            border-radius: 8px; padding: 5px 7px;
+        }
+        .vps-triple span { display: block; font-size: .64rem; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+        .vps-triple b { display: block; margin-top: 1px; color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: .74rem; }
+        .vps-proc {
+            display: flex; align-items: center; gap: 6px;
+            font-size: .74rem; color: var(--a1); font-weight: 600;
+            background: rgba(94, 234, 212, .06); border: 1px solid rgba(94, 234, 212, .18);
+            border-radius: 10px; padding: 7px 10px; overflow-wrap: anywhere;
+        }
 
         footer {
             border-top: 1px solid var(--line); padding: 28px 24px; text-align: center;
@@ -247,13 +263,20 @@
                     <span class="badge" id="badgePrivate">Memeriksa...</span>
                 </div>
                 <div class="vps-metrics">
+                    <div class="vps-proc"><i class="ri-cpu-line"></i> <span id="procPrivate">Prosesor: Memeriksa...</span></div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-ram-line"></i> RAM VPS</span><span class="mono" id="ramPrivate">-</span></div>
                         <div class="vps-bar"><i id="ramBarPrivate" style="width:0%"></i></div>
+                        <div class="vps-triple" id="ramSplitPrivate">
+                            <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
+                        </div>
                     </div>
                     <div class="vps-row">
-                        <div class="vps-row-head"><span><i class="ri-cpu-line"></i> CPU VPS</span><span class="mono" id="cpuPrivate">-</span></div>
+                        <div class="vps-row-head"><span><i class="ri-speed-up-line"></i> CPU VPS</span><span class="mono" id="cpuPrivate">-</span></div>
                         <div class="vps-bar"><i id="cpuBarPrivate" style="width:0%"></i></div>
+                        <div class="vps-triple" id="cpuSplitPrivate">
+                            <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
+                        </div>
                     </div>
                     <div class="vps-sub" id="diskPrivate">Disk: -</div>
                 </div>
@@ -272,13 +295,20 @@
                     <span class="badge" id="badgePublic">Memeriksa...</span>
                 </div>
                 <div class="vps-metrics">
+                    <div class="vps-proc"><i class="ri-cpu-line"></i> <span id="procPublic">Prosesor: Memeriksa...</span></div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-ram-line"></i> RAM VPS</span><span class="mono" id="ramPublic">-</span></div>
                         <div class="vps-bar"><i id="ramBarPublic" style="width:0%"></i></div>
+                        <div class="vps-triple" id="ramSplitPublic">
+                            <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
+                        </div>
                     </div>
                     <div class="vps-row">
-                        <div class="vps-row-head"><span><i class="ri-cpu-line"></i> CPU VPS</span><span class="mono" id="cpuPublic">-</span></div>
+                        <div class="vps-row-head"><span><i class="ri-speed-up-line"></i> CPU VPS</span><span class="mono" id="cpuPublic">-</span></div>
                         <div class="vps-bar"><i id="cpuBarPublic" style="width:0%"></i></div>
+                        <div class="vps-triple" id="cpuSplitPublic">
+                            <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
+                        </div>
                     </div>
                     <div class="vps-sub" id="diskPublic">Disk: -</div>
                 </div>
@@ -297,13 +327,20 @@
                     <span class="badge" id="badgePublicV2">Memeriksa...</span>
                 </div>
                 <div class="vps-metrics">
+                    <div class="vps-proc"><i class="ri-cpu-line"></i> <span id="procPublicV2">Prosesor: Memeriksa...</span></div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-ram-line"></i> RAM VPS</span><span class="mono" id="ramPublicV2">-</span></div>
                         <div class="vps-bar"><i id="ramBarPublicV2" style="width:0%"></i></div>
+                        <div class="vps-triple" id="ramSplitPublicV2">
+                            <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
+                        </div>
                     </div>
                     <div class="vps-row">
-                        <div class="vps-row-head"><span><i class="ri-cpu-line"></i> CPU VPS</span><span class="mono" id="cpuPublicV2">-</span></div>
+                        <div class="vps-row-head"><span><i class="ri-speed-up-line"></i> CPU VPS</span><span class="mono" id="cpuPublicV2">-</span></div>
                         <div class="vps-bar"><i id="cpuBarPublicV2" style="width:0%"></i></div>
+                        <div class="vps-triple" id="cpuSplitPublicV2">
+                            <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
+                        </div>
                     </div>
                     <div class="vps-sub" id="diskPublicV2">Disk: -</div>
                 </div>
@@ -352,42 +389,80 @@
             el.className = p >= 85 ? 'high' : (p >= 65 ? 'warn' : '');
         }
 
+        function setTriple(id, totalTxt, usedTxt, freeTxt) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const vals = el.querySelectorAll('b');
+            if (vals[0]) vals[0].textContent = totalTxt;
+            if (vals[1]) vals[1].textContent = usedTxt;
+            if (vals[2]) vals[2].textContent = freeTxt;
+        }
+
         function renderVpsStats(ids, info) {
-            if (!info || !info.online) {
+            const hasTelemetry = !!(info && (Number(info.memoryTotalMb || 0) > 0 || Number(info.cpuAllocatedPercent || 0) > 0 || info.cpuThreads));
+            if (!info || (!info.online && !hasTelemetry)) {
+                document.getElementById(ids.proc).textContent = 'Prosesor: -';
                 document.getElementById(ids.ram).textContent = '-';
                 document.getElementById(ids.cpu).textContent = '-';
                 document.getElementById(ids.disk).textContent = 'Disk: -';
+                setTriple(ids.ramSplit, '-', '-', '-');
+                setTriple(ids.cpuSplit, '-', '-', '-');
                 setBar(ids.ramBar, 0);
                 setBar(ids.cpuBar, 0);
                 return;
             }
+            document.getElementById(ids.proc).textContent = info.processor
+                ? `Prosesor: ${info.processor}`
+                : (info.architecture ? `Arsitektur: ${info.os || 'Linux'} (${info.architecture})` : 'Prosesor: Pasang vps-agent.js untuk deteksi model');
+
             const memTotal = Number(info.memoryTotalMb || 0);
-            const memUsed = Number(info.memoryAllocatedMb || 0);
+            const memUsed = Number(info.memoryUsedMb ?? info.memoryAllocatedMb ?? 0);
+            const memFree = Number(info.memoryFreeMb ?? Math.max(0, memTotal - memUsed));
             const memPct = Number(info.memoryPercent || 0);
-            document.getElementById(ids.ram).textContent = memTotal > 0
-                ? `${fmtGb(memUsed)} / ${fmtGb(memTotal)} (${memPct}%)`
-                : `${fmtGb(memUsed)} teralokasi`;
+            document.getElementById(ids.ram).textContent = memTotal > 0 ? `${memPct}% terpakai` : 'Teralokasi';
+            setTriple(
+                ids.ramSplit,
+                memTotal > 0 ? fmtGb(memTotal) : '-',
+                fmtGb(memUsed),
+                memTotal > 0 ? fmtGb(memFree) : '-'
+            );
             setBar(ids.ramBar, memTotal > 0 ? memPct : 0);
 
-            const cpuAlloc = Number(info.cpuAllocatedPercent || 0);
             const cpuThreads = Number(info.cpuThreads || 0);
+            const cpuUsedPct = info.cpuUsedPercent !== null && info.cpuUsedPercent !== undefined ? Number(info.cpuUsedPercent) : null;
+            const cpuFreePct = info.cpuFreePercent !== null && info.cpuFreePercent !== undefined ? Number(info.cpuFreePercent) : null;
+            const cpuAlloc = Number(info.cpuAllocatedPercent || 0);
             const cpuCap = Number(info.cpuCapacityPercent || 0);
-            const cpuPct = info.cpuPercent !== null && info.cpuPercent !== undefined ? Number(info.cpuPercent) : null;
             const unli = Number(info.cpuUnlimitedCount || 0);
-            if (cpuThreads > 0 && cpuCap > 0) {
-                document.getElementById(ids.cpu).textContent = `${cpuThreads} vCPU · ${cpuAlloc}% / ${cpuCap}% (${cpuPct}%)`;
-                setBar(ids.cpuBar, cpuPct);
+
+            if (info.cpuSource === 'vps-agent' && cpuUsedPct !== null) {
+                document.getElementById(ids.cpu).textContent = `${cpuUsedPct}% terpakai`;
+                setTriple(
+                    ids.cpuSplit,
+                    cpuThreads > 0 ? `${cpuThreads} vCPU` : '100%',
+                    `${cpuUsedPct}%`,
+                    `${cpuFreePct !== null ? cpuFreePct : Math.max(0, 100 - cpuUsedPct)}%`
+                );
+                setBar(ids.cpuBar, cpuUsedPct);
+            } else if (cpuThreads > 0 && cpuCap > 0) {
+                const freeCap = Math.max(0, cpuCap - cpuAlloc);
+                document.getElementById(ids.cpu).textContent = `${info.cpuPercent ?? 0}% teralokasi`;
+                setTriple(ids.cpuSplit, `${cpuThreads} vCPU (${cpuCap}%)`, `${cpuAlloc}%`, `${freeCap}%`);
+                setBar(ids.cpuBar, info.cpuPercent ?? 0);
             } else {
                 document.getElementById(ids.cpu).textContent = `Alokasi ${cpuAlloc}%` + (unli > 0 ? ` (+${unli} Unli)` : '');
+                setTriple(ids.cpuSplit, 'Perlu vps-agent', `${cpuAlloc}%`, '-');
                 setBar(ids.cpuBar, Math.min(100, Math.round(cpuAlloc / 4)));
             }
 
             const dskTotal = Number(info.diskTotalMb || 0);
-            const dskUsed = Number(info.diskAllocatedMb || 0);
+            const dskUsed = Number(info.diskUsedMb ?? info.diskAllocatedMb ?? 0);
+            const dskFree = Number(info.diskFreeMb ?? Math.max(0, dskTotal - dskUsed));
             const srvCount = Number(info.serversCount || 0);
             const nodeName = info.nodes && info.nodes[0] && info.nodes[0].name ? info.nodes[0].name : '';
             document.getElementById(ids.disk).textContent =
-                `Disk: ${dskTotal > 0 ? `${fmtGb(dskUsed)} / ${fmtGb(dskTotal)}` : fmtGb(dskUsed)} · ${srvCount} server` +
+                `Disk: Total ${dskTotal > 0 ? fmtGb(dskTotal) : '-'} · Pakai ${fmtGb(dskUsed)} · Kosong ${dskTotal > 0 ? fmtGb(dskFree) : '-'}` +
+                (srvCount ? ` · ${srvCount} server` : '') +
                 (nodeName ? ` · ${nodeName}` : '');
         }
 
@@ -423,9 +498,9 @@
             }
 
             const map = {
-                private: { badge: 'badgePrivate', port: 'portPrivate', dep: 'depPrivate', ram: 'ramPrivate', ramBar: 'ramBarPrivate', cpu: 'cpuPrivate', cpuBar: 'cpuBarPrivate', disk: 'diskPrivate' },
-                public: { badge: 'badgePublic', port: 'portPublic', dep: 'depPublic', ram: 'ramPublic', ramBar: 'ramBarPublic', cpu: 'cpuPublic', cpuBar: 'cpuBarPublic', disk: 'diskPublic' },
-                public_v2: { badge: 'badgePublicV2', port: 'portPublicV2', dep: 'depPublicV2', ram: 'ramPublicV2', ramBar: 'ramBarPublicV2', cpu: 'cpuPublicV2', cpuBar: 'cpuBarPublicV2', disk: 'diskPublicV2' }
+                private: { badge: 'badgePrivate', port: 'portPrivate', dep: 'depPrivate', proc: 'procPrivate', ram: 'ramPrivate', ramBar: 'ramBarPrivate', ramSplit: 'ramSplitPrivate', cpu: 'cpuPrivate', cpuBar: 'cpuBarPrivate', cpuSplit: 'cpuSplitPrivate', disk: 'diskPrivate' },
+                public: { badge: 'badgePublic', port: 'portPublic', dep: 'depPublic', proc: 'procPublic', ram: 'ramPublic', ramBar: 'ramBarPublic', ramSplit: 'ramSplitPublic', cpu: 'cpuPublic', cpuBar: 'cpuBarPublic', cpuSplit: 'cpuSplitPublic', disk: 'diskPublic' },
+                public_v2: { badge: 'badgePublicV2', port: 'portPublicV2', dep: 'depPublicV2', proc: 'procPublicV2', ram: 'ramPublicV2', ramBar: 'ramBarPublicV2', ramSplit: 'ramSplitPublicV2', cpu: 'cpuPublicV2', cpuBar: 'cpuBarPublicV2', cpuSplit: 'cpuSplitPublicV2', disk: 'diskPublicV2' }
             };
 
             let allNodeOk = apiOk;

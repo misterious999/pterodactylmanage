@@ -918,6 +918,7 @@
 
         async function ambilStatistikVps() {
             const targetIds = { private: 'vpsPrivate', public: 'vpsPublic', public_v2: 'vpsPublicV2' };
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const fmtGb = (mb) => {
                 const g = Number(mb || 0) / 1024;
                 return (g >= 10 ? g.toFixed(1).replace(/\.0$/, '') : g.toFixed(2).replace(/\.?0+$/, '')) + ' GB';
@@ -931,17 +932,29 @@
                     const el = document.getElementById(elId);
                     if (!el) return;
                     const info = nodes[mode];
-                    if (!info || !info.online) {
+                    const hasData = info && (info.online || Number(info.memoryTotalMb || 0) > 0 || info.cpuThreads);
+                    if (!hasData) {
                         el.innerHTML = 'VPS: <b style="color:var(--danger)">Offline</b>';
                         return;
                     }
-                    const ramTxt = Number(info.memoryTotalMb || 0) > 0
-                        ? `${fmtGb(info.memoryAllocatedMb)}/${fmtGb(info.memoryTotalMb)} (${info.memoryPercent || 0}%)`
-                        : fmtGb(info.memoryAllocatedMb);
-                    const cpuTxt = Number(info.cpuThreads || 0) > 0
-                        ? `${info.cpuThreads} vCPU (${info.cpuPercent ?? 0}%)`
-                        : `${info.cpuAllocatedPercent || 0}%`;
-                    el.innerHTML = `RAM: <b>${ramTxt}</b><br>CPU: <b>${cpuTxt}</b>`;
+                    const memUsed = Number(info.memoryUsedMb ?? info.memoryAllocatedMb ?? 0);
+                    const memTotal = Number(info.memoryTotalMb || 0);
+                    const memFree = Number(info.memoryFreeMb ?? Math.max(0, memTotal - memUsed));
+                    const ramTxt = memTotal > 0
+                        ? `Total ${fmtGb(memTotal)} · Pakai ${fmtGb(memUsed)} · Kosong ${fmtGb(memFree)}`
+                        : `Pakai ${fmtGb(memUsed)}`;
+                    let cpuTxt;
+                    if (info.cpuSource === 'vps-agent' && info.cpuUsedPercent !== undefined) {
+                        const thr = info.cpuThreads ? `${info.cpuThreads} vCPU` : '100%';
+                        cpuTxt = `Total ${thr} · Pakai ${info.cpuUsedPercent}% · Kosong ${info.cpuFreePercent ?? Math.max(0, 100 - info.cpuUsedPercent)}%`;
+                    } else if (Number(info.cpuThreads || 0) > 0 && Number(info.cpuCapacityPercent || 0) > 0) {
+                        const freeCap = Math.max(0, info.cpuCapacityPercent - Number(info.cpuAllocatedPercent || 0));
+                        cpuTxt = `Total ${info.cpuThreads} vCPU (${info.cpuCapacityPercent}%) · Pakai ${info.cpuAllocatedPercent || 0}% · Kosong ${freeCap}%`;
+                    } else {
+                        cpuTxt = `Pakai ${info.cpuAllocatedPercent || 0}% (Total CPU perlu vps-agent)`;
+                    }
+                    const procTxt = info.processor ? `<br>CPU Model: <b>${esc(info.processor)}</b>` : '';
+                    el.innerHTML = `RAM: <b>${ramTxt}</b><br>CPU: <b>${cpuTxt}</b>${procTxt}`;
                 });
             } catch {}
         }

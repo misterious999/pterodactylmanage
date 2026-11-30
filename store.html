@@ -1226,12 +1226,20 @@
                     const g = Number(mb || 0) / 1024;
                     return g >= 10 ? g.toFixed(0) : g.toFixed(1).replace(/\.0$/, '');
                 };
-                const ramStr = Number(info.memoryTotalMb || 0) > 0
-                    ? ` · RAM ${fmtGbShort(info.memoryAllocatedMb)}/${fmtGbShort(info.memoryTotalMb)}GB`
+                const memUsed = Number(info.memoryUsedMb ?? info.memoryAllocatedMb ?? 0);
+                const memTotal = Number(info.memoryTotalMb || 0);
+                const memFree = Number(info.memoryFreeMb ?? Math.max(0, memTotal - memUsed));
+                const ramStr = memTotal > 0
+                    ? ` · RAM ${fmtGbShort(memUsed)}/${fmtGbShort(memTotal)}GB (Sisa ${fmtGbShort(memFree)}GB)`
                     : '';
-                const cpuStr = Number(info.cpuThreads || 0) > 0
-                    ? ` · ${info.cpuThreads}vCPU (${info.cpuPercent ?? 0}%)`
-                    : (Number(info.cpuAllocatedPercent || 0) > 0 ? ` · CPU ${info.cpuAllocatedPercent}%` : '');
+                let cpuStr = '';
+                if (info.cpuSource === 'vps-agent' && info.cpuUsedPercent !== undefined) {
+                    cpuStr = ` · CPU ${info.cpuUsedPercent}%/${info.cpuThreads || 1}vCPU`;
+                } else if (Number(info.cpuThreads || 0) > 0) {
+                    cpuStr = ` · ${info.cpuThreads}vCPU (${info.cpuPercent ?? 0}%)`;
+                } else if (Number(info.cpuAllocatedPercent || 0) > 0) {
+                    cpuStr = ` · CPU ${info.cpuAllocatedPercent}%`;
+                }
                 if (free <= 0) {
                     return `<span class="node-pill is-full"><i class="ri-error-warning-line"></i> ${label}: Slot Penuh${ramStr}${cpuStr}</span>`;
                 }

@@ -568,8 +568,8 @@ export default {
     // Error 1101 Cloudflare tanpa CORS yang di browser tampil "Failed to fetch").
     async fetch(request, env) {
         const pathname = new URL(request.url).pathname;
-        // Webhook server-to-server JagoBayar tidak membawa header Origin browser; verifikasi dilakukan via X-Signature HMAC-SHA256.
-        if (pathname === '/pay/webhook') {
+        // Webhook & VPS Agent server-to-server tidak membawa header Origin browser; verifikasi dilakukan via signature / Bearer secret.
+        if (pathname === '/pay/webhook' || pathname === '/vps/report') {
             return coreGateway(request, env, '', {}).catch((z) =>
                 reply('Kesalahan internal server. Coba beberapa saat lagi. (' + String(z && z.message || z).slice(0, 100) + ')', 500, {}));
         }
@@ -599,6 +599,9 @@ async function coreGateway(request, env, origin, cors) {
         const pathname = new URL(request.url).pathname;
         if (pathname === '/status/nodes' && request.method === 'GET') {
             return handleNodeStatus(env, cors);
+        }
+        if (pathname === '/vps/report' && request.method === 'POST') {
+            return handleVpsReport(request, env, cors);
         }
         if (pathname === '/admin/upload-image' && request.method === 'POST') {
             return handleAdminImageUpload(request, env, cors);
@@ -857,6 +860,64 @@ function normalizePhoneDigits(raw) {
     return d;
 }
 
+const VPS_TELEMETRY_TTL_MS = 5 * 60 * 1000;
+
+async function handleVpsReport(request, env, cors) {
+    const secret = String(env.VPS_AGENT_SECRET || env.AUTH_SECRET || env.FIREBASE_SECRET || '').trim();
+    if (!secret) return reply('VPS_AGENT_SECRET belum dikonfigurasi di Worker.', 503, cors);
+
+    const authHeader = String(request.headers.get('Authorization') || '');
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (!token) return reply('Unauthorized', 401, cors);
+    const enc = new TextEncoder();
+    const [aHash, bHash] = await Promise.all([
+        crypto.subtle.digest('SHA-256', enc.encode(token)),
+        crypto.subtle.digest('SHA-256', enc.encode(secret)),
+    ]);
+    if (!constantTimeEqualHex(toHex(aHash), toHex(bHash))) return reply('Forbidden', 403, cors);
+
+    let input;
+    try { input = await request.json(); } catch { return reply('Invalid JSON', 400, cors); }
+    const mode = String(input?.mode || '').trim().toLowerCase();
+    if (!PANELS[mode]) return reply('Mode VPS tidak valid (private / public / public_v2).', 400, cors);
+
+    const num = (v) => {
+        const n = Number(v);
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+    };
+    const memTotal = Math.round(num(input.memoryTotalMb));
+    const memUsed = Math.min(memTotal || Infinity, Math.round(num(input.memoryUsedMb)));
+    const memFree = input.memoryFreeMb !== undefined ? Math.round(num(input.memoryFreeMb)) : Math.max(0, memTotal - memUsed);
+    const diskTotal = Math.round(num(input.diskTotalMb));
+    const diskUsed = Math.min(diskTotal || Infinity, Math.round(num(input.diskUsedMb)));
+    const diskFree = input.diskFreeMb !== undefined ? Math.round(num(input.diskFreeMb)) : Math.max(0, diskTotal - diskUsed);
+    const cpuThreads = Math.round(num(input.cpuThreads));
+    const cpuUsedPct = Math.min(100, Math.round(num(input.cpuUsedPercent) * 10) / 10);
+    const cpuFreePct = input.cpuFreePercent !== undefined
+        ? Math.min(100, Math.round(num(input.cpuFreePercent) * 10) / 10)
+        : Math.max(0, Math.round((100 - cpuUsedPct) * 10) / 10);
+
+    const record = {
+        mode,
+        processor: String(input.processor || '').trim().slice(0, 120) || null,
+        cpuThreads: cpuThreads > 0 ? cpuThreads : null,
+        cpuUsedPercent: cpuUsedPct,
+        cpuFreePercent: cpuFreePct,
+        memoryTotalMb: memTotal,
+        memoryUsedMb: memUsed,
+        memoryFreeMb: memFree,
+        diskTotalMb: diskTotal,
+        diskUsedMb: diskUsed,
+        diskFreeMb: diskFree,
+        os: String(input.os || '').trim().slice(0, 60) || null,
+        architecture: String(input.architecture || '').trim().slice(0, 32) || null,
+        uptimeSec: Math.round(num(input.uptimeSec)),
+        updatedAt: Date.now(),
+    };
+    await firebaseRest(env, `vps_telemetry/${mode}`, 'PUT', record);
+    return jsonHttp({ ok: true, mode, updatedAt: record.updatedAt }, 200, cors);
+}
+
 async function probeWingsSystem(ptero, nodeAttr) {
     const fqdn = String(nodeAttr?.fqdn || '').trim();
     const port = parseInt(nodeAttr?.daemon_listen, 10) || 8080;
@@ -916,19 +977,30 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
 
     for (const node of activeNodes) {
         const nid = parseInt(node.attributes.id, 10);
+        const firstRes = await ptero(`/nodes/${nid}/allocations?page=1`);
+        const firstList = firstRes?.data || [];
         let nodeFree = 0;
-        for (let page = 1, total = 1; page <= total; page++) {
-            const res = await ptero(`/nodes/${nid}/allocations?page=${page}`);
-            const list = res?.data || [];
-            for (const a of list) {
-                if (a.attributes?.assigned === false) {
-                    free++;
-                    nodeFree++;
-                    if (stopAtFirst) return { online: true, freePorts: free };
+        for (const a of firstList) {
+            if (a.attributes?.assigned === false) {
+                free++;
+                nodeFree++;
+                if (stopAtFirst) return { online: true, freePorts: free };
+            }
+        }
+        const totalPages = Math.min(maxAllocPages, firstRes?.meta?.pagination?.total_pages || 1);
+        if (totalPages > 1) {
+            const restPages = await Promise.all(
+                Array.from({ length: totalPages - 1 }, (_, i) => ptero(`/nodes/${nid}/allocations?page=${i + 2}`).catch(() => null))
+            );
+            for (const res of restPages) {
+                for (const a of (res?.data || [])) {
+                    if (a.attributes?.assigned === false) {
+                        free++;
+                        nodeFree++;
+                        if (stopAtFirst) return { online: true, freePorts: free };
+                    }
                 }
             }
-            total = res?.meta?.pagination?.total_pages || 1;
-            if (page >= maxAllocPages) break; // jaga budget subrequest Cloudflare
         }
         perNodeFree.set(nid, nodeFree);
     }
@@ -1028,7 +1100,9 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
     const diskPercent = diskTotalMb > 0 ? Math.min(999, Math.round((diskAllocatedMb / diskTotalMb) * 100)) : 0;
     const cpuThreads = hasCpuThreads ? cpuThreadsTotal : null;
     const cpuCapacityPercent = cpuThreads ? cpuThreads * 100 : null;
-    const cpuPercent = cpuCapacityPercent ? Math.min(999, Math.round((cpuAllocatedPercent / cpuCapacityPercent) * 100)) : null;
+    const cpuPercent = cpuCapacityPercent ? Math.min(100, Math.round((cpuAllocatedPercent / cpuCapacityPercent) * 100)) : null;
+    const cpuFreeCapacityPercent = cpuCapacityPercent ? Math.max(0, cpuCapacityPercent - cpuAllocatedPercent) : null;
+    const cpuFreePercent = cpuPercent !== null ? Math.max(0, 100 - cpuPercent) : null;
 
     return {
         online: true,
@@ -1036,17 +1110,25 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
         serversCount,
         memoryTotalMb,
         memoryAllocatedMb,
+        memoryUsedMb: memoryAllocatedMb,
         memoryFreeMb,
         memoryPercent,
+        memorySource: 'pterodactyl',
         diskTotalMb,
         diskAllocatedMb,
+        diskUsedMb: diskAllocatedMb,
         diskFreeMb,
         diskPercent,
         cpuAllocatedPercent,
         cpuUnlimitedCount,
         cpuThreads,
         cpuCapacityPercent,
+        cpuUsedPercent: cpuPercent,
+        cpuFreePercent,
+        cpuFreeCapacityPercent,
         cpuPercent,
+        cpuSource: cpuThreads ? 'wings' : 'pterodactyl',
+        processor: firstWings?.architecture ? `${firstWings.os || 'Linux'} (${firstWings.architecture})` : null,
         os: firstWings?.os || null,
         architecture: firstWings?.architecture || null,
         nodes: nodeDetails,
@@ -1058,24 +1140,67 @@ async function countFreeAllocations(panel, apiKey, locId = DEPLOY.locationId, st
     return res.online ? res.freePorts : 0;
 }
 
+function mergeVpsTelemetry(base, tel) {
+    if (!tel || !tel.updatedAt || (Date.now() - Number(tel.updatedAt) > VPS_TELEMETRY_TTL_MS)) {
+        return base;
+    }
+    const out = { ...(base || { online: true, freePorts: 0 }) };
+    if (tel.processor) out.processor = tel.processor;
+    if (tel.os) out.os = tel.os;
+    if (tel.architecture) out.architecture = tel.architecture;
+    if (Number(tel.memoryTotalMb || 0) > 0) {
+        out.memoryTotalMb = Number(tel.memoryTotalMb);
+        out.memoryUsedMb = Number(tel.memoryUsedMb || 0);
+        out.memoryFreeMb = Number(tel.memoryFreeMb ?? Math.max(0, out.memoryTotalMb - out.memoryUsedMb));
+        out.memoryPercent = Math.min(100, Math.round((out.memoryUsedMb / out.memoryTotalMb) * 100));
+        out.memorySource = 'vps-agent';
+    }
+    if (Number(tel.diskTotalMb || 0) > 0) {
+        out.diskTotalMb = Number(tel.diskTotalMb);
+        out.diskUsedMb = Number(tel.diskUsedMb || 0);
+        out.diskFreeMb = Number(tel.diskFreeMb ?? Math.max(0, out.diskTotalMb - out.diskUsedMb));
+        out.diskPercent = Math.min(100, Math.round((out.diskUsedMb / out.diskTotalMb) * 100));
+    }
+    if (Number(tel.cpuThreads || 0) > 0 || tel.cpuUsedPercent !== undefined) {
+        if (Number(tel.cpuThreads || 0) > 0) {
+            out.cpuThreads = Number(tel.cpuThreads);
+            out.cpuCapacityPercent = out.cpuThreads * 100;
+        }
+        out.cpuUsedPercent = Number(tel.cpuUsedPercent || 0);
+        out.cpuFreePercent = Number(tel.cpuFreePercent ?? Math.max(0, Math.round((100 - out.cpuUsedPercent) * 10) / 10));
+        out.cpuPercent = Math.min(100, Math.round(out.cpuUsedPercent));
+        out.cpuSource = 'vps-agent';
+    }
+    out.telemetryUpdatedAt = tel.updatedAt;
+    return out;
+}
+
 async function handleNodeStatus(env, cors) {
     const entries = Object.entries(PANELS);
     const out = {};
-    await Promise.all(entries.map(async ([mode, panel]) => {
-        const apiKey = env[panel.key];
-        if (!apiKey) {
-            out[mode] = { online: false, freePorts: 0, error: 'Key missing' };
-            return;
+    const [telemetryMap] = await Promise.all([
+        firebaseRest(env, 'vps_telemetry').catch(() => null),
+        Promise.all(entries.map(async ([mode, panel]) => {
+            const apiKey = env[panel.key];
+            if (!apiKey) {
+                out[mode] = { online: false, freePorts: 0, error: 'Key missing' };
+                return;
+            }
+            try {
+                out[mode] = await Promise.race([
+                    inspectPanelNodeStatus(panel, apiKey, DEPLOY.locationId, false, true),
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 7500)),
+                ]);
+            } catch (e) {
+                out[mode] = { online: false, freePorts: 0 };
+            }
+        })),
+    ]);
+    for (const [mode] of entries) {
+        if (telemetryMap && telemetryMap[mode]) {
+            out[mode] = mergeVpsTelemetry(out[mode], telemetryMap[mode]);
         }
-        try {
-            out[mode] = await Promise.race([
-                inspectPanelNodeStatus(panel, apiKey, DEPLOY.locationId, false, true),
-                new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000)),
-            ]);
-        } catch (e) {
-            out[mode] = { online: false, freePorts: 0 };
-        }
-    }));
+    }
     return jsonHttp({ ok: true, nodes: out, timestamp: Date.now() }, 200, cors);
 }
 
