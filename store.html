@@ -1357,20 +1357,28 @@
                 }
 
                 onlineNodes++;
+                const nodeName = info.nodes && info.nodes[0] && info.nodes[0].name ? info.nodes[0].name : '';
+                const latStr = Number(info.latencyMs || 0) > 0 ? ` · ${info.latencyMs}ms` : '';
                 procEl.textContent = info.processor
-                    ? `Prosesor: ${info.processor}`
+                    ? `Prosesor: ${info.processor}` + (nodeName ? ` (${nodeName})` : '')
                     : (info.architecture ? `Arsitektur: ${info.os || 'Linux'} (${info.architecture})` : 'Prosesor: Deteksi OS aktif via vps-agent.js');
 
                 const memTotal = Number(info.memoryTotalMb || 0);
                 const memUsed = Number(info.memoryUsedMb ?? info.memoryAllocatedMb ?? 0);
+                const memAlloc = Number(info.memoryAllocatedMb || 0);
                 const memFree = Number(info.memoryFreeMb ?? Math.max(0, memTotal - memUsed));
                 const memPct = memTotal > 0 ? Math.min(100, Math.round((memUsed / memTotal) * 100)) : 0;
+
+                const dskTotal = Number(info.diskTotalMb || 0);
+                const dskUsed = Number(info.diskUsedMb ?? info.diskAllocatedMb ?? 0);
+                const dskFree = Number(info.diskFreeMb ?? Math.max(0, dskTotal - dskUsed));
+                const dskPct = dskTotal > 0 ? Math.min(100, Math.round((dskUsed / dskTotal) * 100)) : 0;
 
                 sumRamTotal += memTotal;
                 sumRamUsed += memUsed;
                 sumRamFree += memFree;
-                sumDiskTotal += Number(info.diskTotalMb || 0);
-                sumDiskUsed += Number(info.diskUsedMb ?? info.diskAllocatedMb ?? 0);
+                sumDiskTotal += dskTotal;
+                sumDiskUsed += dskUsed;
                 sumServers += Number(info.serversCount || 0);
 
                 const cpuThreads = Number(info.cpuThreads || 0);
@@ -1381,7 +1389,7 @@
 
                 let cpuHead, cpuBarPct, cpuTotalTxt, cpuUsedTxt, cpuFreeTxt;
                 if ((info.cpuSource === 'vps-agent' || info.cpuSource === 'wings-live') && cpuUsedPct !== null) {
-                    cpuHead = `${cpuUsedPct}% terpakai`;
+                    cpuHead = `${cpuUsedPct}% terpakai (${info.cpuSource === 'vps-agent' ? 'OS' : 'Live'})`;
                     cpuBarPct = Math.min(100, Math.round(cpuUsedPct));
                     cpuTotalTxt = cpuThreads > 0 ? `${cpuThreads} vCPU` : '100%';
                     cpuUsedTxt = `${cpuUsedPct}%`;
@@ -1401,16 +1409,32 @@
                     cpuFreeTxt = '-';
                 }
 
+                const srvTot = Number(info.serversCount || 0);
+                const srvRun = info.runningServers !== null && info.runningServers !== undefined ? Number(info.runningServers) : null;
+                const srvLine = srvRun !== null ? `${srvRun} jalan / ${srvTot} server` : `${srvTot} server`;
+                const portFree = Number(info.freePorts || 0);
+                const portTot = Number(info.totalPorts || 0);
+                const portLine = portTot > 0 ? `${portFree}/${portTot} port kosong` : `${portFree} slot kosong`;
+                const memSubLine = (memAlloc > 0 && memAlloc !== memUsed)
+                    ? `<div style="margin-top:3px; font-size:10px; color:var(--muted);">Alokasi limit panel: ${fmtGbNode(memAlloc)}</div>`
+                    : '';
+
                 statsEl.innerHTML = `
                     <div class="spec-live-item">
-                        <div class="sli-top"><span>RAM VPS</span><span>${memTotal > 0 ? `${memPct}% terpakai` : 'Teralokasi'}</span></div>
+                        <div class="sli-top"><span>RAM VPS</span><span>${memTotal > 0 ? `${memPct}% (${info.memorySource === 'vps-agent' ? 'OS' : info.memorySource === 'wings-live' ? 'Live' : 'Alokasi'})` : 'Teralokasi'}</span></div>
                         <div class="sli-bar"><i class="${barCls(memPct)}" style="width:${memBarPct(memTotal, memPct)}%"></i></div>
                         <div class="sli-vals">Total: <b>${memTotal > 0 ? fmtGbNode(memTotal) : '-'}</b> · Pakai: <b>${fmtGbNode(memUsed)}</b> · Kosong: <b>${memTotal > 0 ? fmtGbNode(memFree) : '-'}</b></div>
+                        ${memSubLine}
                     </div>
                     <div class="spec-live-item">
                         <div class="sli-top"><span>CPU VPS</span><span>${escapeHtml(cpuHead)}</span></div>
                         <div class="sli-bar"><i class="${barCls(cpuBarPct)}" style="width:${cpuBarPct}%"></i></div>
                         <div class="sli-vals">Total: <b>${escapeHtml(cpuTotalTxt)}</b> · Pakai: <b>${escapeHtml(cpuUsedTxt)}</b> · Kosong: <b>${escapeHtml(cpuFreeTxt)}</b></div>
+                    </div>
+                    <div class="spec-live-item">
+                        <div class="sli-top"><span>Disk &amp; Server</span><span>${escapeHtml(portLine)}${escapeHtml(latStr)}</span></div>
+                        <div class="sli-bar"><i class="${barCls(dskPct)}" style="width:${memBarPct(dskTotal, dskPct)}%"></i></div>
+                        <div class="sli-vals">Disk: <b>${dskTotal > 0 ? fmtGbNode(dskTotal) : '-'}</b> · Pakai: <b>${fmtGbNode(dskUsed)}</b> · Kosong: <b>${dskTotal > 0 ? fmtGbNode(dskFree) : '-'}</b> · <b>${escapeHtml(srvLine)}</b></div>
                     </div>`;
             });
 

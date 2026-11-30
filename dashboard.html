@@ -953,8 +953,12 @@
                     } else {
                         cpuTxt = `Pakai ${info.cpuAllocatedPercent || 0}% (Total CPU perlu vps-agent)`;
                     }
-                    const procTxt = info.processor ? `<br>CPU Model: <b>${esc(info.processor)}</b>` : '';
-                    el.innerHTML = `RAM: <b>${ramTxt}</b><br>CPU: <b>${cpuTxt}</b>${procTxt}`;
+                    const dskTotal = Number(info.diskTotalMb || 0);
+                    const dskUsed = Number(info.diskUsedMb ?? info.diskAllocatedMb ?? 0);
+                    const dskFree = Number(info.diskFreeMb ?? Math.max(0, dskTotal - dskUsed));
+                    const dskTxt = dskTotal > 0 ? `<br>Disk: <b>Total ${fmtGb(dskTotal)} · Pakai ${fmtGb(dskUsed)} · Kosong ${fmtGb(dskFree)}</b>` : '';
+                    const procTxt = info.processor ? `<br>Prosesor: <b>${esc(info.processor)}</b>` : '';
+                    el.innerHTML = `RAM: <b>${ramTxt}</b><br>CPU: <b>${cpuTxt}</b>${dskTxt}${procTxt}`;
                 });
             } catch {}
         }

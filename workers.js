@@ -918,17 +918,15 @@ async function handleVpsReport(request, env, cors) {
     return jsonHttp({ ok: true, mode, updatedAt: record.updatedAt }, 200, cors);
 }
 
-async function probeWingsSystem(ptero, nodeAttr) {
+async function probeWingsWithConfig(nodeAttr, wingCfg) {
     const fqdn = String(nodeAttr?.fqdn || '').trim();
     const port = parseInt(nodeAttr?.daemon_listen, 10) || 8080;
     const scheme = String(nodeAttr?.scheme || 'https').toLowerCase() === 'http' ? 'http' : 'https';
-    if (!fqdn) return null;
+    const token = String(wingCfg?.token || '').trim();
+    if (!fqdn || !token) return null;
     try {
-        const cfg = await ptero(`/nodes/${nodeAttr.id}/configuration`);
-        const token = String(cfg?.token || '').trim();
-        if (!token) return null;
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const tid = ctrl ? setTimeout(() => ctrl.abort(), 1800) : null;
+        const tid = ctrl ? setTimeout(() => ctrl.abort(), 2200) : null;
         const hdrs = { 'Accept': 'application/json', 'Authorization': `Bearer ${token}` };
         const opts = { method: 'GET', headers: hdrs, ...(ctrl ? { signal: ctrl.signal } : {}) };
         try {
@@ -945,20 +943,33 @@ async function probeWingsSystem(ptero, nodeAttr) {
             const memBytes = Number(sys.memory_bytes ?? wingData.memory_bytes ?? 0) || 0;
 
             let liveRamUsedMb = null;
+            let liveDiskUsedMb = null;
             let liveCpuAbs = null;
+            let runningServers = null;
+            let stoppedServers = null;
             if (srvRes && srvRes.ok) {
                 const srvList = await srvRes.json().catch(() => null);
                 if (Array.isArray(srvList)) {
                     let sumMemBytes = 0;
+                    let sumDiskBytes = 0;
                     let sumCpuAbs = 0;
+                    let runCount = 0;
+                    let stopCount = 0;
                     for (const s of srvList) {
                         const u = s?.utilization || s?.attributes?.resources || null;
+                        const st = String(u?.state || s?.state || '').toLowerCase();
+                        if (st === 'running' || st === 'starting') runCount++;
+                        else stopCount++;
                         if (!u) continue;
                         sumMemBytes += Math.max(0, Number(u.memory_bytes || 0));
+                        sumDiskBytes += Math.max(0, Number(u.disk_bytes || 0));
                         sumCpuAbs += Math.max(0, Number(u.cpu_absolute || 0));
                     }
                     liveRamUsedMb = Math.round(sumMemBytes / (1024 * 1024));
+                    liveDiskUsedMb = Math.round(sumDiskBytes / (1024 * 1024));
                     liveCpuAbs = Math.round(sumCpuAbs * 10) / 10;
+                    runningServers = runCount;
+                    stoppedServers = stopCount;
                 }
             }
 
@@ -966,9 +977,13 @@ async function probeWingsSystem(ptero, nodeAttr) {
                 cpuThreads: cpuThreads > 0 ? cpuThreads : null,
                 osMemoryMb: memBytes > 0 ? Math.round(memBytes / (1024 * 1024)) : null,
                 liveRamUsedMb,
+                liveDiskUsedMb,
                 liveCpuAbs,
+                runningServers,
+                stoppedServers,
                 os: sys.os || null,
                 architecture: sys.architecture || null,
+                kernelVersion: sys.kernel_version || null,
                 wingsVersion: wingData.version || null,
             };
         } finally {
@@ -980,7 +995,8 @@ async function probeWingsSystem(ptero, nodeAttr) {
 }
 
 async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, stopAtFirst = false, includeStats = false) {
-    const ptero = pteroClient(panel, apiKey);
+    const t0 = Date.now();
+    const ptero = pteroClient(panel, apiKey, includeStats ? 2600 : 4000);
     const nodes = (await ptero('/nodes'))?.data || [];
     if (!nodes.length) return { online: false, freePorts: 0 };
 
@@ -993,70 +1009,98 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
     }
 
     const activeIds = new Set(activeNodes.map((n) => parseInt(n.attributes?.id, 10)));
-    const maxAllocPages = includeStats ? (activeNodes.length > 1 ? 2 : 3) : 5;
-    let free = 0;
-    const perNodeFree = new Map();
+    const firstNodeAttr = activeNodes[0]?.attributes;
 
-    for (const node of activeNodes) {
-        const nid = parseInt(node.attributes.id, 10);
-        const firstRes = await ptero(`/nodes/${nid}/allocations?page=1`);
+    if (!includeStats) {
+        let free = 0;
+        for (const node of activeNodes) {
+            const nid = parseInt(node.attributes.id, 10);
+            for (let page = 1, total = 1; page <= total && page <= 5; page++) {
+                const res = await ptero(`/nodes/${nid}/allocations?page=${page}`);
+                for (const a of (res?.data || [])) {
+                    if (a.attributes?.assigned === false) {
+                        free++;
+                        if (stopAtFirst) return { online: true, freePorts: free };
+                    }
+                }
+                total = res?.meta?.pagination?.total_pages || 1;
+            }
+        }
+        return { online: true, freePorts: free };
+    }
+
+    // Tahap 2 paralel: page 1 allocations + page 1 servers + configuration Wings
+    const maxAllocPages = activeNodes.length > 1 ? 2 : 3;
+    const [allocFirstPages, serversPage1, firstWingCfg] = await Promise.all([
+        Promise.all(activeNodes.map((n) => ptero(`/nodes/${parseInt(n.attributes.id, 10)}/allocations?page=1`).catch(() => null))),
+        ptero('/servers?per_page=100&page=1').catch(() => null),
+        firstNodeAttr ? ptero(`/nodes/${parseInt(firstNodeAttr.id, 10)}/configuration`).catch(() => null) : Promise.resolve(null),
+    ]);
+
+    // Tahap 3 paralel: sisa halaman allocations + halaman 2 servers + probe langsung Wings /api/system & /api/servers
+    const extraAllocTasks = [];
+    let free = 0;
+    let totalPorts = 0;
+    const perNodeFree = new Map();
+    const perNodeTotalPorts = new Map();
+
+    activeNodes.forEach((n, i) => {
+        const nid = parseInt(n.attributes.id, 10);
+        const firstRes = allocFirstPages[i];
         const firstList = firstRes?.data || [];
         let nodeFree = 0;
         for (const a of firstList) {
             if (a.attributes?.assigned === false) {
                 free++;
                 nodeFree++;
-                if (stopAtFirst) return { online: true, freePorts: free };
-            }
-        }
-        const totalPages = Math.min(maxAllocPages, firstRes?.meta?.pagination?.total_pages || 1);
-        if (totalPages > 1) {
-            const restPages = await Promise.all(
-                Array.from({ length: totalPages - 1 }, (_, i) => ptero(`/nodes/${nid}/allocations?page=${i + 2}`).catch(() => null))
-            );
-            for (const res of restPages) {
-                for (const a of (res?.data || [])) {
-                    if (a.attributes?.assigned === false) {
-                        free++;
-                        nodeFree++;
-                        if (stopAtFirst) return { online: true, freePorts: free };
-                    }
-                }
             }
         }
         perNodeFree.set(nid, nodeFree);
+        perNodeTotalPorts.set(nid, Number(firstRes?.meta?.pagination?.total || firstList.length || 0));
+        totalPorts += perNodeTotalPorts.get(nid);
+
+        const pages = Math.min(maxAllocPages, firstRes?.meta?.pagination?.total_pages || 1);
+        for (let pg = 2; pg <= pages; pg++) {
+            extraAllocTasks.push(
+                ptero(`/nodes/${nid}/allocations?page=${pg}`).then((res) => ({ nid, res })).catch(() => null)
+            );
+        }
+    });
+
+    const totalServerPages = serversPage1?.meta?.pagination?.total_pages || 1;
+    const [extraAllocs, serversPage2, firstWings] = await Promise.all([
+        Promise.all(extraAllocTasks),
+        totalServerPages >= 2 ? ptero('/servers?per_page=100&page=2').catch(() => null) : Promise.resolve(null),
+        firstNodeAttr && firstWingCfg ? probeWingsWithConfig(firstNodeAttr, firstWingCfg) : Promise.resolve(null),
+    ]);
+
+    for (const item of extraAllocs) {
+        if (!item?.res?.data) continue;
+        for (const a of item.res.data) {
+            if (a.attributes?.assigned === false) {
+                free++;
+                perNodeFree.set(item.nid, (perNodeFree.get(item.nid) || 0) + 1);
+            }
+        }
     }
 
-    if (!includeStats) {
-        return { online: true, freePorts: free };
-    }
-
-    // Kumpulkan data server (CPU/RAM teralokasi) & coba deteksi spesifikasi CPU dari Wings
     const perNodeStats = new Map();
     for (const nid of activeIds) {
         perNodeStats.set(nid, { serversCount: 0, cpuAllocatedPercent: 0, cpuUnlimitedCount: 0, ramServerMb: 0 });
     }
-    try {
-        for (let page = 1, total = 1; page <= total && page <= 2; page++) {
-            const sRes = await ptero(`/servers?per_page=100&page=${page}`);
-            const sList = sRes?.data || [];
-            for (const s of sList) {
-                const sa = s?.attributes || {};
-                const nid = parseInt(sa.node, 10);
-                if (!activeIds.has(nid)) continue;
-                const st = perNodeStats.get(nid);
-                st.serversCount++;
-                const cpuLim = Number(sa.limits?.cpu || 0);
-                if (cpuLim > 0) st.cpuAllocatedPercent += cpuLim;
-                else st.cpuUnlimitedCount++;
-                st.ramServerMb += Math.max(0, Number(sa.limits?.memory || 0));
-            }
-            total = sRes?.meta?.pagination?.total_pages || 1;
+    for (const sPage of [serversPage1, serversPage2]) {
+        for (const s of (sPage?.data || [])) {
+            const sa = s?.attributes || {};
+            const nid = parseInt(sa.node, 10);
+            if (!activeIds.has(nid)) continue;
+            const st = perNodeStats.get(nid);
+            st.serversCount++;
+            const cpuLim = Number(sa.limits?.cpu || 0);
+            if (cpuLim > 0) st.cpuAllocatedPercent += cpuLim;
+            else st.cpuUnlimitedCount++;
+            st.ramServerMb += Math.max(0, Number(sa.limits?.memory || 0));
         }
-    } catch {}
-
-    const firstNodeAttr = activeNodes[0]?.attributes;
-    const firstWings = firstNodeAttr ? await probeWingsSystem(ptero, firstNodeAttr) : null;
+    }
 
     let memoryTotalMb = 0;
     let memoryAllocatedMb = 0;
@@ -1067,6 +1111,7 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
     let cpuUnlimitedCount = 0;
     let cpuThreadsTotal = 0;
     let hasCpuThreads = false;
+    let maxMemOverallocate = 0;
 
     const nodeDetails = activeNodes.map((n, idx) => {
         const a = n.attributes || {};
@@ -1080,6 +1125,8 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
         const memFree = Math.max(0, memTotal - memAlloc);
         const memPct = memTotal > 0 ? Math.min(999, Math.round((memAlloc / memTotal) * 100)) : 0;
         const dskPct = dskTotal > 0 ? Math.min(999, Math.round((dskAlloc / dskTotal) * 100)) : 0;
+        const over = Number(a.memory_overallocate ?? 0);
+        if (over > maxMemOverallocate || over < 0) maxMemOverallocate = over;
 
         memoryTotalMb += memTotal;
         memoryAllocatedMb += memAlloc;
@@ -1102,7 +1149,7 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
             memoryAllocatedMb: memAlloc,
             memoryFreeMb: memFree,
             memoryPercent: memPct,
-            memoryOverallocate: Number(a.memory_overallocate ?? 0),
+            memoryOverallocate: over,
             diskTotalMb: dskTotal,
             diskAllocatedMb: dskAlloc,
             diskPercent: dskPct,
@@ -1111,17 +1158,22 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
             cpuThreads: wings?.cpuThreads || null,
             os: wings?.os || null,
             architecture: wings?.architecture || null,
+            kernelVersion: wings?.kernelVersion || null,
+            wingsVersion: wings?.wingsVersion || null,
             serversCount: st.serversCount,
+            totalPorts: perNodeTotalPorts.get(nid) || 0,
             freePorts: perNodeFree.get(nid) || 0,
         };
     });
 
     const hasLiveMem = firstWings && firstWings.liveRamUsedMb !== null && firstWings.liveRamUsedMb !== undefined;
+    const hasLiveDisk = firstWings && firstWings.liveDiskUsedMb !== null && firstWings.liveDiskUsedMb !== undefined;
     const memoryUsedMb = hasLiveMem ? Math.min(memoryTotalMb || Infinity, firstWings.liveRamUsedMb) : memoryAllocatedMb;
     const memoryFreeMb = Math.max(0, memoryTotalMb - memoryUsedMb);
     const memoryPercent = memoryTotalMb > 0 ? Math.min(999, Math.round((memoryUsedMb / memoryTotalMb) * 100)) : 0;
-    const diskFreeMb = Math.max(0, diskTotalMb - diskAllocatedMb);
-    const diskPercent = diskTotalMb > 0 ? Math.min(999, Math.round((diskAllocatedMb / diskTotalMb) * 100)) : 0;
+    const diskUsedMb = hasLiveDisk ? Math.min(diskTotalMb || Infinity, firstWings.liveDiskUsedMb) : diskAllocatedMb;
+    const diskFreeMb = Math.max(0, diskTotalMb - diskUsedMb);
+    const diskPercent = diskTotalMb > 0 ? Math.min(999, Math.round((diskUsedMb / diskTotalMb) * 100)) : 0;
     const cpuThreads = hasCpuThreads ? cpuThreadsTotal : null;
     const cpuCapacityPercent = cpuThreads ? cpuThreads * 100 : null;
     const hasLiveCpu = firstWings && firstWings.liveCpuAbs !== null && firstWings.liveCpuAbs !== undefined && cpuThreads > 0;
@@ -1134,31 +1186,42 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
 
     return {
         online: true,
+        latencyMs: Date.now() - t0,
         freePorts: free,
+        totalPorts,
         serversCount,
+        runningServers: firstWings?.runningServers ?? null,
+        stoppedServers: firstWings?.stoppedServers ?? null,
         memoryTotalMb,
         memoryAllocatedMb,
         memoryUsedMb,
         memoryFreeMb,
         memoryPercent,
+        memoryOverallocate: maxMemOverallocate,
         memorySource: hasLiveMem ? 'wings-live' : 'pterodactyl',
         diskTotalMb,
         diskAllocatedMb,
-        diskUsedMb: diskAllocatedMb,
+        diskUsedMb,
         diskFreeMb,
         diskPercent,
+        diskSource: hasLiveDisk ? 'wings-live' : 'pterodactyl',
         cpuAllocatedPercent,
         cpuUnlimitedCount,
         cpuThreads,
         cpuCapacityPercent,
+        cpuLiveAbsPercent: firstWings?.liveCpuAbs ?? null,
         cpuUsedPercent,
         cpuFreePercent,
         cpuFreeCapacityPercent,
         cpuPercent,
         cpuSource: hasLiveCpu ? 'wings-live' : (cpuThreads ? 'wings' : 'pterodactyl'),
-        processor: firstWings?.architecture ? `${firstWings.os || 'Linux'} (${firstWings.architecture})` : null,
+        processor: firstWings?.architecture
+            ? `${cpuThreads ? `${cpuThreads} vCPU · ` : ''}${firstWings.os || 'Linux'} (${firstWings.architecture})`
+            : null,
         os: firstWings?.os || null,
         architecture: firstWings?.architecture || null,
+        kernelVersion: firstWings?.kernelVersion || null,
+        wingsVersion: firstWings?.wingsVersion || null,
         nodes: nodeDetails,
     };
 }
@@ -1222,7 +1285,7 @@ async function handleNodeStatus(env, cors) {
             try {
                 out[mode] = await Promise.race([
                     inspectPanelNodeStatus(panel, apiKey, DEPLOY.locationId, false, true),
-                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4200)),
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000)),
                 ]);
             } catch (e) {
                 out[mode] = { online: false, freePorts: 0 };
@@ -2081,21 +2144,28 @@ function formatPteroApiError(status, data, text) {
     return new PayError(detail ? `Gagal membuat server di panel: ${detail}. Coba lagi atau hubungi Admin.` : `Gagal membuat server di panel (kode ${status}). Silakan hubungi Admin.`, 502);
 }
 
-function pteroClient(panel, apiKey) {
-    return async (path, method = 'GET', body) => {
-        const res = await fetch(`https://${panel.host}/api/application${path}`, {
-            method,
-            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-            body: body ? JSON.stringify(body) : undefined,
-            redirect: 'manual',
-        });
-        const text = await res.text();
-        let data = null;
-        try { data = text ? JSON.parse(text) : null; } catch {}
-        if (!res.ok) {
-            throw formatPteroApiError(res.status, data, text);
+function pteroClient(panel, apiKey, defaultTimeoutMs = 0) {
+    return async (path, method = 'GET', body, timeoutMs = defaultTimeoutMs) => {
+        const ctrl = (timeoutMs > 0 && typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const tid = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        try {
+            const res = await fetch(`https://${panel.host}/api/application${path}`, {
+                method,
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+                body: body ? JSON.stringify(body) : undefined,
+                redirect: 'manual',
+                ...(ctrl ? { signal: ctrl.signal } : {}),
+            });
+            const text = await res.text();
+            let data = null;
+            try { data = text ? JSON.parse(text) : null; } catch {}
+            if (!res.ok) {
+                throw formatPteroApiError(res.status, data, text);
+            }
+            return data;
+        } finally {
+            if (tid) clearTimeout(tid);
         }
-        return data;
     };
 }
 
