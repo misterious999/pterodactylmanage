@@ -435,7 +435,7 @@
             const cpuCap = Number(info.cpuCapacityPercent || 0);
             const unli = Number(info.cpuUnlimitedCount || 0);
 
-            if (info.cpuSource === 'vps-agent' && cpuUsedPct !== null) {
+            if ((info.cpuSource === 'vps-agent' || info.cpuSource === 'wings-live') && cpuUsedPct !== null) {
                 document.getElementById(ids.cpu).textContent = `${cpuUsedPct}% terpakai`;
                 setTriple(
                     ids.cpuSplit,

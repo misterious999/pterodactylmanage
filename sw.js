@@ -1,5 +1,5 @@
 /* ZeroixDark PWA Service Worker */
-const CACHE_NAME = 'zeroixdark-v82';
+const CACHE_NAME = 'zeroixdark-v83';
 
 const PRECACHE_ASSETS = [
     '/manifest.json',

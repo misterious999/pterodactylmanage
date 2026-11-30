@@ -944,7 +944,7 @@
                         ? `Total ${fmtGb(memTotal)} · Pakai ${fmtGb(memUsed)} · Kosong ${fmtGb(memFree)}`
                         : `Pakai ${fmtGb(memUsed)}`;
                     let cpuTxt;
-                    if (info.cpuSource === 'vps-agent' && info.cpuUsedPercent !== undefined) {
+                    if ((info.cpuSource === 'vps-agent' || info.cpuSource === 'wings-live') && info.cpuUsedPercent !== undefined && info.cpuUsedPercent !== null) {
                         const thr = info.cpuThreads ? `${info.cpuThreads} vCPU` : '100%';
                         cpuTxt = `Total ${thr} · Pakai ${info.cpuUsedPercent}% · Kosong ${info.cpuFreePercent ?? Math.max(0, 100 - info.cpuUsedPercent)}%`;
                     } else if (Number(info.cpuThreads || 0) > 0 && Number(info.cpuCapacityPercent || 0) > 0) {

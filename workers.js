@@ -928,23 +928,45 @@ async function probeWingsSystem(ptero, nodeAttr) {
         const token = String(cfg?.token || '').trim();
         if (!token) return null;
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const tid = ctrl ? setTimeout(() => ctrl.abort(), 1600) : null;
+        const tid = ctrl ? setTimeout(() => ctrl.abort(), 1800) : null;
+        const hdrs = { 'Accept': 'application/json', 'Authorization': `Bearer ${token}` };
+        const opts = { method: 'GET', headers: hdrs, ...(ctrl ? { signal: ctrl.signal } : {}) };
         try {
-            const res = await fetch(`${scheme}://${fqdn}:${port}/api/system`, {
-                method: 'GET',
-                headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${token}` },
-                ...(ctrl ? { signal: ctrl.signal } : {}),
-            });
+            const [sysRes, srvRes] = await Promise.all([
+                fetch(`${scheme}://${fqdn}:${port}/api/system`, opts),
+                fetch(`${scheme}://${fqdn}:${port}/api/servers`, opts).catch(() => null),
+            ]);
             if (tid) clearTimeout(tid);
-            if (!res.ok) return null;
-            const wingData = await res.json().catch(() => null);
+            if (!sysRes.ok) return null;
+            const wingData = await sysRes.json().catch(() => null);
             if (!wingData || typeof wingData !== 'object') return null;
             const sys = wingData.system || wingData;
             const cpuThreads = Number(sys.cpu_threads ?? wingData.cpu_threads ?? sys.cpu_count ?? wingData.cpu_count ?? 0) || 0;
             const memBytes = Number(sys.memory_bytes ?? wingData.memory_bytes ?? 0) || 0;
+
+            let liveRamUsedMb = null;
+            let liveCpuAbs = null;
+            if (srvRes && srvRes.ok) {
+                const srvList = await srvRes.json().catch(() => null);
+                if (Array.isArray(srvList)) {
+                    let sumMemBytes = 0;
+                    let sumCpuAbs = 0;
+                    for (const s of srvList) {
+                        const u = s?.utilization || s?.attributes?.resources || null;
+                        if (!u) continue;
+                        sumMemBytes += Math.max(0, Number(u.memory_bytes || 0));
+                        sumCpuAbs += Math.max(0, Number(u.cpu_absolute || 0));
+                    }
+                    liveRamUsedMb = Math.round(sumMemBytes / (1024 * 1024));
+                    liveCpuAbs = Math.round(sumCpuAbs * 10) / 10;
+                }
+            }
+
             return {
                 cpuThreads: cpuThreads > 0 ? cpuThreads : null,
                 osMemoryMb: memBytes > 0 ? Math.round(memBytes / (1024 * 1024)) : null,
+                liveRamUsedMb,
+                liveCpuAbs,
                 os: sys.os || null,
                 architecture: sys.architecture || null,
                 wingsVersion: wingData.version || null,
@@ -1094,15 +1116,21 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
         };
     });
 
-    const memoryFreeMb = Math.max(0, memoryTotalMb - memoryAllocatedMb);
-    const memoryPercent = memoryTotalMb > 0 ? Math.min(999, Math.round((memoryAllocatedMb / memoryTotalMb) * 100)) : 0;
+    const hasLiveMem = firstWings && firstWings.liveRamUsedMb !== null && firstWings.liveRamUsedMb !== undefined;
+    const memoryUsedMb = hasLiveMem ? Math.min(memoryTotalMb || Infinity, firstWings.liveRamUsedMb) : memoryAllocatedMb;
+    const memoryFreeMb = Math.max(0, memoryTotalMb - memoryUsedMb);
+    const memoryPercent = memoryTotalMb > 0 ? Math.min(999, Math.round((memoryUsedMb / memoryTotalMb) * 100)) : 0;
     const diskFreeMb = Math.max(0, diskTotalMb - diskAllocatedMb);
     const diskPercent = diskTotalMb > 0 ? Math.min(999, Math.round((diskAllocatedMb / diskTotalMb) * 100)) : 0;
     const cpuThreads = hasCpuThreads ? cpuThreadsTotal : null;
     const cpuCapacityPercent = cpuThreads ? cpuThreads * 100 : null;
-    const cpuPercent = cpuCapacityPercent ? Math.min(100, Math.round((cpuAllocatedPercent / cpuCapacityPercent) * 100)) : null;
+    const hasLiveCpu = firstWings && firstWings.liveCpuAbs !== null && firstWings.liveCpuAbs !== undefined && cpuThreads > 0;
+    const cpuUsedPercent = hasLiveCpu
+        ? Math.min(100, Math.round((firstWings.liveCpuAbs / cpuThreads) * 10) / 10)
+        : (cpuCapacityPercent ? Math.min(100, Math.round((cpuAllocatedPercent / cpuCapacityPercent) * 100)) : null);
+    const cpuFreePercent = cpuUsedPercent !== null ? Math.max(0, Math.round((100 - cpuUsedPercent) * 10) / 10) : null;
+    const cpuPercent = cpuUsedPercent !== null ? Math.round(cpuUsedPercent) : null;
     const cpuFreeCapacityPercent = cpuCapacityPercent ? Math.max(0, cpuCapacityPercent - cpuAllocatedPercent) : null;
-    const cpuFreePercent = cpuPercent !== null ? Math.max(0, 100 - cpuPercent) : null;
 
     return {
         online: true,
@@ -1110,10 +1138,10 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
         serversCount,
         memoryTotalMb,
         memoryAllocatedMb,
-        memoryUsedMb: memoryAllocatedMb,
+        memoryUsedMb,
         memoryFreeMb,
         memoryPercent,
-        memorySource: 'pterodactyl',
+        memorySource: hasLiveMem ? 'wings-live' : 'pterodactyl',
         diskTotalMb,
         diskAllocatedMb,
         diskUsedMb: diskAllocatedMb,
@@ -1123,11 +1151,11 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
         cpuUnlimitedCount,
         cpuThreads,
         cpuCapacityPercent,
-        cpuUsedPercent: cpuPercent,
+        cpuUsedPercent,
         cpuFreePercent,
         cpuFreeCapacityPercent,
         cpuPercent,
-        cpuSource: cpuThreads ? 'wings' : 'pterodactyl',
+        cpuSource: hasLiveCpu ? 'wings-live' : (cpuThreads ? 'wings' : 'pterodactyl'),
         processor: firstWings?.architecture ? `${firstWings.os || 'Linux'} (${firstWings.architecture})` : null,
         os: firstWings?.os || null,
         architecture: firstWings?.architecture || null,
@@ -1175,7 +1203,12 @@ function mergeVpsTelemetry(base, tel) {
     return out;
 }
 
+let nodeStatusCache = { ts: 0, payload: null };
+
 async function handleNodeStatus(env, cors) {
+    if (nodeStatusCache.payload && (Date.now() - nodeStatusCache.ts < 15000)) {
+        return jsonHttp(nodeStatusCache.payload, 200, cors);
+    }
     const entries = Object.entries(PANELS);
     const out = {};
     const [telemetryMap] = await Promise.all([
@@ -1189,7 +1222,7 @@ async function handleNodeStatus(env, cors) {
             try {
                 out[mode] = await Promise.race([
                     inspectPanelNodeStatus(panel, apiKey, DEPLOY.locationId, false, true),
-                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 7500)),
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4200)),
                 ]);
             } catch (e) {
                 out[mode] = { online: false, freePorts: 0 };
@@ -1201,7 +1234,9 @@ async function handleNodeStatus(env, cors) {
             out[mode] = mergeVpsTelemetry(out[mode], telemetryMap[mode]);
         }
     }
-    return jsonHttp({ ok: true, nodes: out, timestamp: Date.now() }, 200, cors);
+    const payload = { ok: true, nodes: out, timestamp: Date.now() };
+    nodeStatusCache = { ts: Date.now(), payload };
+    return jsonHttp(payload, 200, cors);
 }
 
 async function handleAdminImageUpload(request, env, cors) {
