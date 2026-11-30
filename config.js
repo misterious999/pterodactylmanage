@@ -117,19 +117,21 @@ const GlobalConfig = {
     jenisProduk: (p) => {
         const norm = (s) => String(s || '').toLowerCase().replace(/publik/g, 'public').replace(/privat\b/g, 'private').replace(/reseler/g, 'reseller');
         const kat = norm(p?.kategori), nama = norm(p?.nama);
-        const area = (s) => /\bv2\b/.test(s) ? 'public_v2' : /private/.test(s) ? 'private' : /public/.test(s) ? 'public' : null;
+        const area = (s) => /(?:^|[^a-z0-9]|public)v\s*2(?![a-z0-9])/i.test(s) ? 'public_v2' : /private/.test(s) ? 'private' : /public/.test(s) ? 'public' : null;
 
-        if (/\brole\b/.test(kat)) {
+        if (/\brole\b/.test(kat) || (/\brole\b/.test(nama) && !/\b(script|sc|bot)\b/.test(kat))) {
             const tier = /partner/.test(nama) ? 'partner' : /reseller/.test(nama) ? 'reseller' : null;
-            const role = tier && area(nama) ? `${tier}_${area(nama)}` : null;
+            const roleArea = area(nama) || area(kat);
+            const role = tier && roleArea ? `${tier}_${roleArea}` : null;
             const roles = ['reseller_private', 'reseller_public', 'partner_public', 'reseller_public_v2', 'partner_public_v2'];
             return roles.includes(role) ? { type: 'role', role } : null;
         }
         if (p?.panel?.mode) return { type: 'panel', ...p.panel };
-        if (/\bpanel\b/.test(kat) && area(kat)) {
-            const gb = nama.match(/(\d+)\s*gb/);
-            if (/unli/.test(nama)) return { type: 'panel', mode: area(kat), ram: 0, disk: 0, cpu: 0 };
-            if (gb) return { type: 'panel', mode: area(kat), ram: gb[1] * 1024, disk: gb[1] * 1024, cpu: 100 };
+        const panelArea = area(kat) || area(nama);
+        if (/\bpanel\b/.test(kat) && panelArea) {
+            const gb = nama.match(/(\d+)\s*gb/) || nama.match(/\bram\s*(\d+)\b/);
+            if (/unli/.test(nama)) return { type: 'panel', mode: panelArea, ram: 0, disk: 0, cpu: 0 };
+            if (gb) return { type: 'panel', mode: panelArea, ram: parseInt(gb[1], 10) * 1024, disk: parseInt(gb[1], 10) * 1024, cpu: 100 };
         }
         return null;
     },

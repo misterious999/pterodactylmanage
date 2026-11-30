@@ -535,8 +535,63 @@
             transition: border-color .3s;
         }
         .pay-form input:focus, .pay-form select:focus { border-color: var(--a1); box-shadow: 0 0 15px rgba(94, 234, 212, 0.2); }
+        .pay-form input[readonly], .pay-form input:disabled {
+            background: rgba(94, 234, 212, 0.08);
+            border-color: rgba(94, 234, 212, 0.35);
+            color: var(--a1);
+            font-weight: 700;
+            cursor: not-allowed;
+            opacity: 0.95;
+        }
+        .pay-lock-hint {
+            font-size: 11px; color: var(--muted);
+            text-transform: none; letter-spacing: 0; font-weight: 500;
+            display: flex; align-items: center; gap: 5px; line-height: 1.4;
+        }
+        .pay-lock-hint i { color: var(--a1); flex-shrink: 0; }
         .pay-form select option { background: #0c152c; }
-        .pay-spec { font-size: 12px; font-weight: 600; color: var(--a1); background: rgba(94, 234, 212, 0.1); border: 1px solid rgba(94, 234, 212, 0.2); padding: 10px; border-radius: 12px; text-align: center; }
+        .pay-spec { font-size: 12px; font-weight: 600; color: var(--a1); background: rgba(94, 234, 212, 0.1); border: 1px solid rgba(94, 234, 212, 0.2); padding: 10px; border-radius: 12px; text-align: center; white-space: pre-line; }
+        .pay-proof-box {
+            text-align: left;
+            background: rgba(6, 11, 26, 0.72);
+            border: 1px solid rgba(94, 234, 212, 0.35);
+            border-radius: 14px;
+            padding: 13px;
+            margin-bottom: 14px;
+        }
+        .pay-proof-title {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: 800; color: var(--a1);
+            text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px;
+        }
+        .pay-proof-desc {
+            font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 10px;
+        }
+        .pay-proof-box textarea {
+            width: 100%; box-sizing: border-box;
+            background: rgba(2, 6, 17, 0.85);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 11px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px; line-height: 1.5;
+            resize: none; outline: none;
+        }
+        .pay-proof-mini-actions {
+            display: flex; justify-content: flex-end; margin-top: 8px;
+        }
+        .pay-proof-mini-actions button {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 7px 12px; border-radius: 9px;
+            font-size: 12px; font-weight: 700; cursor: pointer;
+            border: 1px solid rgba(94, 234, 212, 0.35);
+            background: rgba(94, 234, 212, 0.1); color: var(--a1);
+            transition: all .2s ease;
+        }
+        .pay-proof-mini-actions button:hover {
+            background: rgba(94, 234, 212, 0.2);
+        }
         .pay-form-error {
             font-size: 12px; font-weight: 600; color: var(--a3);
             background: rgba(244, 114, 182, 0.12);
@@ -1048,8 +1103,13 @@
             <!-- Form data panel (Langkah 1 sebelum QRIS, dan fallback bila perlu ganti username) -->
             <div class="pay-form" id="payForm" hidden>
                 <div class="pay-spec" id="paySpec"></div>
-                <label>Username<input type="text" id="pfUsername" placeholder="huruf kecil tanpa spasi" autocomplete="off" autocapitalize="off" maxlength="30"></label>
-                <label>Password<input type="text" id="pfPassword" placeholder="minimal 8 karakter" autocomplete="off" maxlength="72"></label>
+                <label id="pfLockedSpecRow">
+                    <span id="pfLockedSpecLabel">Spesifikasi (Ditentukan Sistem)</span>
+                    <input type="text" id="pfLockedSpec" readonly disabled>
+                    <small class="pay-lock-hint"><i class="ri-lock-2-line"></i> Ditentukan langsung oleh sistem sesuai paket yang Anda beli, tidak dapat dipilih/diubah.</small>
+                </label>
+                <label><span id="pfUsernameLabel">Username</span><input type="text" id="pfUsername" placeholder="huruf kecil tanpa spasi" autocomplete="off" autocapitalize="off" maxlength="30"></label>
+                <label><span id="pfPasswordLabel">Password</span><input type="text" id="pfPassword" placeholder="minimal 8 karakter" autocomplete="off" maxlength="72"></label>
                 <label id="pfServerRow">Nama Server<input type="text" id="pfServer" placeholder="Contoh: Bot WhatsApp" autocomplete="off" maxlength="50"></label>
                 <label>Nomor WhatsApp<input type="tel" id="pfPhone" placeholder="08xxxxxxxxxx" inputmode="numeric" autocomplete="tel" maxlength="16"></label>
                 <label id="pfEggRow">Lingkungan Server
@@ -1062,10 +1122,21 @@
                 <div class="pay-actions"><button class="pay-primary" id="pfSubmit">Lanjut ke Pembayaran QRIS</button></div>
             </div>
 
+            <div class="pay-proof-box" id="payProofBox" hidden>
+                <div class="pay-proof-title"><i class="ri-shield-check-line"></i> Bukti Transaksi (Salinan Teks Struk)</div>
+                <p class="pay-proof-desc" id="payProofDesc"></p>
+                <textarea id="payProofText" readonly rows="8" aria-label="Salinan teks struk transaksi"></textarea>
+                <div class="pay-proof-mini-actions">
+                    <button type="button" id="payCopyProofBtn"><i class="ri-file-copy-line"></i> Salin Teks Struk</button>
+                </div>
+            </div>
+
             <div class="pay-struk" id="payStruk" hidden></div>
             <div class="pay-meta" id="payMeta"></div>
             <div class="pay-actions">
-                <button class="pay-primary" id="payUnlockBtn" hidden>Kirim Invoice ke Owner, lalu Unlock Data Lengkap</button>
+                <button class="pay-primary" id="payUnlockBtn" hidden>Kirim Bukti Transaksi via WhatsApp</button>
+                <button class="pay-primary" id="payConfirmUnlockBtn" hidden>Saya Sudah Kirim Bukti — Buka Data Lengkap</button>
+                <button class="pay-primary" id="payLoginLinkBtn" hidden>Buka Halaman Login</button>
                 <button class="pay-primary" id="payCopyBtn" hidden>Salin Data Panel</button>
                 <button class="pay-primary" id="payWaBtn" hidden>Konfirmasi via WhatsApp</button>
                 <button id="payCheckoutBtn" hidden>Buka Halaman Pembayaran</button>
@@ -1107,7 +1178,7 @@
     </footer>
 
     <!-- Script Pusat -->
-    <script src="config.js?v=76"></script>
+    <script src="config.js?v=77"></script>
     <script src="ui-confirm.js?v=76"></script>
     <script src="db-bridge.js?v=76"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -1475,6 +1546,8 @@
                     list[idx].status = data.status;
                     if (data.receipt_url) list[idx].receipt_url = data.receipt_url;
                     if (data.checkout_url) list[idx].checkout_url = data.checkout_url;
+                    if (data.hasPrefill !== undefined) list[idx].hasPrefill = data.hasPrefill;
+                    if (data.panel && !list[idx].panel) list[idx].panel = data.panel;
                     if (data.total !== undefined) {
                         list[idx].total = data.total;
                         list[idx].amount = data.total;
@@ -1484,7 +1557,10 @@
                         payOrder.status = data.status;
                         if (data.receipt_url) payOrder.receipt_url = data.receipt_url;
                         if (data.checkout_url) payOrder.checkout_url = data.checkout_url;
+                        if (data.hasPrefill !== undefined) payOrder.hasPrefill = data.hasPrefill;
+                        if (data.panel && !payOrder.panel) payOrder.panel = data.panel;
                         simpanPesanan();
+                        if (payEl('payModal').classList.contains('show')) tampilkanPesanan();
                     }
                 }
                 renderDaftarRiwayat();
@@ -1500,18 +1576,9 @@
         async function salinDataDariRiwayat(nexId, btnEl) {
             const list = muatRiwayatPesanan();
             const item = list.find(o => o.nexpay_transaction_id === nexId);
-            if (!item || !item.panel) return;
+            if (!item || !item.panel || !item.unlocked) return;
             const teks = teksDataPanel(item);
-            try {
-                await navigator.clipboard.writeText(teks);
-            } catch (e) {
-                const ta = document.createElement('textarea');
-                ta.value = teks;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                ta.remove();
-            }
+            await salinTeksKeClipboard(teks);
             if (btnEl) {
                 const ori = btnEl.innerHTML;
                 btnEl.innerHTML = '<i class="ri-check-line"></i> Tersalin!';
@@ -1694,65 +1761,73 @@
                         </button>
                     `;
                 } else if (o.panel) {
-                    statusBadge = `<span class="history-status-badge status-badge-wait"><i class="ri-time-line"></i> Perlu Unlock WA</span>`;
+                    const safeNex = escapeHtml(o.nexpay_transaction_id);
+                    statusBadge = `<span class="history-status-badge status-badge-wait"><i class="ri-lock-line"></i> Perlu Kirim Bukti</span>`;
                     actionButtons = `
-                        <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${o.nexpay_transaction_id}')">
-                            <i class="ri-whatsapp-line"></i> Unlock Akun
+                        <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${safeNex}')">
+                            <i class="ri-file-text-line"></i> Kirim Bukti &amp; Buka Data
                         </button>
                     `;
                 } else if (isLunas && o.orderType === 'renew') {
+                    const safeNex = escapeHtml(o.nexpay_transaction_id);
                     statusBadge = `<span class="history-status-badge status-badge-wait"><i class="ri-refresh-line"></i> Siap Perpanjang</span>`;
                     actionButtons = `
-                        <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${o.nexpay_transaction_id}')">
+                        <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${safeNex}')">
                             <i class="ri-check-double-line"></i> Aktifkan Sekarang
                         </button>
                     `;
                 } else if (isLunas && specPanel(o)) {
+                    const safeNex = escapeHtml(o.nexpay_transaction_id);
                     const hasSavedPrefill = !!(o.prefill || o.hasPrefill);
                     statusBadge = `<span class="history-status-badge status-badge-wait"><i class="ri-flashlight-line"></i> ${hasSavedPrefill ? 'Siap Aktifkan' : 'Siap Dibuat'}</span>`;
                     actionButtons = `
-                        <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${o.nexpay_transaction_id}')">
+                        <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${safeNex}')">
                             <i class="${hasSavedPrefill ? 'ri-flashlight-line' : 'ri-edit-line'}"></i> ${hasSavedPrefill ? 'Buat Panel Sekarang' : 'Isi Data Akun'}
                         </button>
                     `;
                 } else if (isLunas) {
+                    const safeNex = escapeHtml(o.nexpay_transaction_id);
                     statusBadge = `<span class="history-status-badge status-badge-success"><i class="ri-checkbox-circle-fill"></i> Lunas</span>`;
                     actionButtons = `
                         ${o.receipt_url ? `<a class="btn-hist-action btn-hist-sec" href="${escapeHtml(o.receipt_url)}" target="_blank" rel="noopener"><i class="ri-receipt-line"></i> Struk</a>` : ''}
-                        <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${o.nexpay_transaction_id}')">
+                        <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${safeNex}')">
                             <i class="ri-whatsapp-line"></i> Konfirmasi WA
                         </button>
                     `;
                 } else if (o.status === 'pending') {
+                    const safeNex = escapeHtml(o.nexpay_transaction_id);
                     statusBadge = `<span class="history-status-badge status-badge-pending"><i class="ri-hourglass-2-line"></i> Menunggu Bayar</span>`;
                     actionButtons = `
-                        <button type="button" class="btn-hist-action btn-hist-sec" onclick="cekStatusPesananRiwayat('${o.nexpay_transaction_id}', this)">
+                        <button type="button" class="btn-hist-action btn-hist-sec" onclick="cekStatusPesananRiwayat('${safeNex}', this)">
                             <i class="ri-refresh-line"></i> Cek Status
                         </button>
-                        <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${o.nexpay_transaction_id}')">
+                        <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${safeNex}')">
                             <i class="ri-qr-code-line"></i> Buka QRIS
                         </button>
                     `;
                 } else if (PAY_GAGAL[o.status]) {
+                    const safeNex = escapeHtml(o.nexpay_transaction_id);
                     statusBadge = `<span class="history-status-badge status-badge-failed"><i class="ri-close-circle-fill"></i> ${o.status === 'expired' ? 'Kedaluwarsa' : 'Dibatalkan'}</span>`;
                     if (o.status === 'expired') {
                         actionButtons = `
-                            <button type="button" class="btn-hist-action btn-hist-sec" onclick="cekStatusPesananRiwayat('${o.nexpay_transaction_id}', this)">
+                            <button type="button" class="btn-hist-action btn-hist-sec" onclick="cekStatusPesananRiwayat('${safeNex}', this)">
                                 <i class="ri-refresh-line"></i> Cek Status
                             </button>
                         `;
                     }
                 } else {
+                    const safeNex = escapeHtml(o.nexpay_transaction_id);
                     statusBadge = `<span class="history-status-badge status-badge-wait">${escapeHtml(o.status || '-')}</span>`;
                     actionButtons = `
-                        <button type="button" class="btn-hist-action btn-hist-sec" onclick="cekStatusPesananRiwayat('${o.nexpay_transaction_id}', this)">
+                        <button type="button" class="btn-hist-action btn-hist-sec" onclick="cekStatusPesananRiwayat('${safeNex}', this)">
                             <i class="ri-refresh-line"></i> Cek Status
                         </button>
                     `;
                 }
 
+                const safeCardNex = escapeHtml(o.nexpay_transaction_id);
                 html += `
-                    <div class="history-card" data-nexid="${o.nexpay_transaction_id}">
+                    <div class="history-card" data-nexid="${safeCardNex}">
                         <div class="history-card-top">
                             <div>
                                 <h4 class="history-prod-name">${escapeHtml(o.productName || 'Produk')}</h4>
@@ -1765,7 +1840,7 @@
                         </div>
                         ${detailsHtml}
                         <div class="history-actions">
-                            <button type="button" class="btn-hist-del" onclick="hapusRiwayatPesanan('${o.nexpay_transaction_id}')" title="Hapus dari riwayat">
+                            <button type="button" class="btn-hist-del" onclick="hapusRiwayatPesanan('${safeCardNex}')" title="Hapus dari riwayat">
                                 <i class="ri-delete-bin-line"></i>
                             </button>
                             ${actionButtons}
@@ -1821,11 +1896,42 @@
         const PANEL_LABEL = { private: 'Panel Private', public: 'Panel Public', public_v2: 'Panel Public V2' };
         const specLimit = (x) => `RAM ${ukuran(x.ram)} · Disk ${ukuran(x.disk)} · CPU ${x.cpu ? x.cpu + '%' : 'Unlimited'}`;
         // Jenis produk dari kategori + nama (lihat GlobalConfig.jenisProduk): panel Pterodactyl / akun website / null
-        const specPanel = (order) => GlobalConfig.jenisProduk(globalProducts.find(p => p.id === order.productId));
+        const specPanel = (order) => GlobalConfig.jenisProduk(globalProducts.find(p => p.id === order?.productId)) || order?.spec || null;
 
         // Pesanan lunas yang masih harus diisi datanya / di-unlock
         const belumSelesai = (order) => order && PAY_LUNAS.includes(order.status) &&
             (order.panel ? !order.unlocked : !!specPanel(order));
+
+        const PAY_SUBSECTION_IDS = [
+            'payForm', 'payProofBox', 'payStruk',
+            'payUnlockBtn', 'payConfirmUnlockBtn', 'payLoginLinkBtn',
+            'payCopyBtn', 'payWaBtn', 'payCheckoutBtn', 'paySimulateBtn', 'payCancelBtn'
+        ];
+        function sembunyikanBagianModal() {
+            PAY_SUBSECTION_IDS.forEach(id => {
+                const el = payEl(id);
+                if (el) el.hidden = true;
+            });
+        }
+
+        async function salinTeksKeClipboard(teks) {
+            try {
+                await navigator.clipboard.writeText(teks);
+                return true;
+            } catch (e) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = teks;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                    return true;
+                } catch {
+                    return false;
+                }
+            }
+        }
 
         function setPayStatus(text, tipe = '') {
             const el = payEl('payStatus');
@@ -1840,6 +1946,31 @@
 
         function bukaWa(pesan) {
             window.open(`https://wa.me/${nomorWhatsApp}?text=${encodeURIComponent(pesan)}`, '_blank');
+        }
+
+        function teksBuktiTransaksi(o) {
+            const p = o?.panel || {};
+            const isRole = p.kind === 'role';
+            const layananStr = isRole
+                ? `Role Panel (${ROLE_LABEL[p.role] || p.role}) — Login Website`
+                : `Panel Pterodactyl (${PANEL_LABEL[p.mode] || p.mode || '-'} · ${specLimit(p)})`;
+            const waktuBayar = o.paidAt || o.paid_at || p.createdAt || o.createdAt || Date.now();
+            return (
+                `🧾 *BUKTI TRANSAKSI & STRUK PEMBAYARAN*\n\n` +
+                `Status: LUNAS ✅\n` +
+                `Produk: *${o.productName || '-'}*\n` +
+                `Tipe Layanan: ${layananStr}\n` +
+                `Nominal: ${formatRupiah(o.total ?? o.amount ?? 0)}\n` +
+                `Invoice: ${o.invoice || '-'}\n` +
+                `ID Transaksi: ${o.nexpay_transaction_id || '-'}\n` +
+                `Username: ${p.username || '-'}\n` +
+                (!isRole && p.serverName ? `Server: ${p.serverName}\n` : '') +
+                `No. WA: ${p.phone || '-'}\n` +
+                `Waktu: ${tanggalWIB(typeof waktuBayar === 'number' ? waktuBayar : Date.parse(waktuBayar) || Date.now())}\n` +
+                `Aktif s/d: ${tanggalWIB(p.expiredAt)}\n` +
+                (o.receipt_url ? `Struk JagoBayar: ${o.receipt_url}\n` : '') +
+                `\nHalo Owner, pembayaran QRIS saya sudah selesai/lunas. Berikut salinan teks struk transaksi saya untuk membuka kunci data lengkap ${isRole ? 'login website' : 'login panel'}. Terima kasih!`
+            );
         }
 
         function teksDataPanel(o) {
@@ -1905,26 +2036,45 @@
             box.appendChild(note);
         }
 
+        function isiSpecTerkunci(spec, productName) {
+            const isRole = spec?.type === 'role';
+            const lockedRow = payEl('pfLockedSpecRow');
+            const lockedLabel = payEl('pfLockedSpecLabel');
+            const lockedInput = payEl('pfLockedSpec');
+            const userLabel = payEl('pfUsernameLabel');
+            const passLabel = payEl('pfPasswordLabel');
+            if (lockedRow && lockedLabel && lockedInput) {
+                lockedRow.hidden = !spec;
+                lockedLabel.innerText = isRole ? 'Role Panel (Ditentukan Sistem)' : 'Paket & RAM Panel (Ditentukan Sistem)';
+                lockedInput.value = isRole
+                    ? `${ROLE_LABEL[spec.role] || spec.role} — Login Website`
+                    : `${PANEL_LABEL[spec.mode] || spec.mode} · ${specLimit(spec)}`;
+            }
+            if (userLabel) userLabel.innerText = isRole ? 'Username Login Website' : 'Username Login Panel';
+            if (passLabel) passLabel.innerText = isRole ? 'Password Login Website' : 'Password Login Panel';
+            payEl('paySpec').innerText = isRole
+                ? `Akun Login Website (Role Panel)\nRole: ${ROLE_LABEL[spec.role] || spec.role} · Ditentukan langsung oleh sistem`
+                : `${PANEL_LABEL[spec.mode] || spec.mode} · ${productName || 'Panel'}\n${specLimit(spec)} · Ditentukan langsung oleh sistem`;
+        }
+
         // Gambar ulang isi modal untuk Langkah 1 (Isi data sebelum QRIS)
         function tampilkanDraft() {
             const d = payDraft;
             if (!d) return;
-            ['payForm', 'payStruk', 'payUnlockBtn', 'payCopyBtn', 'payWaBtn', 'payCheckoutBtn', 'paySimulateBtn', 'payCancelBtn'].forEach(id => payEl(id).hidden = true);
+            sembunyikanBagianModal();
             payEl('payQr').innerHTML = '';
             payEl('payModalTitle').innerText = d.isRole ? 'Isi Data Akun Website' : 'Isi Data Panel';
             payEl('payProduct').innerText = d.produk.nama || 'Produk';
             payEl('payAmount').innerText = formatRupiah(d.produk.harga);
             payEl('payMeta').innerText = 'Tagihan QRIS akan dibuat otomatis setelah data lengkap.';
-            payEl('paySpec').innerText = d.isRole
-                ? `Akun login website\nRole ${ROLE_LABEL[d.spec.role] || d.spec.role}`
-                : `${PANEL_LABEL[d.spec.mode] || d.spec.mode} · ${d.produk.nama}\n${specLimit(d.spec)}`;
+            isiSpecTerkunci(d.spec, d.produk.nama);
             payEl('pfServerRow').hidden = d.isRole;
             payEl('pfEggRow').hidden = d.isRole;
             payEl('pfError').innerText = '';
             payEl('pfSubmit').disabled = false;
             payEl('pfSubmit').innerText = 'Lanjut ke Pembayaran QRIS';
             payEl('payForm').hidden = false;
-            setPayStatus(`📝 Langkah 1 dari 3 · Lengkapi data ${d.isRole ? 'akun website' : 'panel'} Anda sebelum menampilkan kode QRIS.`);
+            setPayStatus(`📝 Langkah 1 dari 3 · Lengkapi data ${d.isRole ? 'akun website (Role Panel)' : 'panel'} Anda sebelum transaksi QRIS. ${d.isRole ? 'Role' : 'RAM & spesifikasi'} ditentukan otomatis oleh sistem.`);
         }
 
         function isiFormDariPrefill(prefill) {
@@ -1940,7 +2090,7 @@
         function tampilkanPesanan() {
             const o = payOrder;
             if (!o) return;
-            ['payForm', 'payStruk', 'payUnlockBtn', 'payCopyBtn', 'payWaBtn', 'payCheckoutBtn', 'paySimulateBtn', 'payCancelBtn'].forEach(id => payEl(id).hidden = true);
+            sembunyikanBagianModal();
             payEl('payWaBtn').innerText = 'Konfirmasi via WhatsApp';
             payEl('payProduct').innerText = o.productName || 'Produk';
             const totalBayar = o.total ?? o.amount;
@@ -1968,23 +2118,43 @@
                 }
                 payEl('payCancelBtn').hidden = false;
                 const preNote = (o.prefill || o.hasPrefill)
-                    ? '⏳ Langkah 2 dari 3 · Menunggu pembayaran...\nScan QR di atas dengan e-wallet / m-banking sesuai nominal persis. Website akan langsung membuat panel otomatis setelah bayar!'
+                    ? '⏳ Langkah 2 dari 3 · Menunggu pembayaran...\nScan QR di atas dengan e-wallet / m-banking sesuai nominal persis. Setelah transaksi selesai, kirim salinan teks struk untuk membuka kunci data lengkap!'
                     : '⏳ Menunggu pembayaran...\nScan QR di atas dengan e-wallet / m-banking sesuai nominal persis.';
                 setPayStatus(preNote);
             } else if (o.panel && o.unlocked) {
                 const isRenew = o.panel.kind === 'renew_role' || o.panel.kind === 'renew_panel';
-                payEl('payModalTitle').innerText = isRenew ? 'Perpanjangan Aktif' : (o.panel.kind === 'role' ? 'Data Login Website' : 'Data Lengkap Panel');
+                const isRole = o.panel.kind === 'role';
+                payEl('payModalTitle').innerText = isRenew ? 'Perpanjangan Aktif' : (isRole ? 'Data Lengkap Login Website' : 'Data Lengkap Login Panel');
                 renderStruk(o);
                 payEl('payStruk').hidden = false;
-                payEl('payCopyBtn').hidden = false;
+                const loginTarget = o.panel.panelUrl || o.panel.loginUrl;
+                if (!isRenew && loginTarget) {
+                    const loginBtn = payEl('payLoginLinkBtn');
+                    loginBtn.innerText = isRole ? '🌐 Buka Halaman Login Website' : '🚀 Buka Halaman Login Panel';
+                    loginBtn.hidden = false;
+                }
+                const copyBtn = payEl('payCopyBtn');
+                copyBtn.innerText = isRenew ? 'Salin Data Perpanjangan' : (isRole ? 'Salin Data Login Website' : 'Salin Data Login Panel');
+                copyBtn.hidden = false;
                 const doneMsg = isRenew
                     ? 'Perpanjangan masa aktif (+30 hari) berhasil diterapkan!'
-                    : `Terima kasih! Data lengkap ${o.panel.kind === 'role' ? 'akun website' : 'panel Pterodactyl'} kamu sudah terbuka di bawah.`;
+                    : `Terima kasih! Data lengkap ${isRole ? 'login website (Role Panel)' : 'login panel Pterodactyl'} Anda sudah terbuka di bawah.`;
                 setPayStatus(`✅ ${doneMsg}`, 'success');
             } else if (o.panel) {
-                payEl('payModalTitle').innerText = o.panel.kind === 'role' ? 'Akun Siap · Kirim Invoice' : 'Panel Siap · Kirim Invoice';
+                const isRole = o.panel.kind === 'role';
+                payEl('payModalTitle').innerText = '🔒 Transaksi Selesai · Kirim Bukti Struk';
+                payEl('payProofDesc').innerText = `Salin dan kirim teks struk di bawah ke WhatsApp Owner untuk membuka kunci data lengkap ${isRole ? 'login website (Role Panel)' : 'login panel Pterodactyl'} sesuai pesanan Anda.`;
+                payEl('payProofText').value = teksBuktiTransaksi(o);
+                payEl('payCopyProofBtn').innerHTML = '<i class="ri-file-copy-line"></i> Salin Teks Struk';
+                payEl('payProofBox').hidden = false;
+                payEl('payUnlockBtn').innerText = '📲 Kirim Bukti Transaksi ke WhatsApp';
                 payEl('payUnlockBtn').hidden = false;
-                setPayStatus(`✅ Pembayaran lunas & ${o.panel.kind === 'role' ? 'akun website' : 'panel Pterodactyl'} sudah dibuat otomatis!\n\nLangkah 3 dari 3: Klik tombol di bawah untuk mengirim pesan invoice (struk) ke WhatsApp Owner agar data lengkap ${o.panel.kind === 'role' ? 'akun' : 'panel'} terbuka saat kamu kembali dari WhatsApp.`, 'success');
+                if (o.proofSentInitiated || o.proofCopied) {
+                    payEl('payConfirmUnlockBtn').hidden = false;
+                    setPayStatus(`✅ Bukti transaksi siap dikirim!\n\nSetelah Anda mengirim salinan teks struk ke WhatsApp Owner, kembali ke halaman ini atau klik tombol "Saya Sudah Kirim Bukti — Buka Data Lengkap" di bawah.`, 'success');
+                } else {
+                    setPayStatus(`✅ Pembayaran lunas & ${isRole ? 'akun website' : 'panel Pterodactyl'} sudah dibuat otomatis!\n\nLangkah 3 dari 3: Kirim bukti transaksi (salinan teks struk di bawah) ke WhatsApp Owner untuk membuka kunci data lengkap ${isRole ? 'login website' : 'login panel'} Anda.`, 'success');
+                }
             } else if (PAY_LUNAS.includes(o.status) && o.orderType === 'renew') {
                 payEl('payModalTitle').innerText = 'Memperpanjang Aktif...';
                 setPayStatus('⏳ Pembayaran lunas! Memperpanjang masa aktif secara otomatis...', 'success');
@@ -1998,9 +2168,7 @@
                     otomatisBuatPanel(o);
                 } else {
                     payEl('payModalTitle').innerText = isRole ? 'Lengkapi Data Akun Website' : 'Lengkapi Data Panel';
-                    payEl('paySpec').innerText = isRole
-                        ? `Akun login website\nRole ${ROLE_LABEL[spec.role] || spec.role}`
-                        : `${PANEL_LABEL[spec.mode] || spec.mode} · ${o.productName}\n${specLimit(spec)}`;
+                    isiSpecTerkunci(spec, o.productName);
                     payEl('pfServerRow').hidden = isRole;
                     payEl('pfEggRow').hidden = isRole;
                     isiFormDariPrefill(o.prefill);
@@ -2066,9 +2234,24 @@
             try {
                 const data = await payRequest('status', { nexpay_transaction_id: nexId });
                 if (payOrder?.nexpay_transaction_id !== nexId) return; // modal sudah ganti order
-                if (data.receipt_url) payOrder.receipt_url = data.receipt_url;
+                let changed = false;
+                if (data.receipt_url && data.receipt_url !== payOrder.receipt_url) {
+                    payOrder.receipt_url = data.receipt_url;
+                    changed = true;
+                }
+                if (data.hasPrefill !== undefined && data.hasPrefill !== payOrder.hasPrefill) {
+                    payOrder.hasPrefill = data.hasPrefill;
+                    changed = true;
+                }
+                if (data.panel && !payOrder.panel) {
+                    payOrder.panel = data.panel;
+                    changed = true;
+                }
                 if (data.status !== payOrder.status) {
                     payOrder.status = data.status;
+                    changed = true;
+                }
+                if (changed) {
                     simpanPesanan();
                     tampilkanPesanan();
                 }
@@ -2176,25 +2359,25 @@
                 if (!nodeStatusLoaded) {
                     await loadNodeStatus();
                 }
-                const nodeInfo = nodeStatusLoaded ? nodeStatusMap[targetMode] : null;
-                const modeLabel = PANEL_LABEL[targetMode] || targetMode;
-                if (!nodeInfo || !nodeInfo.online) {
-                    await beritahu({
-                        judul: !nodeInfo ? 'Gagal Verifikasi Status Node' : 'Node Sedang Off / Maintenance',
-                        pesan: !nodeInfo
-                            ? `Status node ${modeLabel} belum dapat diverifikasi saat ini sehingga pembelian ditahan demi keamanan.\n\nCoba muat ulang halaman atau hubungi Admin lewat WhatsApp.`
-                            : `Maaf, node server ${modeLabel} saat ini sedang OFF / maintenance sehingga produk ini tidak dapat dibeli.\n\nSilakan pilih paket di panel lain yang sedang Online (misalnya Panel Public atau Panel Public V2), atau hubungi Admin lewat WhatsApp.`,
-                        tipe: 'info'
-                    });
-                    return;
-                }
-                if (spec?.type === 'panel' && Number(nodeInfo.freePorts || 0) <= 0) {
-                    await beritahu({
-                        judul: 'Slot Server Sedang Penuh',
-                        pesan: `Maaf, seluruh slot server pada ${modeLabel} saat ini sedang penuh.\n\nSilakan pilih paket di panel lain yang masih memiliki slot kosong, atau hubungi Admin lewat WhatsApp.`,
-                        tipe: 'info'
-                    });
-                    return;
+                if (nodeStatusLoaded) {
+                    const nodeInfo = nodeStatusMap[targetMode];
+                    const modeLabel = PANEL_LABEL[targetMode] || targetMode;
+                    if (!nodeInfo || !nodeInfo.online) {
+                        await beritahu({
+                            judul: 'Node Sedang Off / Maintenance',
+                            pesan: `Maaf, node server ${modeLabel} saat ini sedang OFF / maintenance sehingga produk ini tidak dapat dibeli.\n\nSilakan pilih paket di panel lain yang sedang Online (misalnya Panel Public atau Panel Public V2), atau hubungi Admin lewat WhatsApp.`,
+                            tipe: 'info'
+                        });
+                        return;
+                    }
+                    if (spec?.type === 'panel' && Number(nodeInfo.freePorts || 0) <= 0) {
+                        await beritahu({
+                            judul: 'Slot Server Sedang Penuh',
+                            pesan: `Maaf, seluruh slot server pada ${modeLabel} saat ini sedang penuh.\n\nSilakan pilih paket di panel lain yang masih memiliki slot kosong, atau hubungi Admin lewat WhatsApp.`,
+                            tipe: 'info'
+                        });
+                        return;
+                    }
                 }
             }
 
@@ -2230,7 +2413,7 @@
             }
 
             // Produk manual tanpa auto-deploy: langsung buat QRIS
-            ['payForm', 'payStruk', 'payUnlockBtn', 'payCopyBtn', 'payWaBtn', 'payCheckoutBtn', 'paySimulateBtn', 'payCancelBtn'].forEach(id => payEl(id).hidden = true);
+            sembunyikanBagianModal();
             payEl('payModalTitle').innerText = 'Pembayaran QRIS';
             payEl('payWaBtn').innerText = 'Konfirmasi via WhatsApp';
             payEl('payProduct').innerText = produk.nama || 'Produk';
@@ -2281,12 +2464,13 @@
 
             if (isDraft) {
                 const draftProductId = payDraft.productId;
+                const draftSpec = payDraft.spec;
                 btn.innerText = 'Memeriksa data & membuat QRIS...';
                 try {
                     const data = await payRequest('create', { productId: draftProductId, prefill: input });
                     if (seq !== paySeq) return;
                     payDraft = null;
-                    payOrder = { ...data, productId: draftProductId, prefill: input, password: input.password };
+                    payOrder = { ...data, productId: draftProductId, spec: draftSpec, prefill: input, password: input.password };
                     simpanPesanan();
                     tampilkanPesanan();
                     if (data.status === 'pending') payTimer = setTimeout(cekStatusPembayaran, PAY_POLL_MS);
@@ -2333,34 +2517,65 @@
             btn.innerText = 'Buat Sekarang';
         };
 
-        // --- Kirim invoice (struk) ke owner, lalu langsung buka data lengkap saat pelanggan kembali dari WhatsApp ---
-        payEl('payUnlockBtn').onclick = () => {
-            if (!payOrder?.panel) return;
-            const p = payOrder.panel;
-            const jenis = p.kind === 'role' ? `akun website (${ROLE_LABEL[p.role] || p.role})` : 'panel Pterodactyl';
-            const pesanInvoice =
-                `🧾 *INVOICE PEMBAYARAN & AKTIVASI PANEL*\n\n` +
-                `Produk: *${payOrder.productName}*\n` +
-                `Nominal: ${formatRupiah(payOrder.total ?? payOrder.amount)}\n` +
-                `Invoice: ${payOrder.invoice}\n` +
-                `ID Transaksi: ${payOrder.nexpay_transaction_id}\n` +
-                `Username: ${p.username}\n` +
-                (p.serverName ? `Server: ${p.serverName}\n` : '') +
-                `No. WA: ${p.phone}\n` +
-                `Aktif s/d: ${tanggalWIB(p.expiredAt)}\n` +
-                (payOrder.receipt_url ? `Struk: ${payOrder.receipt_url}\n` : '') +
-                `\nHalo Owner, pembayaran QRIS saya sudah lunas dan ${jenis} sudah dibuat otomatis oleh website. Berikut pesan invoice saya, terima kasih!`;
-
-            // Simpan & buka data lengkap dulu sebelum berpindah ke aplikasi WhatsApp
+        // --- Kirim bukti transaksi (salinan teks struk) ke owner, lalu buka data lengkap setelah dikirim ---
+        function bukaKunciSetelahKirimBukti() {
+            if (!payOrder?.panel || payOrder.unlocked) return;
             payOrder.unlocked = true;
+            delete payOrder.proofSentInitiated;
+            delete payOrder.proofSentAt;
+            delete payOrder.proofCopied;
             simpanPesanan();
             renderDaftarRiwayat();
             tampilkanPesanan();
-            bukaWa(pesanInvoice);
+        }
+
+        payEl('payUnlockBtn').onclick = () => {
+            if (!payOrder?.panel) return;
+            const teksStruk = teksBuktiTransaksi(payOrder);
+            salinTeksKeClipboard(teksStruk);
+            payOrder.proofSentInitiated = true;
+            payOrder.proofSentAt = Date.now();
+            simpanPesanan();
+            tampilkanPesanan();
+            bukaWa(teksStruk);
+        };
+
+        payEl('payCopyProofBtn').onclick = async () => {
+            if (!payOrder?.panel) return;
+            const teksStruk = teksBuktiTransaksi(payOrder);
+            await salinTeksKeClipboard(teksStruk);
+            payOrder.proofCopied = true;
+            simpanPesanan();
+            tampilkanPesanan();
+            const btn = payEl('payCopyProofBtn');
+            if (btn) btn.innerHTML = '<i class="ri-check-line"></i> Teks Struk Tersalin ✓';
+        };
+
+        payEl('payConfirmUnlockBtn').onclick = () => {
+            if (!payOrder?.panel) return;
+            if (!payOrder.proofSentInitiated && !payOrder.proofCopied) return;
+            bukaKunciSetelahKirimBukti();
+        };
+
+        payEl('payLoginLinkBtn').onclick = () => {
+            const url = payOrder?.panel?.panelUrl || payOrder?.panel?.loginUrl;
+            if (url) window.open(url, '_blank', 'noopener');
         };
 
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && payEl('payModal').classList.contains('show') && payOrder?.panel && payOrder?.unlocked) {
+            if (document.visibilityState !== 'visible') return;
+            const modalTerbuka = payEl('payModal').classList.contains('show');
+            if (!modalTerbuka || !payOrder) return;
+            if (payOrder.status === 'pending') {
+                stopPolling();
+                cekStatusPembayaran();
+                return;
+            }
+            if (payOrder.panel && !payOrder.unlocked && payOrder.proofSentInitiated && (Date.now() - (payOrder.proofSentAt || 0) >= 800)) {
+                bukaKunciSetelahKirimBukti();
+                return;
+            }
+            if (payOrder.panel && payOrder.unlocked) {
                 tampilkanPesanan();
             }
         });
@@ -2368,18 +2583,11 @@
         payEl('payCopyBtn').onclick = async () => {
             if (!payOrder?.panel) return;
             const teks = teksDataPanel(payOrder);
-            try {
-                await navigator.clipboard.writeText(teks);
-            } catch (e) {
-                const ta = document.createElement('textarea');
-                ta.value = teks;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                ta.remove();
-            }
-            payEl('payCopyBtn').innerText = 'Tersalin ✓';
-            setTimeout(() => payEl('payCopyBtn').innerText = 'Salin Data Panel', 2000);
+            await salinTeksKeClipboard(teks);
+            const btn = payEl('payCopyBtn');
+            const labelAwal = btn.innerText;
+            btn.innerText = 'Tersalin ✓';
+            setTimeout(() => { if (btn && !btn.hidden) btn.innerText = labelAwal; }, 2000);
         };
 
         payEl('payWaBtn').onclick = () => {

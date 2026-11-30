@@ -1437,6 +1437,9 @@ async function handlePayment(pathname, request, env, cors) {
                 unique_code: Number(order.unique_code || 0),
                 receipt_url: order.receipt_url || null,
                 checkout_url: order.checkout_url || null,
+                hasPrefill: Boolean(order.pendingData),
+                provisionStatus: order.provision?.status || null,
+                ...(order.provision?.status === 'done' ? { panel: order.provision } : {}),
                 test: isTestOrder,
             });
         }
@@ -1461,6 +1464,9 @@ async function handlePayment(pathname, request, env, cors) {
             unique_code: Number(data.unique_code ?? order.unique_code ?? 0),
             receipt_url: data.receipt_url || order.receipt_url || null,
             checkout_url: data.checkout_url || order.checkout_url || null,
+            hasPrefill: Boolean(order.pendingData),
+            provisionStatus: order.provision?.status || null,
+            ...(order.provision?.status === 'done' ? { panel: order.provision } : {}),
             test: isTestOrder,
         });
     } catch (error) {
@@ -1606,19 +1612,21 @@ async function applyRenewalOrder(env, nexId, order) {
 function jenisProduk(p) {
     const norm = (s) => String(s || '').toLowerCase().replace(/publik/g, 'public').replace(/privat\b/g, 'private').replace(/reseler/g, 'reseller');
     const kat = norm(p?.kategori), nama = norm(p?.nama);
-    const area = (s) => /\bv2\b/.test(s) ? 'public_v2' : /private/.test(s) ? 'private' : /public/.test(s) ? 'public' : null;
+    const area = (s) => /(?:^|[^a-z0-9]|public)v\s*2(?![a-z0-9])/i.test(s) ? 'public_v2' : /private/.test(s) ? 'private' : /public/.test(s) ? 'public' : null;
 
-    if (/\brole\b/.test(kat)) {
+    if (/\brole\b/.test(kat) || (/\brole\b/.test(nama) && !/\b(script|sc|bot)\b/.test(kat))) {
         const tier = /partner/.test(nama) ? 'partner' : /reseller/.test(nama) ? 'reseller' : null;
-        const role = tier && area(nama) ? `${tier}_${area(nama)}` : null;
+        const roleArea = area(nama) || area(kat);
+        const role = tier && roleArea ? `${tier}_${roleArea}` : null;
         const roles = ['reseller_private', 'reseller_public', 'partner_public', 'reseller_public_v2', 'partner_public_v2'];
         return roles.includes(role) ? { type: 'role', role } : null;
     }
     if (p?.panel?.mode) return { type: 'panel', ...p.panel };
-    if (/\bpanel\b/.test(kat) && area(kat)) {
-        const gb = nama.match(/(\d+)\s*gb/);
-        if (/unli/.test(nama)) return { type: 'panel', mode: area(kat), ram: 0, disk: 0, cpu: 0 };
-        if (gb) return { type: 'panel', mode: area(kat), ram: gb[1] * 1024, disk: gb[1] * 1024, cpu: 100 };
+    const panelArea = area(kat) || area(nama);
+    if (/\bpanel\b/.test(kat) && panelArea) {
+        const gb = nama.match(/(\d+)\s*gb/) || nama.match(/\bram\s*(\d+)\b/);
+        if (/unli/.test(nama)) return { type: 'panel', mode: panelArea, ram: 0, disk: 0, cpu: 0 };
+        if (gb) return { type: 'panel', mode: panelArea, ram: parseInt(gb[1], 10) * 1024, disk: parseInt(gb[1], 10) * 1024, cpu: 100 };
     }
     return null;
 }
@@ -1674,13 +1682,14 @@ async function buatAkunWebsite(env, nexId, order, jenis, { username, password, p
 
     const createdAt = Date.now();
     const expiredAt = createdAt + PANEL_DAYS * 24 * 60 * 60 * 1000;
+    const hashedPassword = await hashPassword(password);
     const res = await fetch(`${FIREBASE_URL}/users.json${env.FIREBASE_SECRET ? `?auth=${env.FIREBASE_SECRET}` : ''}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             username,
             usernameLower: username,
-            password,
+            password: hashedPassword,
             role: jenis.role,
             maker: PANEL_AUTHOR,
             phone,
@@ -1772,7 +1781,7 @@ async function claimProvision(env, nexId) {
     const cur = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
     if (!cur.ok) throw new Error(`Firebase GET provision: ${cur.status}`);
     const state = await cur.json();
-    if (state?.status === 'done') throw new PayError('Pesanan ini sudah diproses sebelumnya.', 409);
+    if (state?.status === 'done') return { alreadyDone: true, state };
     if (state?.status === 'processing' && Date.now() - state.at < PROVISION_LOCK_MS) {
         throw new PayError('Pesanan sedang diproses, tunggu sebentar lalu coba lagi.', 409);
     }
@@ -1783,6 +1792,7 @@ async function claimProvision(env, nexId) {
     });
     if (put.status === 412) throw new PayError('Pesanan sedang diproses, tunggu sebentar lalu coba lagi.', 409);
     if (!put.ok) throw new Error(`Firebase PUT provision: ${put.status}`);
+    return { alreadyDone: false };
 }
 
 async function provisionPanel(env, nexId, order, input) {
@@ -1791,6 +1801,26 @@ async function provisionPanel(env, nexId, order, input) {
     if (!order.sig || order.sig !== await signOrder(env, nexId, order.productId, order.amount, '', isTestOrder)) {
         throw new PayError('Order tidak valid.', 403);
     }
+
+    // 2. Cek ulang ke JagoBayar API, jangan percaya status di Firebase
+    const pay = await payApi(env, `/orders/${encodeURIComponent(nexId)}`, undefined, 'GET', isTestOrder);
+    const expectedTotal = Number(order.total ?? order.amount);
+    const gatewayTotal = Number(pay.total ?? pay.amount);
+    if (!PAID_STATUSES.includes(payStatus(pay)) || gatewayTotal !== expectedTotal) {
+        throw new PayError('Pembayaran belum terverifikasi lunas.', 402);
+    }
+    const receiptUrl = pay.receipt_url || order.receipt_url || order.receiptUrl || null;
+
+    // Jika order sudah selesai di-provision sebelumnya, kembalikan hasilnya agar pembeli tidak terjebak
+    if (order.provision?.status === 'done') {
+        return {
+            ...order.provision,
+            ...(receiptUrl && !order.provision.receiptUrl ? { receiptUrl } : {}),
+            productName: order.productName,
+            invoice: order.invoice,
+        };
+    }
+
     const product = await firebaseRest(env, `store_products/${order.productId}`);
     const spec = jenisProduk(product);
     if (!spec) throw new PayError('Produk ini tidak bisa diproses otomatis. Hubungi admin.', 400);
@@ -1801,7 +1831,7 @@ async function provisionPanel(env, nexId, order, input) {
     const apiKey = panel && env[panel.key];
     if (panel && !apiKey) throw new PayError('Panel API key not configured in Worker', 500);
 
-    // 2. Ambil & validasi input (langsung dari client atau fallback dari encrypted pendingData sebelum QRIS)
+    // 3. Ambil & validasi input (langsung dari client atau fallback dari encrypted pendingData sebelum QRIS)
     let rawInput = input;
     if ((!rawInput?.username || !rawInput?.password) && order.pendingData) {
         const decrypted = await decryptPendingInput(env, order.pendingData);
@@ -1809,16 +1839,15 @@ async function provisionPanel(env, nexId, order, input) {
     }
     const { username, password, serverName, phone, eggId } = validateProvisionFields(spec, rawInput);
 
-    // 3. Cek ulang ke JagoBayar API, jangan percaya status di Firebase
-    const pay = await payApi(env, `/orders/${encodeURIComponent(nexId)}`, undefined, 'GET', isTestOrder);
-    const expectedTotal = Number(order.total ?? order.amount);
-    const gatewayTotal = Number(pay.total ?? pay.amount);
-    if (!PAID_STATUSES.includes(payStatus(pay)) || gatewayTotal !== expectedTotal) {
-        throw new PayError('Pembayaran belum terverifikasi lunas.', 402);
+    const claim = await claimProvision(env, nexId);
+    if (claim?.alreadyDone && claim.state) {
+        return {
+            ...claim.state,
+            ...(receiptUrl && !claim.state.receiptUrl ? { receiptUrl } : {}),
+            productName: order.productName,
+            invoice: order.invoice,
+        };
     }
-    const receiptUrl = pay.receipt_url || order.receipt_url || order.receiptUrl || null;
-
-    await claimProvision(env, nexId);
     if (spec.type === 'role') {
         try {
             const roleRes = await buatAkunWebsite(env, nexId, order, spec, { username, password, phone });
