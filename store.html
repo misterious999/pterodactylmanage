@@ -1222,10 +1222,20 @@
                     return `<span class="node-pill is-down"><i class="ri-tools-line"></i> ${label}: Maintenance / Offline</span>`;
                 }
                 const free = Number(info.freePorts || 0);
+                const fmtGbShort = (mb) => {
+                    const g = Number(mb || 0) / 1024;
+                    return g >= 10 ? g.toFixed(0) : g.toFixed(1).replace(/\.0$/, '');
+                };
+                const ramStr = Number(info.memoryTotalMb || 0) > 0
+                    ? ` · RAM ${fmtGbShort(info.memoryAllocatedMb)}/${fmtGbShort(info.memoryTotalMb)}GB`
+                    : '';
+                const cpuStr = Number(info.cpuThreads || 0) > 0
+                    ? ` · ${info.cpuThreads}vCPU (${info.cpuPercent ?? 0}%)`
+                    : (Number(info.cpuAllocatedPercent || 0) > 0 ? ` · CPU ${info.cpuAllocatedPercent}%` : '');
                 if (free <= 0) {
-                    return `<span class="node-pill is-full"><i class="ri-error-warning-line"></i> ${label}: Slot Penuh</span>`;
+                    return `<span class="node-pill is-full"><i class="ri-error-warning-line"></i> ${label}: Slot Penuh${ramStr}${cpuStr}</span>`;
                 }
-                return `<span class="node-pill is-ok"><i class="ri-checkbox-circle-line"></i> ${label}: Online (${free} slot)</span>`;
+                return `<span class="node-pill is-ok"><i class="ri-checkbox-circle-line"></i> ${label}: ${free} slot${ramStr}${cpuStr}</span>`;
             }).join('');
         }
 

@@ -143,6 +143,32 @@
         }
         .meta-k { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .5px; }
         .meta-v { font-weight: 700; margin-top: 2px; }
+        .vps-metrics {
+            display: flex; flex-direction: column; gap: 10px;
+            padding-top: 12px; border-top: 1px solid var(--line);
+        }
+        .vps-row { display: flex; flex-direction: column; gap: 5px; }
+        .vps-row-head {
+            display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+            font-size: .78rem;
+        }
+        .vps-row-head span:first-child {
+            color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; font-size: .7rem;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .vps-row-head span:last-child { font-weight: 700; color: var(--ink); text-align: right; }
+        .vps-bar {
+            width: 100%; height: 7px; border-radius: 999px;
+            background: rgba(255,255,255,.07); overflow: hidden;
+        }
+        .vps-bar > i {
+            display: block; height: 100%; border-radius: 999px;
+            background: linear-gradient(90deg, var(--a1), var(--a2));
+            transition: width .45s ease;
+        }
+        .vps-bar > i.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .vps-bar > i.high { background: linear-gradient(90deg, #ef4444, #f472b6); }
+        .vps-sub { font-size: .72rem; color: var(--muted); }
 
         footer {
             border-top: 1px solid var(--line); padding: 28px 24px; text-align: center;
@@ -183,7 +209,7 @@
         <header class="header">
             <span class="pill"><i class="ri-pulse-line"></i> Pemantauan Real-Time Infrastruktur</span>
             <h1>Status <span class="grad">Node &amp; Gateway</span></h1>
-            <p>Cek kesehatan sistem API, database, serta ketersediaan slot port pada setiap node Pterodactyl sebelum melakukan checkout.</p>
+            <p>Pemantauan langsung RAM, CPU, Disk, dan ketersediaan slot port pada setiap server VPS Pterodactyl sebelum melakukan checkout.</p>
         </header>
 
         <section class="summary-banner">
@@ -216,9 +242,20 @@
                 <div class="node-top">
                     <div>
                         <div class="node-name">Panel Private</div>
-                        <div class="node-region">Germany 🇩🇪 · Dedicated</div>
+                        <div class="node-region" id="regPrivate">Germany 🇩🇪 · Dedicated</div>
                     </div>
                     <span class="badge" id="badgePrivate">Memeriksa...</span>
+                </div>
+                <div class="vps-metrics">
+                    <div class="vps-row">
+                        <div class="vps-row-head"><span><i class="ri-ram-line"></i> RAM VPS</span><span class="mono" id="ramPrivate">-</span></div>
+                        <div class="vps-bar"><i id="ramBarPrivate" style="width:0%"></i></div>
+                    </div>
+                    <div class="vps-row">
+                        <div class="vps-row-head"><span><i class="ri-cpu-line"></i> CPU VPS</span><span class="mono" id="cpuPrivate">-</span></div>
+                        <div class="vps-bar"><i id="cpuBarPrivate" style="width:0%"></i></div>
+                    </div>
+                    <div class="vps-sub" id="diskPrivate">Disk: -</div>
                 </div>
                 <div class="node-meta">
                     <div><div class="meta-k">Slot Port Kosong</div><div class="meta-v mono" id="portPrivate">-</div></div>
@@ -230,9 +267,20 @@
                 <div class="node-top">
                     <div>
                         <div class="node-name">Panel Public</div>
-                        <div class="node-region">Germany 🇩🇪 · Shared</div>
+                        <div class="node-region" id="regPublic">Germany 🇩🇪 · Shared</div>
                     </div>
                     <span class="badge" id="badgePublic">Memeriksa...</span>
+                </div>
+                <div class="vps-metrics">
+                    <div class="vps-row">
+                        <div class="vps-row-head"><span><i class="ri-ram-line"></i> RAM VPS</span><span class="mono" id="ramPublic">-</span></div>
+                        <div class="vps-bar"><i id="ramBarPublic" style="width:0%"></i></div>
+                    </div>
+                    <div class="vps-row">
+                        <div class="vps-row-head"><span><i class="ri-cpu-line"></i> CPU VPS</span><span class="mono" id="cpuPublic">-</span></div>
+                        <div class="vps-bar"><i id="cpuBarPublic" style="width:0%"></i></div>
+                    </div>
+                    <div class="vps-sub" id="diskPublic">Disk: -</div>
                 </div>
                 <div class="node-meta">
                     <div><div class="meta-k">Slot Port Kosong</div><div class="meta-v mono" id="portPublic">-</div></div>
@@ -244,9 +292,20 @@
                 <div class="node-top">
                     <div>
                         <div class="node-name">Panel Public V2</div>
-                        <div class="node-region">Indonesia 🇮🇩 · Ultra Low Ping</div>
+                        <div class="node-region" id="regPublicV2">Indonesia 🇮🇩 · Ultra Low Ping</div>
                     </div>
                     <span class="badge" id="badgePublicV2">Memeriksa...</span>
+                </div>
+                <div class="vps-metrics">
+                    <div class="vps-row">
+                        <div class="vps-row-head"><span><i class="ri-ram-line"></i> RAM VPS</span><span class="mono" id="ramPublicV2">-</span></div>
+                        <div class="vps-bar"><i id="ramBarPublicV2" style="width:0%"></i></div>
+                    </div>
+                    <div class="vps-row">
+                        <div class="vps-row-head"><span><i class="ri-cpu-line"></i> CPU VPS</span><span class="mono" id="cpuPublicV2">-</span></div>
+                        <div class="vps-bar"><i id="cpuBarPublicV2" style="width:0%"></i></div>
+                    </div>
+                    <div class="vps-sub" id="diskPublicV2">Disk: -</div>
                 </div>
                 <div class="node-meta">
                     <div><div class="meta-k">Slot Port Kosong</div><div class="meta-v mono" id="portPublicV2">-</div></div>
@@ -267,7 +326,7 @@
         <div>&copy; <span id="yr">2026</span> ZeroixDark · Zeroix Enterprise</div>
     </footer>
 
-    <script src="config.js?v=76"></script>
+    <script src="config.js?v=77"></script>
     <script>
         document.getElementById('yr').textContent = new Date().getFullYear();
 
@@ -276,6 +335,60 @@
             if (!el) return;
             el.className = 'badge ' + cls;
             el.textContent = text;
+        }
+
+        function fmtGb(mb) {
+            const n = Number(mb || 0);
+            if (!n) return '0 GB';
+            const gb = n / 1024;
+            return (gb >= 10 ? gb.toFixed(1).replace(/\.0$/, '') : gb.toFixed(2).replace(/\.?0+$/, '')) + ' GB';
+        }
+
+        function setBar(id, pct) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const p = Math.max(0, Math.min(100, Number(pct || 0)));
+            el.style.width = p + '%';
+            el.className = p >= 85 ? 'high' : (p >= 65 ? 'warn' : '');
+        }
+
+        function renderVpsStats(ids, info) {
+            if (!info || !info.online) {
+                document.getElementById(ids.ram).textContent = '-';
+                document.getElementById(ids.cpu).textContent = '-';
+                document.getElementById(ids.disk).textContent = 'Disk: -';
+                setBar(ids.ramBar, 0);
+                setBar(ids.cpuBar, 0);
+                return;
+            }
+            const memTotal = Number(info.memoryTotalMb || 0);
+            const memUsed = Number(info.memoryAllocatedMb || 0);
+            const memPct = Number(info.memoryPercent || 0);
+            document.getElementById(ids.ram).textContent = memTotal > 0
+                ? `${fmtGb(memUsed)} / ${fmtGb(memTotal)} (${memPct}%)`
+                : `${fmtGb(memUsed)} teralokasi`;
+            setBar(ids.ramBar, memTotal > 0 ? memPct : 0);
+
+            const cpuAlloc = Number(info.cpuAllocatedPercent || 0);
+            const cpuThreads = Number(info.cpuThreads || 0);
+            const cpuCap = Number(info.cpuCapacityPercent || 0);
+            const cpuPct = info.cpuPercent !== null && info.cpuPercent !== undefined ? Number(info.cpuPercent) : null;
+            const unli = Number(info.cpuUnlimitedCount || 0);
+            if (cpuThreads > 0 && cpuCap > 0) {
+                document.getElementById(ids.cpu).textContent = `${cpuThreads} vCPU · ${cpuAlloc}% / ${cpuCap}% (${cpuPct}%)`;
+                setBar(ids.cpuBar, cpuPct);
+            } else {
+                document.getElementById(ids.cpu).textContent = `Alokasi ${cpuAlloc}%` + (unli > 0 ? ` (+${unli} Unli)` : '');
+                setBar(ids.cpuBar, Math.min(100, Math.round(cpuAlloc / 4)));
+            }
+
+            const dskTotal = Number(info.diskTotalMb || 0);
+            const dskUsed = Number(info.diskAllocatedMb || 0);
+            const srvCount = Number(info.serversCount || 0);
+            const nodeName = info.nodes && info.nodes[0] && info.nodes[0].name ? info.nodes[0].name : '';
+            document.getElementById(ids.disk).textContent =
+                `Disk: ${dskTotal > 0 ? `${fmtGb(dskUsed)} / ${fmtGb(dskTotal)}` : fmtGb(dskUsed)} · ${srvCount} server` +
+                (nodeName ? ` · ${nodeName}` : '');
         }
 
         async function cekSemuaStatus() {
@@ -310,9 +423,9 @@
             }
 
             const map = {
-                private: { badge: 'badgePrivate', port: 'portPrivate', dep: 'depPrivate' },
-                public: { badge: 'badgePublic', port: 'portPublic', dep: 'depPublic' },
-                public_v2: { badge: 'badgePublicV2', port: 'portPublicV2', dep: 'depPublicV2' }
+                private: { badge: 'badgePrivate', port: 'portPrivate', dep: 'depPrivate', ram: 'ramPrivate', ramBar: 'ramBarPrivate', cpu: 'cpuPrivate', cpuBar: 'cpuBarPrivate', disk: 'diskPrivate' },
+                public: { badge: 'badgePublic', port: 'portPublic', dep: 'depPublic', ram: 'ramPublic', ramBar: 'ramBarPublic', cpu: 'cpuPublic', cpuBar: 'cpuBarPublic', disk: 'diskPublic' },
+                public_v2: { badge: 'badgePublicV2', port: 'portPublicV2', dep: 'depPublicV2', ram: 'ramPublicV2', ramBar: 'ramBarPublicV2', cpu: 'cpuPublicV2', cpuBar: 'cpuBarPublicV2', disk: 'diskPublicV2' }
             };
 
             let allNodeOk = apiOk;
@@ -326,8 +439,10 @@
                         const ids = map[m];
                         if (!info) {
                             setBadge(ids.badge, 'warn', 'Tidak Diketahui');
+                            renderVpsStats(ids, null);
                             return;
                         }
+                        renderVpsStats(ids, info);
                         if (info.online) {
                             const free = Number(info.freePorts || 0);
                             document.getElementById(ids.port).textContent = free > 0 ? free + ' slot tersedia' : 'Penuh (0)';
@@ -346,6 +461,7 @@
                         setBadge(ids.badge, apiOk ? 'warn' : 'err', apiOk ? 'Endpoint Lama' : 'Offline');
                         document.getElementById(ids.port).textContent = apiOk ? 'Perlu update Worker' : '-';
                         document.getElementById(ids.dep).textContent = apiOk ? 'Cek saat order' : '-';
+                        renderVpsStats(ids, null);
                     });
                 }
             } catch (e) {
@@ -354,6 +470,7 @@
                     setBadge(ids.badge, 'err', 'Gagal Cek');
                     document.getElementById(ids.port).textContent = '-';
                     document.getElementById(ids.dep).textContent = '-';
+                    renderVpsStats(ids, null);
                 });
             }
 

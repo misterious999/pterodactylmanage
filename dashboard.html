@@ -203,6 +203,13 @@
         .stat-value-sm { font-size: 16px; font-weight: 800; color: #cbd5e1; letter-spacing: 0; }
         /* Pembatas "sinar" antar metrik (server / user) supaya pasangan angka jelas */
         .stat-split { width: 58%; height: 1px; border: none; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent); margin: 6px auto 0; flex: none; }
+        .stat-vps {
+            margin-top: 6px; padding: 6px 10px; border-radius: 10px; width: 100%; box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 10.5px; font-weight: 700; color: var(--text-sub); line-height: 1.45;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-vps b { color: var(--primary); }
 
         /* --- Kartu node duometrik (hologram per panel) --- */
         .stat-icon-wrapper { transition: transform .3s ease; }
@@ -476,6 +483,7 @@
                     <p class="stat-value" id="countPrivate">⏳</p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg> <span>Server Private</span></p>
                     <div class="stat-split"></div>
                     <p class="stat-value stat-value-sm" id="usersPrivate">⏳</p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> <span>User Private</span></p>
+                    <div class="stat-vps" id="vpsPrivate">RAM: ... · CPU: ...</div>
                 </div>
             </div>
             <div class="stat-card stat-duo" id="cardPublic" style="display: none;">
@@ -484,6 +492,7 @@
                     <p class="stat-value" id="countPublic">⏳</p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg> <span>Server Publik</span></p>
                     <div class="stat-split"></div>
                     <p class="stat-value stat-value-sm" id="usersPublic">⏳</p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> <span>User Publik</span></p>
+                    <div class="stat-vps" id="vpsPublic">RAM: ... · CPU: ...</div>
                 </div>
             </div>
             <div class="stat-card stat-duo" id="cardPublicV2" style="display: none;">
@@ -492,6 +501,7 @@
                     <p class="stat-value" id="countPublicV2">⏳</p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg> <span>Server Publik V2</span></p>
                     <div class="stat-split"></div>
                     <p class="stat-value stat-value-sm" id="usersPublicV2">⏳</p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> <span>User Publik V2</span></p>
+                    <div class="stat-vps" id="vpsPublicV2">RAM: ... · CPU: ...</div>
                 </div>
             </div>
             <div class="stat-card" id="boxTotalUserPanel" style="display: none;">
@@ -834,6 +844,7 @@
         async function ambilStatistik() {
             const banner = document.getElementById('statErrorBanner');
             if (banner) banner.style.display = 'none';
+            ambilStatistikVps();
 
             const gagal = [];
 
@@ -903,6 +914,36 @@
                     ? 'Server data tidak terjangkau — jika memakai data seluler, jaringan bisa memblokir domain workers.dev. Coba Wi-Fi/VPN, atau pasang domain API cadangan.'
                     : 'Coba lagi beberapa saat lagi.')
             );
+        }
+
+        async function ambilStatistikVps() {
+            const targetIds = { private: 'vpsPrivate', public: 'vpsPublic', public_v2: 'vpsPublicV2' };
+            const fmtGb = (mb) => {
+                const g = Number(mb || 0) / 1024;
+                return (g >= 10 ? g.toFixed(1).replace(/\.0$/, '') : g.toFixed(2).replace(/\.?0+$/, '')) + ' GB';
+            };
+            try {
+                const res = await GlobalConfig.workerFetch('/status/nodes');
+                if (!res.ok) return;
+                const json = await res.json().catch(() => null);
+                const nodes = json?.nodes || {};
+                Object.entries(targetIds).forEach(([mode, elId]) => {
+                    const el = document.getElementById(elId);
+                    if (!el) return;
+                    const info = nodes[mode];
+                    if (!info || !info.online) {
+                        el.innerHTML = 'VPS: <b style="color:var(--danger)">Offline</b>';
+                        return;
+                    }
+                    const ramTxt = Number(info.memoryTotalMb || 0) > 0
+                        ? `${fmtGb(info.memoryAllocatedMb)}/${fmtGb(info.memoryTotalMb)} (${info.memoryPercent || 0}%)`
+                        : fmtGb(info.memoryAllocatedMb);
+                    const cpuTxt = Number(info.cpuThreads || 0) > 0
+                        ? `${info.cpuThreads} vCPU (${info.cpuPercent ?? 0}%)`
+                        : `${info.cpuAllocatedPercent || 0}%`;
+                    el.innerHTML = `RAM: <b>${ramTxt}</b><br>CPU: <b>${cpuTxt}</b>`;
+                });
+            } catch {}
         }
 
         function pantauStatistikPengguna() {
