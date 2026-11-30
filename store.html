@@ -267,6 +267,7 @@
         .spec-icon.c-a2 { background: rgba(129, 140, 248, 0.14); color: var(--a2); border: 1px solid rgba(129, 140, 248, 0.3); }
         .spec-icon.c-a3 { background: rgba(244, 114, 182, 0.14); color: var(--a3); border: 1px solid rgba(244, 114, 182, 0.3); }
 
+        .spec-info { flex: 1; min-width: 0; }
         .spec-info h4 {
             margin: 0 0 6px 0; font-size: 15px; font-weight: 700; color: var(--ink);
         }
@@ -274,6 +275,36 @@
             margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6;
         }
         .spec-info p b { color: var(--ink); }
+        .spec-live-proc {
+            margin-top: 6px; padding: 5px 8px; border-radius: 8px;
+            background: rgba(94, 234, 212, 0.08); border: 1px solid rgba(94, 234, 212, 0.2);
+            color: var(--a1); font-size: 11.5px; font-weight: 600; overflow-wrap: anywhere;
+        }
+        .spec-live-rows {
+            display: flex; flex-direction: column; gap: 6px; margin-top: 8px;
+        }
+        .spec-live-item {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line);
+            border-radius: 9px; padding: 6px 9px; font-size: 11.5px; line-height: 1.45;
+        }
+        .spec-live-item .sli-top {
+            display: flex; justify-content: space-between; align-items: center; gap: 6px;
+            font-weight: 700; color: var(--ink); margin-bottom: 3px;
+        }
+        .spec-live-item .sli-top span:first-child { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .3px; }
+        .spec-live-item .sli-bar {
+            height: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 4px;
+        }
+        .spec-live-item .sli-bar > i {
+            display: block; height: 100%; border-radius: 999px;
+            background: linear-gradient(90deg, var(--a1), var(--a2)); transition: width .4s ease;
+        }
+        .spec-live-item .sli-bar > i.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .spec-live-item .sli-bar > i.high { background: linear-gradient(90deg, #ef4444, #f472b6); }
+        .spec-live-item .sli-vals {
+            color: var(--muted); font-size: 11px; font-family: 'JetBrains Mono', monospace;
+        }
+        .spec-live-item .sli-vals b { color: var(--ink); }
 
         .section-title {
             text-align: center;
@@ -953,7 +984,20 @@
                 </div>
                 <div class="spec-info">
                     <h4>Public Node 🇩🇪</h4>
-                    <p><b>Region:</b> Germany<br><b>CPU:</b> 4 Core &bull; <b>RAM:</b> 16 GB<br>Performa stabil untuk kebutuhan project &amp; bot standar.</p>
+                    <p><b>Region:</b> Germany &bull; Performa stabil untuk project &amp; bot standar.</p>
+                    <div class="spec-live-proc" id="specProcPublic">Prosesor: Memeriksa langsung...</div>
+                    <div class="spec-live-rows" id="specStatsPublic">
+                        <div class="spec-live-item">
+                            <div class="sli-top"><span>RAM VPS</span><span>Memeriksa...</span></div>
+                            <div class="sli-bar"><i style="width:0%"></i></div>
+                            <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
+                        </div>
+                        <div class="spec-live-item">
+                            <div class="sli-top"><span>CPU VPS</span><span>Memeriksa...</span></div>
+                            <div class="sli-bar"><i style="width:0%"></i></div>
+                            <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -964,7 +1008,20 @@
                 </div>
                 <div class="spec-info">
                     <h4>Private Node 🇩🇪</h4>
-                    <p><b>Region:</b> Germany<br><b>CPU:</b> 4 Core &bull; <b>RAM:</b> 16 GB<br>Akses eksklusif, jauh lebih privat dan minim gangguan.</p>
+                    <p><b>Region:</b> Germany &bull; Akses eksklusif, privat dan minim gangguan.</p>
+                    <div class="spec-live-proc" id="specProcPrivate">Prosesor: Memeriksa langsung...</div>
+                    <div class="spec-live-rows" id="specStatsPrivate">
+                        <div class="spec-live-item">
+                            <div class="sli-top"><span>RAM VPS</span><span>Memeriksa...</span></div>
+                            <div class="sli-bar"><i style="width:0%"></i></div>
+                            <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
+                        </div>
+                        <div class="spec-live-item">
+                            <div class="sli-top"><span>CPU VPS</span><span>Memeriksa...</span></div>
+                            <div class="sli-bar"><i style="width:0%"></i></div>
+                            <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -975,7 +1032,20 @@
                 </div>
                 <div class="spec-info">
                     <h4 style="color: var(--a1);">Public V2 Node 🇮🇩</h4>
-                    <p><b>Region:</b> Indonesia<br><b>CPU:</b> 16 Core &bull; <b>RAM:</b> 64 GB<br>Ping lokal dewa. Bebas delay untuk project berat!</p>
+                    <p><b>Region:</b> Indonesia &bull; Ping lokal dewa untuk project berat!</p>
+                    <div class="spec-live-proc" id="specProcPublicV2">Prosesor: Memeriksa langsung...</div>
+                    <div class="spec-live-rows" id="specStatsPublicV2">
+                        <div class="spec-live-item">
+                            <div class="sli-top"><span>RAM VPS</span><span>Memeriksa...</span></div>
+                            <div class="sli-bar"><i style="width:0%"></i></div>
+                            <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
+                        </div>
+                        <div class="spec-live-item">
+                            <div class="sli-top"><span>CPU VPS</span><span>Memeriksa...</span></div>
+                            <div class="sli-bar"><i style="width:0%"></i></div>
+                            <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -986,7 +1056,7 @@
                 </div>
                 <div class="spec-info">
                     <h4>Engine &amp; Storage</h4>
-                    <p><b>Disk:</b> Storage Ekstra NVMe<br><b>Sistem:</b> Linux x64 Enterprise<br>Mendukung NodeJS &amp; Python, aktif otomatis 24/7.</p>
+                    <p id="specClusterSummary"><b>Disk:</b> Storage Ekstra NVMe<br><b>Sistem:</b> Linux x64 Enterprise<br>Mendukung NodeJS &amp; Python, aktif otomatis 24/7.</p>
                 </div>
             </div>
 
@@ -1247,6 +1317,116 @@
             }).join('');
         }
 
+        function fmtGbNode(mb) {
+            const n = Number(mb || 0);
+            if (!n) return '0 GB';
+            const g = n / 1024;
+            return (g >= 10 ? g.toFixed(1).replace(/\.0$/, '') : g.toFixed(2).replace(/\.?0+$/, '')) + ' GB';
+        }
+
+        function renderInfraSpecs() {
+            const targets = [
+                { key: 'public', procId: 'specProcPublic', statsId: 'specStatsPublic' },
+                { key: 'private', procId: 'specProcPrivate', statsId: 'specStatsPrivate' },
+                { key: 'public_v2', procId: 'specProcPublicV2', statsId: 'specStatsPublicV2' },
+            ];
+            let sumRamTotal = 0, sumRamUsed = 0, sumRamFree = 0, sumDiskTotal = 0, sumDiskUsed = 0, sumServers = 0, onlineNodes = 0;
+            const barCls = (pct) => (pct >= 85 ? 'high' : (pct >= 65 ? 'warn' : ''));
+
+            targets.forEach(({ key, procId, statsId }) => {
+                const info = nodeStatusMap[key];
+                const procEl = document.getElementById(procId);
+                const statsEl = document.getElementById(statsId);
+                if (!procEl || !statsEl) return;
+
+                const hasData = info && (info.online || Number(info.memoryTotalMb || 0) > 0 || info.cpuThreads);
+                if (!hasData) {
+                    procEl.textContent = info && info.online === false ? 'Prosesor: Node sedang Offline / Maintenance' : 'Prosesor: Menunggu data node...';
+                    statsEl.innerHTML = `
+                        <div class="spec-live-item">
+                            <div class="sli-top"><span>RAM VPS</span><span>${info && info.online === false ? 'Offline' : '-'}</span></div>
+                            <div class="sli-bar"><i style="width:0%"></i></div>
+                            <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
+                        </div>
+                        <div class="spec-live-item">
+                            <div class="sli-top"><span>CPU VPS</span><span>${info && info.online === false ? 'Offline' : '-'}</span></div>
+                            <div class="sli-bar"><i style="width:0%"></i></div>
+                            <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
+                        </div>`;
+                    return;
+                }
+
+                onlineNodes++;
+                procEl.textContent = info.processor
+                    ? `Prosesor: ${info.processor}`
+                    : (info.architecture ? `Arsitektur: ${info.os || 'Linux'} (${info.architecture})` : 'Prosesor: Deteksi OS aktif via vps-agent.js');
+
+                const memTotal = Number(info.memoryTotalMb || 0);
+                const memUsed = Number(info.memoryUsedMb ?? info.memoryAllocatedMb ?? 0);
+                const memFree = Number(info.memoryFreeMb ?? Math.max(0, memTotal - memUsed));
+                const memPct = memTotal > 0 ? Math.min(100, Math.round((memUsed / memTotal) * 100)) : 0;
+
+                sumRamTotal += memTotal;
+                sumRamUsed += memUsed;
+                sumRamFree += memFree;
+                sumDiskTotal += Number(info.diskTotalMb || 0);
+                sumDiskUsed += Number(info.diskUsedMb ?? info.diskAllocatedMb ?? 0);
+                sumServers += Number(info.serversCount || 0);
+
+                const cpuThreads = Number(info.cpuThreads || 0);
+                const cpuUsedPct = info.cpuUsedPercent !== null && info.cpuUsedPercent !== undefined ? Number(info.cpuUsedPercent) : null;
+                const cpuFreePct = info.cpuFreePercent !== null && info.cpuFreePercent !== undefined ? Number(info.cpuFreePercent) : null;
+                const cpuAlloc = Number(info.cpuAllocatedPercent || 0);
+                const cpuCap = Number(info.cpuCapacityPercent || 0);
+
+                let cpuHead, cpuBarPct, cpuTotalTxt, cpuUsedTxt, cpuFreeTxt;
+                if (info.cpuSource === 'vps-agent' && cpuUsedPct !== null) {
+                    cpuHead = `${cpuUsedPct}% terpakai`;
+                    cpuBarPct = Math.min(100, Math.round(cpuUsedPct));
+                    cpuTotalTxt = cpuThreads > 0 ? `${cpuThreads} vCPU` : '100%';
+                    cpuUsedTxt = `${cpuUsedPct}%`;
+                    cpuFreeTxt = `${cpuFreePct !== null ? cpuFreePct : Math.max(0, 100 - cpuUsedPct)}%`;
+                } else if (cpuThreads > 0 && cpuCap > 0) {
+                    const freeCap = Math.max(0, cpuCap - cpuAlloc);
+                    cpuBarPct = Math.min(100, Math.round((cpuAlloc / cpuCap) * 100));
+                    cpuHead = `${cpuBarPct}% teralokasi`;
+                    cpuTotalTxt = `${cpuThreads} vCPU (${cpuCap}%)`;
+                    cpuUsedTxt = `${cpuAlloc}%`;
+                    cpuFreeTxt = `${freeCap}%`;
+                } else {
+                    cpuHead = `Alokasi ${cpuAlloc}%`;
+                    cpuBarPct = Math.min(100, Math.round(cpuAlloc / 4));
+                    cpuTotalTxt = 'Perlu vps-agent';
+                    cpuUsedTxt = `${cpuAlloc}%`;
+                    cpuFreeTxt = '-';
+                }
+
+                statsEl.innerHTML = `
+                    <div class="spec-live-item">
+                        <div class="sli-top"><span>RAM VPS</span><span>${memTotal > 0 ? `${memPct}% terpakai` : 'Teralokasi'}</span></div>
+                        <div class="sli-bar"><i class="${barCls(memPct)}" style="width:${memBarPct(memTotal, memPct)}%"></i></div>
+                        <div class="sli-vals">Total: <b>${memTotal > 0 ? fmtGbNode(memTotal) : '-'}</b> · Pakai: <b>${fmtGbNode(memUsed)}</b> · Kosong: <b>${memTotal > 0 ? fmtGbNode(memFree) : '-'}</b></div>
+                    </div>
+                    <div class="spec-live-item">
+                        <div class="sli-top"><span>CPU VPS</span><span>${escapeHtml(cpuHead)}</span></div>
+                        <div class="sli-bar"><i class="${barCls(cpuBarPct)}" style="width:${cpuBarPct}%"></i></div>
+                        <div class="sli-vals">Total: <b>${escapeHtml(cpuTotalTxt)}</b> · Pakai: <b>${escapeHtml(cpuUsedTxt)}</b> · Kosong: <b>${escapeHtml(cpuFreeTxt)}</b></div>
+                    </div>`;
+            });
+
+            const summaryEl = document.getElementById('specClusterSummary');
+            if (summaryEl && onlineNodes > 0) {
+                summaryEl.innerHTML =
+                    `<b>Total RAM Cluster:</b> ${fmtGbNode(sumRamTotal)} (Kosong ${fmtGbNode(sumRamFree)})<br>` +
+                    `<b>Total Disk:</b> ${sumDiskTotal > 0 ? `${fmtGbNode(sumDiskUsed)} / ${fmtGbNode(sumDiskTotal)}` : 'Storage NVMe'}<br>` +
+                    `<b>Server Aktif:</b> ${sumServers} instance &bull; NodeJS &amp; Python 24/7.`;
+            }
+        }
+
+        function memBarPct(total, pct) {
+            return total > 0 ? Math.max(0, Math.min(100, pct)) : 0;
+        }
+
         async function loadNodeStatus() {
             try {
                 const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -1259,9 +1439,11 @@
                     nodeStatusMap = json.nodes;
                     nodeStatusLoaded = true;
                     renderNodeStatusStrip();
+                    renderInfraSpecs();
                     if (globalProducts.length) renderDenganFilterAktif();
                 }
             } catch (e) {
+                renderInfraSpecs();
                 const pills = document.getElementById('nodeStatusPills');
                 if (pills && !nodeStatusLoaded) {
                     pills.innerHTML = `<span class="node-pill"><i class="ri-information-line"></i> Status node dicek otomatis saat checkout</span>`;
