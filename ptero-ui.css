@@ -1,42 +1,42 @@
 /*
- * ZeroixDark Design System (Cyber Terminal — Dark Green Glossy)
+ * ZeroixDark Design System (Midnight Slate Blue — Clean & Fresh)
  * Digunakan seragam di seluruh halaman manajemen & administrasi panel.
  */
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 @import url('https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css');
 
 :root {
-    --bg: #030907;
-    --bg-color: #030907;
-    --bg-dark: #030907;
-    --card: #07140f;
-    --card-bg: #07140f;
-    --card-hover: #0c1f17;
-    --card-solid: #07140f;
-    --surface: #07140f;
-    --surface-2: #0c1f17;
-    --input-bg: #040d09;
-    --border-color: #163d2d;
-    --border: #163d2d;
-    --border-strong: #2a7556;
-    --line: #163d2d;
-    --ink: #ecfdf5;
-    --text-main: #ecfdf5;
-    --muted: #98c7b3;
-    --text-sub: #98c7b3;
-    --a1: #34d399;
-    --a2: #10b981;
-    --a3: #6ee7b7;
-    --primary: #34d399;
-    --primary-solid: #10b981;
-    --primary-hover: #6ee7b7;
-    --btn-ink: #02120b;
-    --primary-glow: rgba(16, 185, 129, 0.16);
-    --primary-soft: rgba(52, 211, 153, 0.12);
-    --primary-line: rgba(52, 211, 153, 0.38);
-    --glossy-surface: linear-gradient(180deg, rgba(16, 185, 129, 0.09) 0%, #07140f 44%, #05100b 100%);
-    --glossy-btn: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-    --glossy-sheen: inset 0 1px 0 rgba(167, 243, 208, 0.2);
+    --bg: #060b16;
+    --bg-color: #060b16;
+    --bg-dark: #060b16;
+    --card: #0c1526;
+    --card-bg: #0c1526;
+    --card-hover: #132038;
+    --card-solid: #0c1526;
+    --surface: #0c1526;
+    --surface-2: #132038;
+    --input-bg: #08101e;
+    --border-color: #1d2f4d;
+    --border: #1d2f4d;
+    --border-strong: #2d4a78;
+    --line: #1d2f4d;
+    --ink: #f1f5f9;
+    --text-main: #f1f5f9;
+    --muted: #94a3b8;
+    --text-sub: #94a3b8;
+    --a1: #38bdf8;
+    --a2: #0ea5e9;
+    --a3: #7dd3fc;
+    --primary: #38bdf8;
+    --primary-solid: #0ea5e9;
+    --primary-hover: #7dd3fc;
+    --btn-ink: #031525;
+    --primary-glow: rgba(14, 165, 233, 0.16);
+    --primary-soft: rgba(56, 189, 248, 0.12);
+    --primary-line: rgba(56, 189, 248, 0.36);
+    --glossy-surface: linear-gradient(180deg, rgba(56, 189, 248, 0.05) 0%, #0c1526 38%, #0a1220 100%);
+    --glossy-btn: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%);
+    --glossy-sheen: inset 0 1px 0 rgba(186, 230, 253, 0.14);
     --success: #4ade80;
     --danger: #f87171;
     --warning: #fbbf24;
@@ -50,13 +50,13 @@ html {
 body {
     font-family: 'Sora', system-ui, -apple-system, sans-serif !important;
     font-weight: 400;
-    background: radial-gradient(circle at 50% -15%, rgba(16, 185, 129, 0.12) 0%, rgba(3, 9, 7, 0) 55%), var(--bg-color) !important;
+    background: radial-gradient(circle at 50% -15%, rgba(14, 165, 233, 0.11) 0%, rgba(6, 11, 22, 0) 55%), var(--bg-color) !important;
     color: var(--ink) !important;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
 }
-::selection { background: rgba(52, 211, 153, 0.28); color: #ecfdf5; }
+::selection { background: rgba(56, 189, 248, 0.25); color: #f1f5f9; }
 a { color: inherit; text-decoration: none; }
 button { font-family: inherit; }
 .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
@@ -125,7 +125,7 @@ h2 svg {
     padding: 9px !important;
     box-sizing: content-box !important;
     border-radius: 10px !important;
-    background: linear-gradient(180deg, rgba(52, 211, 153, 0.14) 0%, #07140f 100%) !important;
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.14) 0%, #0c1526 100%) !important;
     border: 1px solid var(--border-strong) !important;
     box-shadow: var(--glossy-sheen) !important;
     fill: var(--primary) !important;
@@ -139,13 +139,13 @@ h2 svg {
     line-height: 1.6 !important;
 }
 
-/* Panel Data & Kartu Konten Dark Green Glossy */
+/* Panel Data & Kartu Konten Dark Blue Clean */
 .box, .card {
     background: var(--glossy-surface) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border: 1px solid var(--line) !important;
-    border-top-color: rgba(110, 231, 183, 0.24) !important;
+    border-top-color: rgba(125, 211, 252, 0.18) !important;
     border-radius: 14px !important;
     padding: 24px !important;
     margin-bottom: 22px !important;
@@ -206,25 +206,25 @@ input, select, textarea, .custom-select-trigger {
     box-sizing: border-box !important;
     transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease !important;
 }
-input::placeholder, textarea::placeholder { color: #6ca38b !important; }
+input::placeholder, textarea::placeholder { color: #7386a1 !important; }
 input:hover, select:hover, textarea:hover, .custom-select-trigger:hover {
     border-color: var(--primary) !important;
 }
 input:focus, select:focus, textarea:focus, .custom-select-trigger.active {
     border-color: var(--primary) !important;
-    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18) !important;
-    background: #05130d !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
+    background: #0a1629 !important;
 }
 select option {
-    background: #07140f !important;
+    background: #0c1526 !important;
     color: var(--ink) !important;
 }
 
-/* Tombol Utama Glossy & Aksi */
+/* Tombol Utama Dark Blue Clean & Aksi */
 .btn-tambah, .btn-submit, .btn-primary-action, .btn-primary, .btn-save {
     background: var(--glossy-btn) !important;
     color: var(--btn-ink) !important;
-    border: 1px solid #6ee7b7 !important;
+    border: 1px solid #7dd3fc !important;
     border-radius: 10px !important;
     min-height: 44px !important;
     padding: 11px 18px !important;
@@ -232,7 +232,7 @@ select option {
     font-weight: 700 !important;
     cursor: pointer !important;
     letter-spacing: 0.01em !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 18px rgba(16, 185, 129, 0.22) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px rgba(14, 165, 233, 0.2) !important;
     transition: filter 150ms ease, border-color 150ms ease !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -241,7 +241,7 @@ select option {
 }
 .btn-tambah:hover, .btn-submit:hover, .btn-primary-action:hover, .btn-primary:hover, .btn-save:hover {
     filter: brightness(1.08) !important;
-    border-color: #a7f3d0 !important;
+    border-color: #bae6fd !important;
     transform: none !important;
 }
 
@@ -287,7 +287,7 @@ select option {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border: 1px solid var(--line) !important;
-    border-top-color: rgba(110, 231, 183, 0.2) !important;
+    border-top-color: rgba(125, 211, 252, 0.16) !important;
     border-radius: 12px !important;
     padding: 18px !important;
     box-shadow: var(--glossy-sheen) !important;
@@ -328,7 +328,7 @@ th {
     text-transform: uppercase !important;
 }
 tr:last-child td { border-bottom: none !important; }
-tr:hover td { background: rgba(52, 211, 153, 0.05) !important; }
+tr:hover td { background: rgba(56, 189, 248, 0.05) !important; }
 
 /* Badge, Tag & Timer */
 .badge {
@@ -347,8 +347,8 @@ tr:hover td { background: rgba(52, 211, 153, 0.05) !important; }
 .reseller-tag { border-radius: 6px !important; padding: 3px 9px !important; }
 .expiry-timer {
     border-radius: 8px !important;
-    background: rgba(16, 185, 129, 0.12) !important;
-    border: 1px solid rgba(52, 211, 153, 0.3) !important;
+    background: rgba(14, 165, 233, 0.12) !important;
+    border: 1px solid rgba(56, 189, 248, 0.3) !important;
     color: var(--primary) !important;
     font-family: 'JetBrains Mono', monospace !important;
 }
@@ -360,7 +360,7 @@ tr:hover td { background: rgba(52, 211, 153, 0.05) !important; }
 
 /* Modal & Popup */
 .system-modal-overlay {
-    background: rgba(2, 8, 5, 0.86) !important;
+    background: rgba(4, 8, 18, 0.86) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
 }
@@ -377,7 +377,7 @@ tr:hover td { background: rgba(52, 211, 153, 0.05) !important; }
 
 /* Scrollbar */
 *::-webkit-scrollbar { height: 7px; width: 7px; }
-*::-webkit-scrollbar-thumb { background: #1d543c; border-radius: 4px; }
+*::-webkit-scrollbar-thumb { background: #243b61; border-radius: 4px; }
 *::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 *::-webkit-scrollbar-track { background: transparent; }
 

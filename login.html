@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="generator" content="Build by Pstar7">
     <link rel="canonical" href="https://zeroixdarkmarket.web.id/login">
-    <meta name="theme-color" content="#030907">
+    <meta name="theme-color" content="#060b16">
     <title>Login Panel &amp; Control Center | ZeroixDark</title>
     <meta name="description" content="Masuk ke ZeroixDark Control Center untuk mengelola server Pterodactyl, lisensi panel, dan jaringan reseller Anda.">
 
@@ -34,27 +34,27 @@
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css" rel="stylesheet">
     <style>
         :root {
-            --bg: #030907;
-            --surface: #07140f;
-            --surface-2: #0c1f17;
-            --input-bg: #040d09;
-            --line: #163d2d;
-            --line-strong: #2a7556;
-            --ink: #ecfdf5;
-            --muted: #98c7b3;
-            --accent: #34d399;
-            --accent-solid: #10b981;
-            --btn-ink: #02120b;
-            --glossy-surface: linear-gradient(180deg, rgba(16, 185, 129, 0.09) 0%, #07140f 44%, #05100b 100%);
-            --glossy-btn: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-            --glossy-sheen: inset 0 1px 0 rgba(167, 243, 208, 0.2);
+            --bg: #060b16;
+            --surface: #0c1526;
+            --surface-2: #132038;
+            --input-bg: #08101e;
+            --line: #1d2f4d;
+            --line-strong: #2d4a78;
+            --ink: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-solid: #0ea5e9;
+            --btn-ink: #031525;
+            --glossy-surface: linear-gradient(180deg, rgba(56, 189, 248, 0.05) 0%, #0c1526 38%, #0a1220 100%);
+            --glossy-btn: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%);
+            --glossy-sheen: inset 0 1px 0 rgba(186, 230, 253, 0.14);
             --danger: #f87171;
             --warning: #fbbf24;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Sora', system-ui, sans-serif;
-            background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14) 0%, rgba(3, 9, 7, 0) 58%), var(--bg);
+            background: radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.12) 0%, rgba(6, 11, 22, 0) 58%), var(--bg);
             color: var(--ink);
             min-height: 100dvh;
             display: flex;
@@ -64,7 +64,7 @@
             padding: 76px 16px 28px;
             -webkit-font-smoothing: antialiased;
         }
-        ::selection { background: rgba(52, 211, 153, 0.28); color: #ecfdf5; }
+        ::selection { background: rgba(56, 189, 248, 0.25); color: #f1f5f9; }
         a:focus-visible, button:focus-visible, input:focus-visible {
             outline: 2px solid var(--accent);
             outline-offset: 2px;
@@ -93,7 +93,7 @@
             padding: 32px 28px 26px;
             border-radius: 14px;
             border: 1px solid var(--line-strong);
-            border-top-color: rgba(110, 231, 183, 0.28);
+            border-top-color: rgba(125, 211, 252, 0.2);
             box-shadow: var(--glossy-sheen), 0 20px 44px rgba(0, 0, 0, 0.55);
             width: 100%;
             max-width: 420px;
@@ -141,7 +141,7 @@
             color: var(--ink); font-family: inherit; font-size: 14px;
             transition: border-color 150ms ease;
         }
-        .input-group input::placeholder { color: #6ca38b; }
+        .input-group input::placeholder { color: #7386a1; }
         .input-group input:focus { border-color: var(--accent); }
 
         .password-wrapper { position: relative; display: flex; align-items: center; }
@@ -165,20 +165,20 @@
         .btn-submit {
             width: 100%; min-height: 46px; padding: 12px 18px;
             background: var(--glossy-btn); color: var(--btn-ink);
-            border: 1px solid #6ee7b7; border-radius: 10px;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 18px rgba(16, 185, 129, 0.22);
+            border: 1px solid #7dd3fc; border-radius: 10px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px rgba(14, 165, 233, 0.2);
             font-family: inherit; font-size: 14px; font-weight: 700;
             cursor: pointer; margin-top: 6px;
             display: flex; justify-content: center; align-items: center; gap: 8px;
             transition: filter 150ms ease;
         }
-        .btn-submit:hover:not(:disabled) { filter: brightness(1.08); border-color: #a7f3d0; }
+        .btn-submit:hover:not(:disabled) { filter: brightness(1.08); border-color: #bae6fd; }
         .btn-submit:disabled { opacity: 0.7; cursor: wait; }
 
         .session-banner {
             display: none; align-items: center; justify-content: center; gap: 8px;
             margin-bottom: 16px; padding: 10px 12px; border-radius: 8px;
-            background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35);
+            background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
             color: var(--accent); font-size: 12.5px; font-weight: 600;
         }
         .session-banner.show { display: flex; }
@@ -196,7 +196,7 @@
 
         .system-modal-overlay {
             display: none; position: fixed; inset: 0;
-            background: rgba(2, 8, 5, 0.88); z-index: 9999;
+            background: rgba(4, 8, 18, 0.86); z-index: 9999;
             justify-content: center; align-items: center; padding: 20px;
         }
         .system-modal-popup {
@@ -213,8 +213,8 @@
             font-size: 24px; color: var(--danger);
         }
         .mode-info .modal-icon-top {
-            background: rgba(45, 212, 191, 0.12);
-            border-color: rgba(45, 212, 191, 0.35);
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.35);
             color: var(--accent);
         }
         .system-modal-header { font-size: 16px; font-weight: 700; color: var(--danger); margin-bottom: 8px; }
@@ -230,7 +230,7 @@
         .btn-close-modal:hover { background: #b91c1c; }
         .mode-info .btn-close-modal { background: var(--surface-2); border-color: var(--line); color: var(--ink); }
         .mode-info .btn-close-modal:hover { border-color: var(--accent); color: var(--accent); }
-        .btn-wa-reset { background: var(--glossy-btn); color: var(--btn-ink); border: 1px solid #6ee7b7; }
+        .btn-wa-reset { background: var(--glossy-btn); color: var(--btn-ink); border: 1px solid #7dd3fc; }
         .btn-wa-reset:hover { filter: brightness(1.08); }
 
         .page-foot { margin-top: 18px; font-size: 12px; color: var(--muted); text-align: center; }
@@ -261,9 +261,9 @@
     <main class="login-box">
         <div class="brand-logo">
             <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <rect x="2" y="2" width="60" height="60" rx="14" fill="#07140f" stroke="#34d399" stroke-width="2"/>
-                <path d="M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z" fill="#34d399"/>
-                <path d="M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z" fill="#ecfdf5"/>
+                <rect x="2" y="2" width="60" height="60" rx="14" fill="#0c1526" stroke="#38bdf8" stroke-width="2"/>
+                <path d="M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z" fill="#38bdf8"/>
+                <path d="M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z" fill="#f1f5f9"/>
             </svg>
         </div>
 

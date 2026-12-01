@@ -5,28 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="generator" content="Build by Pstar7">
-    <meta name="theme-color" content="#030907">
+    <meta name="theme-color" content="#060b16">
     <title id="pageTitle">Kelola User &amp; Server | ZeroixDark</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9.6">
     <style>
         :root {
-            --bg-color: #030907;
-            --card-bg: #07140f;
-            --card-solid: #07140f;
-            --primary: #34d399;
-            --primary-glow: rgba(16, 185, 129, 0.16);
+            --bg-color: #060b16;
+            --card-bg: #0c1526;
+            --card-solid: #0c1526;
+            --primary: #38bdf8;
+            --primary-glow: rgba(14, 165, 233, 0.16);
             --success: #4ade80;
             --danger: #dc2626;
             --warning: #fbbf24;
-            --text-main: #ecfdf5;
-            --text-sub: #98c7b3;
-            --input-bg: #040d09;
-            --border-color: #163d2d;
+            --text-main: #f1f5f9;
+            --text-sub: #94a3b8;
+            --input-bg: #08101e;
+            --border-color: #1d2f4d;
         }
         body { font-family: 'Sora', system-ui, -apple-system, sans-serif; padding: 24px 5%; background-color: var(--bg-color); color: var(--text-main); max-width: 1200px; margin: auto; overflow-x: hidden; }
         a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-        .expiry-timer { font-size: 12px; font-weight: 700; color: var(--text-main); background: var(--primary-glow); padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(52, 211, 153, 0.35); margin-left: 15px; white-space: nowrap; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+        .expiry-timer { font-size: 12px; font-weight: 700; color: var(--text-main); background: var(--primary-glow); padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.35); margin-left: 15px; white-space: nowrap; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
         .expiry-timer.expired { color: #f87171; background: rgba(220, 38, 38, 0.14); border-color: rgba(248, 113, 113, 0.35); }
         .timer-date { font-size: 10px; color: var(--text-sub); font-weight: 500; }
         .timer-countdown { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
@@ -67,13 +67,13 @@
         .custom-option:hover, .custom-option.selected { background: var(--primary-glow); color: var(--primary); font-weight: 600; }
         .custom-option:hover svg, .custom-option.selected svg { fill: var(--primary); }
 
-        .btn-tambah { width: 100%; background: linear-gradient(180deg, #34d399 0%, #10b981 100%); color: #02120b; border: 1px solid #6ee7b7; cursor: pointer; border-radius: 10px; padding: 14px; min-height: 46px; font-weight: 800; transition: filter 0.2s; margin-top: 5px; font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 8px; font-family: inherit; }
+        .btn-tambah { width: 100%; background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%); color: #031525; border: 1px solid #7dd3fc; cursor: pointer; border-radius: 10px; padding: 14px; min-height: 46px; font-weight: 800; transition: filter 0.2s; margin-top: 5px; font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 8px; font-family: inherit; }
         .btn-tambah svg { width: 18px; height: 18px; fill: currentColor; }
         .btn-tambah:hover { filter: brightness(1.08); }
 
         .btn-sapu { background: rgba(251, 191, 36, 0.14); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.35); cursor: pointer; border-radius: 8px; padding: 8px 14px; min-height: 44px; font-weight: 700; transition: background-color 0.2s; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
         .btn-sapu svg { width: 14px; height: 14px; fill: currentColor; }
-        .btn-sapu:hover { background: var(--warning); color: #02120b; }
+        .btn-sapu:hover { background: var(--warning); color: #031525; }
 
         .search-container { position: relative; margin-bottom: 18px; }
         .search-container svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; fill: var(--text-sub); pointer-events: none; }
@@ -82,8 +82,8 @@
 
         table { width: 100%; border-collapse: collapse; min-width: 600px; margin-top: 10px; }
         th, td { padding: 14px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 13px; }
-        th { background: #0c1f17; color: var(--text-sub); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.6px; white-space: nowrap; }
-        tr:hover { background: rgba(52, 211, 153, 0.04); }
+        th { background: #132038; color: var(--text-sub); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.6px; white-space: nowrap; }
+        tr:hover { background: rgba(56, 189, 248, 0.04); }
 
         .btn-hapus { background: rgba(220, 38, 38, 0.14); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35); cursor: pointer; border-radius: 8px; padding: 8px 12px; min-height: 44px; font-weight: 700; font-size: 12px; transition: background-color 0.2s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
         .btn-hapus svg { width: 14px; height: 14px; fill: currentColor; }
@@ -92,12 +92,12 @@
         .badge { padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
         .badge svg { width: 12px; height: 12px; fill: currentColor; }
         .badge-admin { background: rgba(251, 191, 36, 0.14); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.35); }
-        .badge-user { background: var(--primary-glow); color: var(--primary); border: 1px solid rgba(52, 211, 153, 0.35); }
-        .reseller-tag { font-size: 11px; color: var(--primary); background: var(--primary-glow); padding: 4px 8px; border-radius: 6px; display: inline-block; margin-top: 6px; font-weight: 600; border: 1px solid rgba(52, 211, 153, 0.28); }
+        .badge-user { background: var(--primary-glow); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.35); }
+        .reseller-tag { font-size: 11px; color: var(--primary); background: var(--primary-glow); padding: 4px 8px; border-radius: 6px; display: inline-block; margin-top: 6px; font-weight: 600; border: 1px solid rgba(56, 189, 248, 0.28); }
 
         .custom-checkbox { width: 18px; height: 18px; min-height: 18px; padding: 0; margin: 0; flex-shrink: 0; cursor: pointer; accent-color: var(--primary); vertical-align: middle; }
 
-        .system-modal-overlay { display: none; position: fixed; inset: 0; width: 100%; height: 100%; background: rgba(2, 8, 5, 0.88); z-index: 99999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .system-modal-overlay { display: none; position: fixed; inset: 0; width: 100%; height: 100%; background: rgba(4, 8, 18, 0.86); z-index: 99999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
         .system-modal-popup { background: var(--card-solid); border-radius: 20px; width: 100%; max-width: 420px; padding: 28px 24px; text-align: center; color: var(--text-main); position: relative; border: 1px solid var(--border-color); box-sizing: border-box; max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain; }
 
         .modal-icon-top { width: 54px; height: 54px; margin: 0 auto 16px auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
@@ -115,14 +115,14 @@
         .mode-warning .modal-icon-top svg { fill: var(--warning); }
         .mode-warning .system-modal-header { color: var(--warning); text-align: center; }
 
-        .mode-info .modal-icon-top { background: var(--primary-glow); border: 1px solid rgba(52, 211, 153, 0.35); }
+        .mode-info .modal-icon-top { background: var(--primary-glow); border: 1px solid rgba(56, 189, 248, 0.35); }
         .mode-info .modal-icon-top svg { fill: var(--primary); }
         .mode-info .system-modal-header { color: var(--primary); text-align: center; }
 
         .system-modal-header { font-size: 17px; font-weight: 800; margin-bottom: 10px; text-align: center; }
         .system-modal-body { font-size: 13px; color: var(--text-sub); line-height: 1.6; margin-bottom: 22px; text-align: center; word-break: break-word; white-space: pre-wrap; }
 
-        .info-detail-system { background: #040d09; border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; text-align: left; margin-bottom: 20px; }
+        .info-detail-system { background: #08101e; border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; text-align: left; margin-bottom: 20px; }
         .detail-row { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
         .detail-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
         .detail-label { font-size: 11px; color: var(--text-sub); text-transform: uppercase; font-weight: 700; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
@@ -130,24 +130,24 @@
         .detail-value { font-size: 14px; font-weight: 700; color: var(--text-main); word-break: break-all; }
         .value-highlight { color: var(--primary); }
 
-        .modal-input { width: 100%; padding: 12px 14px; min-height: 44px; background: #040d09; border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-main); font-size: 14px; box-sizing: border-box; font-family: inherit; text-align: center; font-weight: 600; margin-bottom: 18px; }
+        .modal-input { width: 100%; padding: 12px 14px; min-height: 44px; background: #08101e; border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-main); font-size: 14px; box-sizing: border-box; font-family: inherit; text-align: center; font-weight: 600; margin-bottom: 18px; }
         .modal-input:focus { border-color: var(--primary); }
 
         .system-btn-group { display: flex; gap: 10px; justify-content: center; }
         .system-btn { flex: 1; border: none; padding: 12px 14px; min-height: 44px; font-weight: 700; font-size: 12px; border-radius: 12px; cursor: pointer; transition: background-color 0.2s; display: inline-flex; justify-content: center; align-items: center; gap: 6px; text-decoration: none; box-sizing: border-box; font-family: inherit; }
-        .btn-primary-action { background: linear-gradient(180deg, #34d399 0%, #10b981 100%); color: #02120b; }
+        .btn-primary-action { background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%); color: #031525; }
         .btn-primary-action:hover { filter: brightness(1.08); }
         .btn-danger-action { background: var(--danger); color: #ffffff; }
         .btn-danger-action:hover { background: #b91c1c; }
-        .btn-warning-action { background: var(--warning); color: #02120b; }
+        .btn-warning-action { background: var(--warning); color: #031525; }
         .btn-warning-action:hover { background: #fcd34d; }
-        .btn-success-action { background: var(--success); color: #02120b; }
+        .btn-success-action { background: var(--success); color: #031525; }
         .btn-success-action:hover { background: #86efac; }
         .btn-outline-action { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
         .btn-outline-action:hover { background: rgba(255, 255, 255, 0.08); }
 
         .select-picker-popup { background: var(--card-solid); border-radius: 20px; width: 100%; max-width: 420px; max-height: 82vh; display: flex; flex-direction: column; color: var(--text-main); position: relative; border: 1px solid var(--border-color); overflow: hidden; box-sizing: border-box; }
-        .select-picker-header { padding: 18px 20px 14px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #040d09; }
+        .select-picker-header { padding: 18px 20px 14px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #08101e; }
         .select-picker-title-wrap { display: flex; flex-direction: column; gap: 2px; text-align: left; }
         .select-picker-title { font-size: 15px; font-weight: 800; color: var(--text-main); }
         .select-picker-subtitle { font-size: 12px; color: var(--text-sub); }
@@ -155,8 +155,8 @@
         .select-picker-close-btn:hover { background: rgba(220, 38, 38, 0.2); color: #f87171; border-color: var(--danger); }
         .select-picker-list { padding: 10px 14px; overflow-y: auto; max-height: calc(82vh - 80px); display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overscroll-behavior: contain; }
         .select-picker-item { padding: 13px 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-main); border: 1px solid transparent; }
-        .select-picker-item:hover { background: rgba(52, 211, 153, 0.08); color: var(--primary); }
-        .select-picker-item.selected { background: var(--primary-glow); border-color: rgba(52, 211, 153, 0.35); color: var(--primary); }
+        .select-picker-item:hover { background: rgba(56, 189, 248, 0.08); color: var(--primary); }
+        .select-picker-item.selected { background: var(--primary-glow); border-color: rgba(56, 189, 248, 0.35); color: var(--primary); }
         .select-picker-radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.3); box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-left: 12px; }
         .select-picker-item.selected .select-picker-radio { border-color: var(--primary); }
         .select-picker-item.selected .select-picker-radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
@@ -322,7 +322,7 @@
                 <input type="text" id="searchInput" aria-label="Cari pengguna panel" onkeyup="cariDataTabel()" placeholder="Cari berdasarkan username, email, atau ID..." autocomplete="off">
             </div>
 
-            <div id="bulkActions" style="display: none; margin-bottom: 15px; gap: 10px; flex-wrap: wrap; padding: 12px; background: #040d09; border-radius: 10px; border: 1px dashed var(--border-color); align-items: center;">
+            <div id="bulkActions" style="display: none; margin-bottom: 15px; gap: 10px; flex-wrap: wrap; padding: 12px; background: #08101e; border-radius: 10px; border: 1px dashed var(--border-color); align-items: center;">
                 <span style="font-size: 13px; font-weight: bold; color: var(--text-main); margin-right: auto;" id="bulkCountText">0 Entitas Terpilih</span>
                 <button type="button" class="btn-hapus" onclick="konfirmasiBulk('delete')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> Hapus Massal</button>
                 <button type="button" class="btn-sapu" onclick="konfirmasiBulk('suspend')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg> Suspend Massal</button>
@@ -992,7 +992,7 @@
                                 <button class="btn-sapu" style="padding: 4px 8px; background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3);" data-uid="${uid}" data-uname="${safeUname}" onclick="konfirmasiHapusTimerUser(Number(this.dataset.uid), this.dataset.uname)" title="Hapus Masa Aktif"><svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
                             </div>`;
                     } else {
-                        kolomExpired = `<button class="btn-sapu" style="background: rgba(16, 185, 129, 0.1); color: var(--success); border-color: rgba(16, 185, 129, 0.3);" data-uid="${uid}" data-uname="${safeUname}" onclick="bukaModalExpired(Number(this.dataset.uid), this.dataset.uname, 0)">Konfigurasi</button>`;
+                        kolomExpired = `<button class="btn-sapu" style="background: rgba(74, 222, 128, 0.12); color: var(--success); border-color: rgba(74, 222, 128, 0.35);" data-uid="${uid}" data-uname="${safeUname}" onclick="bukaModalExpired(Number(this.dataset.uid), this.dataset.uname, 0)">Konfigurasi</button>`;
                     }
 
                     tabel += `<tr><td>${cb}</td><td style="color: var(--text-sub); font-weight: bold;">#${uid}</td><td style="font-weight: 700; color: var(--text-main); font-size:14px;">${safeUname}${makerTag}</td><td style="color: var(--text-sub); font-size: 13px; word-break: break-all; min-width: 140px;">${safeEmail}</td><td>${kolomExpired}</td><td>${tombolHapus}</td></tr>`;

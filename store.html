@@ -7,7 +7,7 @@
     <title>Toko Layanan &amp; Server | ZeroixDark</title>
     <meta name="description" content="Belanja panel Pterodactyl Private, Public, Public V2, dan akun reseller ZeroixDark dengan pembayaran QRIS otomatis.">
     <link rel="canonical" href="https://zeroixdarkmarket.web.id/store">
-    <meta name="theme-color" content="#030907">
+    <meta name="theme-color" content="#060b16">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ZeroixDark">
@@ -40,29 +40,29 @@
 
     <style>
         :root {
-            --bg: #030907;
-            --bg-dark: #030907;
-            --card: #07140f;
-            --card-bg: #07140f;
-            --card-hover: #0c1f17;
-            --surface-2: #0c1f17;
-            --input-bg: #040d09;
-            --line: #163d2d;
-            --line-strong: #2a7556;
-            --border-color: #163d2d;
-            --ink: #ecfdf5;
-            --text-main: #ecfdf5;
-            --muted: #98c7b3;
-            --text-sub: #98c7b3;
-            --a1: #34d399;
-            --a2: #10b981;
+            --bg: #060b16;
+            --bg-dark: #060b16;
+            --card: #0c1526;
+            --card-bg: #0c1526;
+            --card-hover: #132038;
+            --surface-2: #132038;
+            --input-bg: #08101e;
+            --line: #1d2f4d;
+            --line-strong: #2d4a78;
+            --border-color: #1d2f4d;
+            --ink: #f1f5f9;
+            --text-main: #f1f5f9;
+            --muted: #94a3b8;
+            --text-sub: #94a3b8;
+            --a1: #38bdf8;
+            --a2: #0ea5e9;
             --a3: #f87171;
-            --primary: #34d399;
-            --btn-ink: #02120b;
-            --glossy-surface: linear-gradient(180deg, rgba(16, 185, 129, 0.09) 0%, #07140f 44%, #05100b 100%);
-            --glossy-btn: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-            --glossy-sheen: inset 0 1px 0 rgba(167, 243, 208, 0.2);
-            --primary-glow: rgba(16, 185, 129, 0.22);
+            --primary: #38bdf8;
+            --btn-ink: #031525;
+            --glossy-surface: linear-gradient(180deg, rgba(56, 189, 248, 0.05) 0%, #0c1526 38%, #0a1220 100%);
+            --glossy-btn: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%);
+            --glossy-sheen: inset 0 1px 0 rgba(186, 230, 253, 0.14);
+            --primary-glow: rgba(14, 165, 233, 0.2);
             --success: #4ade80;
             --warning: #fbbf24;
         }
@@ -71,7 +71,7 @@
         html { scroll-behavior: smooth; }
         html, body {
             font-family: 'Sora', system-ui, sans-serif;
-            background: radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.12) 0%, rgba(3, 9, 7, 0) 50%), var(--bg);
+            background: radial-gradient(circle at 50% -10%, rgba(14, 165, 233, 0.11) 0%, rgba(6, 11, 22, 0) 50%), var(--bg);
             color: var(--ink);
             margin: 0;
             padding: 0;
@@ -83,7 +83,7 @@
             -webkit-font-smoothing: antialiased;
             -webkit-tap-highlight-color: transparent;
         }
-        ::selection { background: rgba(52, 211, 153, 0.28); color: #ecfdf5; }
+        ::selection { background: rgba(56, 189, 248, 0.25); color: #f1f5f9; }
         a { color: inherit; text-decoration: none; }
         button { font-family: inherit; }
         i[class^="ri-"] { line-height: 1; vertical-align: -.125em; }
@@ -97,7 +97,7 @@
         .navbar {
             display: flex; justify-content: space-between; align-items: center; gap: 12px;
             padding: 14px 5%;
-            background: rgba(3, 9, 7, 0.94);
+            background: rgba(6, 11, 22, 0.92);
             backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--line);
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
@@ -134,8 +134,8 @@
             display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
             padding: 9px 16px; border-radius: 10px;
             font-size: .86rem; font-weight: 700;
-            color: var(--btn-ink); background: var(--glossy-btn); border: 1px solid #6ee7b7;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 16px rgba(16, 185, 129, 0.22);
+            color: var(--btn-ink); background: var(--glossy-btn); border: 1px solid #7dd3fc;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px rgba(14, 165, 233, 0.2);
             transition: filter 150ms ease;
         }
         .btn-login:hover { filter: brightness(1.08); }
@@ -197,14 +197,14 @@
         }
         .spec-card {
             background: var(--glossy-surface); border: 1px solid var(--line);
-            border-top-color: rgba(110, 231, 183, 0.22);
+            border-top-color: rgba(125, 211, 252, 0.16);
             box-shadow: var(--glossy-sheen);
             padding: 20px; border-radius: 14px;
             display: flex; align-items: flex-start; gap: 14px;
             transition: border-color 150ms ease; min-width: 0;
         }
         .spec-card:hover { border-color: var(--line-strong); }
-        .spec-card.featured-node { border-color: rgba(52, 211, 153, 0.45); background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, #07140f 48%, #05100b 100%); }
+        .spec-card.featured-node { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(180deg, rgba(14, 165, 233, 0.11) 0%, #0c1526 48%, #0a1220 100%); }
         .spec-icon {
             width: 44px; height: 44px; border-radius: 10px;
             display: flex; align-items: center; justify-content: center;
@@ -223,7 +223,7 @@
         }
         .spec-live-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
         .spec-live-item {
-            background: #040d09; border: 1px solid var(--line);
+            background: #08101e; border: 1px solid var(--line);
             border-radius: 8px; padding: 8px 10px; font-size: 11.5px; line-height: 1.45;
         }
         .spec-live-item .sli-top {
@@ -263,8 +263,8 @@
         }
         .btn-category:hover { color: var(--ink); border-color: var(--line-strong); }
         .btn-category.active {
-            background: var(--glossy-btn); color: var(--btn-ink); font-weight: 700; border-color: #6ee7b7;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 16px rgba(16, 185, 129, 0.22);
+            background: var(--glossy-btn); color: var(--btn-ink); font-weight: 700; border-color: #7dd3fc;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px rgba(14, 165, 233, 0.2);
         }
 
         /* Grid Produk */
@@ -276,7 +276,7 @@
         }
         .product-card {
             background: var(--glossy-surface); border: 1px solid var(--line);
-            border-top-color: rgba(110, 231, 183, 0.22);
+            border-top-color: rgba(125, 211, 252, 0.16);
             box-shadow: var(--glossy-sheen);
             border-radius: 14px; padding: 18px;
             transition: border-color 150ms ease;
@@ -287,12 +287,12 @@
         .img-container {
             width: 100%; height: 180px; border-radius: 10px;
             overflow: hidden; margin-bottom: 14px;
-            background: #040d09; position: relative; flex-shrink: 0; border: 1px solid var(--line);
+            background: #08101e; position: relative; flex-shrink: 0; border: 1px solid var(--line);
         }
         .product-img { display: block; width: 100%; height: 100%; object-fit: cover; }
         .category-badge {
             position: absolute; top: 10px; left: 10px;
-            background: #030907; color: var(--a1); font-size: 11px; font-weight: 700;
+            background: #060b16; color: var(--a1); font-size: 11px; font-weight: 700;
             font-family: 'JetBrains Mono', monospace;
             padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line-strong);
             z-index: 2; max-width: calc(100% - 20px);
@@ -308,7 +308,7 @@
         }
 
         .product-price-box {
-            background: #040d09; padding: 12px 14px; border-radius: 10px;
+            background: #08101e; padding: 12px 14px; border-radius: 10px;
             margin-bottom: 12px; border: 1px solid var(--line);
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
         }
@@ -321,14 +321,14 @@
         }
         .btn-beli {
             width: 100%; min-height: 44px;
-            background: var(--glossy-btn); color: var(--btn-ink); border: 1px solid #6ee7b7;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 16px rgba(16, 185, 129, 0.2);
+            background: var(--glossy-btn); color: var(--btn-ink); border: 1px solid #7dd3fc;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px rgba(14, 165, 233, 0.2);
             padding: 11px 14px; border-radius: 10px;
             font-weight: 700; font-size: 13.5px; cursor: pointer;
             transition: filter 150ms ease;
             display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: auto;
         }
-        .btn-beli:hover:not(:disabled) { filter: brightness(1.08); border-color: #a7f3d0; }
+        .btn-beli:hover:not(:disabled) { filter: brightness(1.08); border-color: #bae6fd; }
         .btn-beli.is-unavailable {
             background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); box-shadow: none;
         }
@@ -349,7 +349,7 @@
             border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
             font-family: 'JetBrains Mono', monospace;
         }
-        .node-pill.is-ok { color: var(--a1); border-color: rgba(52, 211, 153, 0.35); }
+        .node-pill.is-ok { color: var(--a1); border-color: rgba(56, 189, 248, 0.35); }
         .node-pill.is-full { color: var(--warning); border-color: rgba(251, 191, 36, 0.35); }
         .node-pill.is-down { color: var(--a3); border-color: rgba(248, 113, 113, 0.4); }
         .node-status-link {
@@ -363,7 +363,7 @@
             margin-bottom: 12px; border: 1px solid var(--line); background: var(--surface-2);
             font-family: 'JetBrains Mono', monospace;
         }
-        .node-availability.is-ok { color: var(--a1); border-color: rgba(52, 211, 153, 0.35); }
+        .node-availability.is-ok { color: var(--a1); border-color: rgba(56, 189, 248, 0.35); }
         .node-availability.is-full { color: var(--warning); border-color: rgba(251, 191, 36, 0.35); }
         .node-availability.is-down { color: var(--a3); border-color: rgba(248, 113, 113, 0.4); }
 
@@ -376,7 +376,7 @@
 
         /* Modal Pembayaran QRIS */
         .pay-overlay {
-            position: fixed; inset: 0; background: rgba(2, 8, 5, 0.88);
+            position: fixed; inset: 0; background: rgba(4, 8, 18, 0.86);
             display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999;
         }
         .pay-overlay.show { display: flex; }
@@ -415,7 +415,7 @@
         }
         .pay-lock-hint { font-size: 11.5px; color: var(--muted); font-weight: 400; display: flex; align-items: center; gap: 5px; line-height: 1.4; }
         .pay-lock-hint i { color: var(--a1); flex-shrink: 0; }
-        .pay-form select option { background: #07140f; }
+        .pay-form select option { background: #0c1526; }
         .pay-spec {
             font-size: 12.5px; font-weight: 600; color: var(--a1); background: var(--surface-2);
             border: 1px solid var(--line); padding: 10px; border-radius: 8px; text-align: left; white-space: pre-line;
@@ -463,8 +463,8 @@
             transition: border-color 150ms ease, filter 150ms ease;
         }
         .pay-actions button:hover { border-color: var(--a1); }
-        .pay-actions .pay-primary { background: var(--glossy-btn); border-color: #6ee7b7; color: var(--btn-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34); }
-        .pay-actions .pay-primary:hover { filter: brightness(1.08); border-color: #a7f3d0; }
+        .pay-actions .pay-primary { background: var(--glossy-btn); border-color: #7dd3fc; color: var(--btn-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+        .pay-actions .pay-primary:hover { filter: brightness(1.08); border-color: #bae6fd; }
 
         footer { border-top: 1px solid var(--line); margin-top: 40px; background: var(--bg); }
 
@@ -509,7 +509,7 @@
         .status-badge-pending { background: rgba(251, 191, 36, 0.14); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.35); }
         .status-badge-success { background: rgba(74, 222, 128, 0.14); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.35); }
         .status-badge-failed { background: rgba(248, 113, 113, 0.14); color: var(--a3); border: 1px solid rgba(248, 113, 113, 0.35); }
-        .status-badge-wait { background: rgba(52, 211, 153, 0.14); color: var(--a1); border: 1px solid rgba(52, 211, 153, 0.35); }
+        .status-badge-wait { background: rgba(56, 189, 248, 0.14); color: var(--a1); border: 1px solid rgba(56, 189, 248, 0.35); }
         .history-details {
             font-size: 12px; color: var(--muted); margin: 8px 0 10px 0; line-height: 1.5;
             background: var(--card); border-radius: 8px; padding: 8px 10px; border: 1px solid var(--line);
@@ -520,7 +520,7 @@
             display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
             padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid transparent;
         }
-        .btn-hist-primary { background: var(--glossy-btn); color: var(--btn-ink); border-color: #6ee7b7; }
+        .btn-hist-primary { background: var(--glossy-btn); color: var(--btn-ink); border-color: #7dd3fc; }
         .btn-hist-sec { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
         .btn-hist-del { background: transparent; color: var(--muted); border: 1px solid var(--line); min-width: 44px; min-height: 44px; border-radius: 10px; cursor: pointer; }
         .btn-hist-del:hover { color: var(--a3); border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.12); }
@@ -546,7 +546,7 @@
             background: var(--glossy-surface); border: 1px solid var(--line-strong); color: var(--ink);
             font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
         }
-        .store-sort-select option { background: #07140f; color: var(--ink); }
+        .store-sort-select option { background: #0c1526; color: var(--ink); }
         .btn-renew-quick {
             display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
             padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
@@ -563,7 +563,7 @@
         }
         .lookup-row input:focus { border-color: var(--a1); }
         .lookup-row button {
-            min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid #6ee7b7; cursor: pointer;
+            min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid #7dd3fc; cursor: pointer;
             font-weight: 700; font-size: 12.5px; background: var(--glossy-btn); color: var(--btn-ink);
         }
         .lookup-msg { font-size: 12px; color: var(--a3); margin-top: 6px; }
@@ -575,7 +575,7 @@
                 display: none;
                 position: absolute; top: 100%; left: 0; right: 0;
                 flex-direction: column; align-items: stretch; gap: 10px;
-                background: #05120d;
+                background: #0c1526;
                 border-bottom: 1px solid var(--line-strong);
                 box-shadow: 0 18px 36px rgba(0, 0, 0, 0.58);
                 padding: 14px 5% 18px;
@@ -604,9 +604,9 @@
     <header class="navbar">
         <a class="brand" href="/">
             <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <rect x="2" y="2" width="60" height="60" rx="14" fill="#07140f" stroke="#34d399" stroke-width="2"/>
-                <path d="M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z" fill="#34d399"/>
-                <path d="M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z" fill="#ecfdf5"/>
+                <rect x="2" y="2" width="60" height="60" rx="14" fill="#0c1526" stroke="#38bdf8" stroke-width="2"/>
+                <path d="M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z" fill="#38bdf8"/>
+                <path d="M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z" fill="#f1f5f9"/>
             </svg>
             <span>Zeroix<b>Dark</b></span>
         </a>
@@ -870,9 +870,9 @@
         <div style="max-width:1180px; margin:0 auto; padding: 32px 20px; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center;">
             <a class="brand" href="/" style="display:inline-flex;">
                 <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" style="width:28px; height:28px;">
-                    <rect x="2" y="2" width="60" height="60" rx="14" fill="#07140f" stroke="#34d399" stroke-width="2"/>
-                    <path d="M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z" fill="#34d399"/>
-                    <path d="M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z" fill="#ecfdf5"/>
+                    <rect x="2" y="2" width="60" height="60" rx="14" fill="#0c1526" stroke="#38bdf8" stroke-width="2"/>
+                    <path d="M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z" fill="#38bdf8"/>
+                    <path d="M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z" fill="#f1f5f9"/>
                 </svg>
                 <span>Zeroix<b>Dark</b></span>
             </a>
