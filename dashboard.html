@@ -938,8 +938,8 @@
                         return;
                     }
                     const memUsed = Number(info.memoryUsedMb ?? info.memoryAllocatedMb ?? 0);
-                    const memTotal = Number(info.memoryTotalMb || 0);
-                    const memFree = Number(info.memoryFreeMb ?? Math.max(0, memTotal - memUsed));
+                    const memTotal = Number(info.osMemoryMb || 0) > 0 ? Number(info.osMemoryMb) : Number(info.memoryTotalMb || 0);
+                    const memFree = Math.max(0, memTotal > 0 ? memTotal - memUsed : Number(info.memoryFreeMb || 0));
                     const ramTxt = memTotal > 0
                         ? `Total ${fmtGb(memTotal)} · Pakai ${fmtGb(memUsed)} · Kosong ${fmtGb(memFree)}`
                         : `Pakai ${fmtGb(memUsed)}`;

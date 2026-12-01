@@ -1297,8 +1297,8 @@
                     return g >= 10 ? g.toFixed(0) : g.toFixed(1).replace(/\.0$/, '');
                 };
                 const memUsed = Number(info.memoryUsedMb ?? info.memoryAllocatedMb ?? 0);
-                const memTotal = Number(info.memoryTotalMb || 0);
-                const memFree = Number(info.memoryFreeMb ?? Math.max(0, memTotal - memUsed));
+                const memTotal = Number(info.osMemoryMb || 0) > 0 ? Number(info.osMemoryMb) : Number(info.memoryTotalMb || 0);
+                const memFree = Math.max(0, memTotal > 0 ? memTotal - memUsed : Number(info.memoryFreeMb || 0));
                 const ramStr = memTotal > 0
                     ? ` · RAM ${fmtGbShort(memUsed)}/${fmtGbShort(memTotal)}GB (Sisa ${fmtGbShort(memFree)}GB)`
                     : '';
@@ -1363,10 +1363,11 @@
                     ? `Prosesor: ${info.processor}` + (nodeName ? ` (${nodeName})` : '')
                     : (info.architecture ? `Arsitektur: ${info.os || 'Linux'} (${info.architecture})` : 'Prosesor: Deteksi OS aktif via vps-agent.js');
 
-                const memTotal = Number(info.memoryTotalMb || 0);
+                const memTotal = Number(info.osMemoryMb || 0) > 0 ? Number(info.osMemoryMb) : Number(info.memoryTotalMb || 0);
+                const panelMem = Number(info.panelMemoryMb || 0);
                 const memUsed = Number(info.memoryUsedMb ?? info.memoryAllocatedMb ?? 0);
                 const memAlloc = Number(info.memoryAllocatedMb || 0);
-                const memFree = Number(info.memoryFreeMb ?? Math.max(0, memTotal - memUsed));
+                const memFree = Math.max(0, memTotal > 0 ? memTotal - memUsed : Number(info.memoryFreeMb || 0));
                 const memPct = memTotal > 0 ? Math.min(100, Math.round((memUsed / memTotal) * 100)) : 0;
 
                 const dskTotal = Number(info.diskTotalMb || 0);
@@ -1415,8 +1416,11 @@
                 const portFree = Number(info.freePorts || 0);
                 const portTot = Number(info.totalPorts || 0);
                 const portLine = portTot > 0 ? `${portFree}/${portTot} port kosong` : `${portFree} slot kosong`;
-                const memSubLine = (memAlloc > 0 && memAlloc !== memUsed)
-                    ? `<div style="margin-top:3px; font-size:10px; color:var(--muted);">Alokasi limit panel: ${fmtGbNode(memAlloc)}</div>`
+                const memSubParts = [];
+                if (panelMem > 0 && panelMem !== memTotal) memSubParts.push(`Limit panel: ${fmtGbNode(panelMem)}`);
+                if (memAlloc > 0 && memAlloc !== memUsed) memSubParts.push(`Alokasi server: ${fmtGbNode(memAlloc)}`);
+                const memSubLine = memSubParts.length
+                    ? `<div style="margin-top:3px; font-size:10px; color:var(--muted);">${memSubParts.join(' · ')}</div>`
                     : '';
 
                 statsEl.innerHTML = `

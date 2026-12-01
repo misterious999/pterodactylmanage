@@ -459,11 +459,12 @@
                 ? `Prosesor: ${info.processor}` + (info.kernelVersion ? ` · Kernel ${info.kernelVersion}` : '')
                 : (info.architecture ? `Arsitektur: ${info.os || 'Linux'} (${info.architecture})` : 'Prosesor: Pasang vps-agent.js untuk model CPU');
 
-            const memTotal = Number(info.memoryTotalMb || 0);
+            const memTotal = Number(info.osMemoryMb || 0) > 0 ? Number(info.osMemoryMb) : Number(info.memoryTotalMb || 0);
+            const panelMem = Number(info.panelMemoryMb || 0);
             const memUsed = Number(info.memoryUsedMb ?? info.memoryAllocatedMb ?? 0);
             const memAlloc = Number(info.memoryAllocatedMb || 0);
-            const memFree = Number(info.memoryFreeMb ?? Math.max(0, memTotal - memUsed));
-            const memPct = Number(info.memoryPercent || 0);
+            const memFree = Math.max(0, memTotal > 0 ? memTotal - memUsed : Number(info.memoryFreeMb || 0));
+            const memPct = memTotal > 0 ? Math.min(999, Math.round((memUsed / memTotal) * 100)) : Number(info.memoryPercent || 0);
             document.getElementById(ids.ram).textContent = memTotal > 0 ? `${memPct}% terpakai (${info.memorySource === 'vps-agent' ? 'OS' : info.memorySource === 'wings-live' ? 'Live' : 'Alokasi'})` : 'Teralokasi';
             setTriple(
                 ids.ramSplit,
@@ -472,9 +473,10 @@
                 memTotal > 0 ? fmtGb(memFree) : '-'
             );
             setBar(ids.ramBar, memTotal > 0 ? memPct : 0);
-            document.getElementById(ids.ramSub).textContent = (memAlloc > 0 && memAlloc !== memUsed)
-                ? `Alokasi Limit Panel: ${fmtGb(memAlloc)}` + (info.memoryOverallocate ? ` (Overallocate ${info.memoryOverallocate}%)` : '')
-                : '';
+            const ramNotes = [];
+            if (panelMem > 0 && panelMem !== memTotal) ramNotes.push(`Limit Node Panel: ${fmtGb(panelMem)}`);
+            if (memAlloc > 0 && memAlloc !== memUsed) ramNotes.push(`Alokasi Server: ${fmtGb(memAlloc)}` + (info.memoryOverallocate ? ` (Overallocate ${info.memoryOverallocate}%)` : ''));
+            document.getElementById(ids.ramSub).textContent = ramNotes.join(' · ');
 
             const cpuThreads = Number(info.cpuThreads || 0);
             const cpuUsedPct = info.cpuUsedPercent !== null && info.cpuUsedPercent !== undefined ? Number(info.cpuUsedPercent) : null;
