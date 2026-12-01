@@ -170,10 +170,15 @@
             list.innerHTML = html;
         }
 
+        let lastRoleFilterKey = null;
         function refreshRoleFilter() {
             const sel = document.getElementById('roleFilter');
+            if (!sel || document.activeElement === sel) return;
             const current = sel.value;
             const roles = [...new Set(logs.map(l => l.role).filter(Boolean))].sort();
+            const nextKey = roles.join('\u0000');
+            if (nextKey === lastRoleFilterKey) return;
+            lastRoleFilterKey = nextKey;
             sel.innerHTML = '<option value="">Semua Role</option>' + roles.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(getRoleLabel(r))}</option>`).join('');
             if (roles.includes(current)) sel.value = current;
         }

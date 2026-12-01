@@ -1901,11 +1901,19 @@
 
         function isiFormDariPrefill(prefill) {
             if (!prefill) return;
-            if (prefill.username) payEl('pfUsername').value = prefill.username;
-            if (prefill.password) payEl('pfPassword').value = prefill.password;
-            if (prefill.serverName) payEl('pfServer').value = prefill.serverName;
-            if (prefill.phone) payEl('pfPhone').value = prefill.phone;
-            if (prefill.eggId) payEl('pfEgg').value = String(prefill.eggId);
+            const fillIfEmpty = (id, val) => {
+                if (!val) return;
+                const el = payEl(id);
+                if (el && document.activeElement !== el && !el.value) el.value = val;
+            };
+            fillIfEmpty('pfUsername', prefill.username);
+            fillIfEmpty('pfPassword', prefill.password);
+            fillIfEmpty('pfServer', prefill.serverName);
+            fillIfEmpty('pfPhone', prefill.phone);
+            if (prefill.eggId) {
+                const eggEl = payEl('pfEgg');
+                if (eggEl && document.activeElement !== eggEl) eggEl.value = String(prefill.eggId);
+            }
         }
 
         // Gambar ulang isi modal sesuai tahap pesanan
@@ -2503,25 +2511,29 @@
             updateBadgeRiwayat();
         };
 
-        // Tutup modal jika user klik overlay luar atau tekan Escape
+        // Tutup modal hanya jika pointerdown + click benar-benar dimulai & berakhir di overlay luar
+        function bindSafeBackdropClose(overlay, onClose, allowClose) {
+            if (!overlay) return;
+            let startedOnBackdrop = false;
+            overlay.addEventListener('pointerdown', (e) => {
+                startedOnBackdrop = (e.target === overlay);
+            });
+            overlay.addEventListener('click', (e) => {
+                const ok = startedOnBackdrop && e.target === overlay && (!allowClose || allowClose());
+                startedOnBackdrop = false;
+                if (ok) onClose();
+            });
+        }
         const payModalOverlay = payEl('payModal');
-        if (payModalOverlay) {
-            payModalOverlay.addEventListener('click', (e) => {
-                if (e.target === payModalOverlay) payEl('payCloseBtn').click();
-            });
-        }
+        bindSafeBackdropClose(
+            payModalOverlay,
+            () => payEl('payCloseBtn').click(),
+            () => payEl('payForm')?.hidden !== false
+        );
         const histModalOverlay = document.getElementById('modalOrderHistory');
-        if (histModalOverlay) {
-            histModalOverlay.addEventListener('click', (e) => {
-                if (e.target === histModalOverlay) tutupModalRiwayat();
-            });
-        }
+        bindSafeBackdropClose(histModalOverlay, tutupModalRiwayat);
         const renewModalOverlay = document.getElementById('modalRenew');
-        if (renewModalOverlay) {
-            renewModalOverlay.addEventListener('click', (e) => {
-                if (e.target === renewModalOverlay) tutupModalPerpanjang();
-            });
-        }
+        bindSafeBackdropClose(renewModalOverlay, tutupModalPerpanjang);
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
             if (renewModalOverlay?.classList.contains('show')) tutupModalPerpanjang();

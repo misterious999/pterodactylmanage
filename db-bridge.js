@@ -201,24 +201,57 @@
     Ref.prototype.on = function (eventType, cb, cancel) {
         void eventType;
         var self = this;
-        // Polling tiap 6 detik supaya halaman manajemen tetap sinkron tanpa SDK.
-        var id = setInterval(function () {
-            fetchValue(self._path, self._opts).then(cb).catch(function (e) {
-                if (cancel) cancel(e);
-                else cb(new Snapshot(self._path, null));
+        var entry = {
+            ref: self,
+            timer: null,
+            active: true,
+            inFlight: false,
+            hasEmitted: false,
+            lastSerialized: null
+        };
+        function runPoll(isInitial) {
+            if (!entry.active || entry.inFlight) return;
+            entry.inFlight = true;
+            fetchValue(self._path, self._opts).then(function (snap) {
+                entry.inFlight = false;
+                if (!entry.active) return;
+                var val = snap.val();
+                var serialized;
+                try {
+                    serialized = val === undefined ? 'null' : JSON.stringify(val);
+                } catch {
+                    serialized = null;
+                }
+                if (entry.hasEmitted && serialized !== null && serialized === entry.lastSerialized) {
+                    return;
+                }
+                entry.hasEmitted = true;
+                entry.lastSerialized = serialized;
+                cb(snap);
+            }).catch(function (e) {
+                entry.inFlight = false;
+                if (!entry.active) return;
+                if (cancel) {
+                    cancel(e);
+                } else if (isInitial && !entry.hasEmitted) {
+                    entry.hasEmitted = true;
+                    entry.lastSerialized = 'null';
+                    cb(new Snapshot(self._path, null));
+                }
             });
-        }, 6000);
-        listeners.push({ ref: self, timer: id });
-        fetchValue(self._path, self._opts).then(cb, function (e) {
-            if (cancel) cancel(e);
-            else cb(new Snapshot(self._path, null));
-        });
+        }
+        // Polling tiap 6 detik supaya halaman manajemen tetap sinkron tanpa SDK;
+        // callback hanya dipanggil saat data berubah dan error sementara tidak mengosongkan UI.
+        entry.timer = setInterval(function () { runPoll(false); }, 6000);
+        listeners.push(entry);
+        runPoll(true);
         return cb;
     };
     Ref.prototype.off = function () {
         var self = this;
         listeners = listeners.filter(function (l) {
             if (!self._path || l.ref._path === self._path) {
+                l.active = false;
                 clearInterval(l.timer);
                 return false;
             }

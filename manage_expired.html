@@ -442,11 +442,16 @@
                 .sort((a,b)=>String(a.username).localeCompare(String(b.username))); 
         }
 
+        let lastUserOptionsKey = null;
         function initUserOptions(){ 
             const select=document.getElementById('expiredUser'); 
+            if (!select || document.activeElement === select) return;
             const selected=select.value; 
             const rows=manageableUsers(); 
-            select.innerHTML=rows.map(u=>`<option value="${escapeHtml(u.uid)}">${escapeHtml(u.username)} | ${escapeHtml(getRoleLabel(String(u.role||'')))}${u.maker ? ' (Otorisasi: '+escapeHtml(u.maker)+')' : ''}</option>`).join(''); 
+            const nextHtml=rows.map(u=>`<option value="${escapeHtml(u.uid)}">${escapeHtml(u.username)} | ${escapeHtml(getRoleLabel(String(u.role||'')))}${u.maker ? ' (Otorisasi: '+escapeHtml(u.maker)+')' : ''}</option>`).join(''); 
+            if (nextHtml === lastUserOptionsKey) return;
+            lastUserOptionsKey = nextHtml;
+            select.innerHTML=nextHtml; 
             if(selected && usersCache[selected] && String(usersCache[selected].role||'').toLowerCase() !== 'pemilik') select.value=selected; 
         }
 

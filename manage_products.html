@@ -424,13 +424,46 @@
         const btnSubmit = document.getElementById('btnSubmit');
         const btnCancelEdit = document.getElementById('btnCancelEdit');
         
-        let fotoDataFinal = ""; 
-        let currentCategories = []; 
+        let fotoDataFinal = "";
+        let currentCategories = [];
         let currentProductsMap = {};
         let currentRoleRenewPrices = {};
+        let productsLoaded = false;
+        let lastCategoriesDatalistKey = null;
         let isUploading = false;
-        
-        const spinnerSvg = `<svg viewBox="0 0 24 24" style="animation: spin 1s linear infinite; width:16px; height:16px; flex-shrink:0; fill:currentColor;"><path d="M12 4V2C6.48 2 2 6.48 2 12h2c0-4.41 3.59-8 8-8zm0 16c-4.41 0-8-3.59-8-8H2c0 5.52 4.48 10 10 10v-2zM22 12c0-5.52-4.48-10-10-10v2c4.41 0 8 3.59 8 8h-2l3 3 3-3h-2z"/></svg>`;
+        const roleRenewDrafts = new Map();
+        const settingsDirty = { categories: false, whatsapp: false };
+
+        document.getElementById('roleRenewList')?.addEventListener('input', (ev) => {
+            const inp = ev.target;
+            if (!inp || !inp.classList || !inp.classList.contains('role-renew-input')) return;
+            const pid = inp.getAttribute('data-product-id');
+            if (pid) roleRenewDrafts.set(pid, inp.value);
+        });
+        ['input', 'change'].forEach((evt) => {
+            document.getElementById('storeCategories')?.addEventListener(evt, () => { settingsDirty.categories = true; });
+            document.getElementById('storeWhatsapp')?.addEventListener(evt, () => { settingsDirty.whatsapp = true; });
+        });
+
+        function syncKategoriDatalist(force = false) {
+            const datalist = document.getElementById('kategoriList');
+            const katInput = document.getElementById('kategori');
+            if (!datalist) return;
+            const nextKey = currentCategories.join('\u0000');
+            if (!force && nextKey === lastCategoriesDatalistKey) return;
+            // Jangan ubah datalist saat input kategori sedang fokus agar autocomplete & keyboard HP tidak tertutup.
+            if (katInput && document.activeElement === katInput) return;
+            lastCategoriesDatalistKey = nextKey;
+            datalist.innerHTML = '';
+            currentCategories.forEach(c => {
+                const option = document.createElement('option');
+                option.value = c;
+                datalist.appendChild(option);
+            });
+        }
+        document.getElementById('kategori')?.addEventListener('blur', () => syncKategoriDatalist());
+
+        const spinnerSvg = `<svg viewBox="0 0 24 24" aria-hidden="true" style="animation: spin 1s linear infinite; width:16px; height:16px; flex-shrink:0; fill:currentColor;"><path d="M12 4V2C6.48 2 2 6.48 2 12h2c0-4.41 3.59-8 8-8zm0 16c-4.41 0-8-3.59-8-8H2c0 5.52 4.48 10 10 10v-2zM22 12c0-5.52-4.48-10-10-10v2c4.41 0 8 3.59 8 8h-2l3 3 3-3h-2z"/></svg>`;
 
         function formatRupiah(angka) {
             return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
@@ -447,54 +480,118 @@
             let waNumber = (window.GlobalConfig && GlobalConfig.normalizeWhatsapp)
                 ? (GlobalConfig.normalizeWhatsapp(rawWa) || GlobalConfig.getDefaultWhatsapp())
                 : (rawWa.replace(/\D/g, '') || "62895416479539");
-            
-            document.getElementById('storeCategories').value = catString; 
-            document.getElementById('storeWhatsapp').value = waNumber;
+
+            const catEl = document.getElementById('storeCategories');
+            const waEl = document.getElementById('storeWhatsapp');
+            if (catEl && !settingsDirty.categories && document.activeElement !== catEl) {
+                catEl.value = catString;
+            }
+            if (waEl && !settingsDirty.whatsapp && document.activeElement !== waEl) {
+                waEl.value = waNumber;
+            }
             const waWarn = document.getElementById('waDbStatusHint');
             if (waWarn) {
                 waWarn.style.display = rawWa ? 'none' : 'block';
             }
-            
+
             currentCategories = catString.split(',').map(s => s.trim()).filter(s => s);
-            const datalist = document.getElementById('kategoriList');
-            if (datalist) {
-                datalist.innerHTML = '';
-                currentCategories.forEach(c => {
-                    const option = document.createElement('option');
-                    option.value = c;
-                    datalist.appendChild(option);
-                });
-            }
+            syncKategoriDatalist();
             renderRoleRenewSettings();
         });
 
-        function renderRoleRenewSettings() {
+        function renderRoleRenewSettings(forceReset = false) {
             const box = document.getElementById('roleRenewList');
             if (!box) return;
+            if (forceReset) roleRenewDrafts.clear();
+            if (!productsLoaded) return;
+
             const roleItems = Object.entries(currentProductsMap || {})
                 .filter(([, item]) => item && GlobalConfig.isRolePanelProduct(item))
                 .map(([id, item]) => ({ id, ...item }));
 
             if (!roleItems.length) {
-                box.innerHTML = `<div style="grid-column: 1 / -1; font-size: 12px; color: var(--text-sub); padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.2); border: 1px dashed var(--border);">Belum ada produk dengan kategori <b>Role Panel</b> di etalase.</div>`;
+                if (!box.querySelector('.role-renew-empty')) {
+                    box.innerHTML = `<div class="role-renew-empty" style="grid-column: 1 / -1; font-size: 12px; color: var(--text-sub); padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.2); border: 1px dashed var(--border);">Belum ada produk dengan kategori <b>Role Panel</b> di etalase.</div>`;
+                }
                 return;
             }
 
-            box.innerHTML = roleItems.map((p) => {
-                const buyPrice = parseInt(p.harga, 10) || 0;
+            const emptyEl = box.querySelector('.role-renew-empty');
+            if (emptyEl) emptyEl.remove();
+
+            const resolveDbValue = (p) => {
                 const mapVal = parseInt(currentRoleRenewPrices[p.id], 10);
                 const itemVal = parseInt(p.hargaPerpanjang, 10);
-                const customVal = (Number.isFinite(mapVal) && mapVal > 0)
-                    ? mapVal
-                    : (Number.isFinite(itemVal) && itemVal > 0 ? itemVal : '');
-                return `
-                    <div class="form-group" style="margin-bottom: 6px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,0.22); border: 1px solid var(--border);">
-                        <label style="color: var(--text-main); margin-bottom: 4px;">${escapeHtml(p.nama)}</label>
-                        <div style="font-size: 11px; color: var(--text-sub); margin-bottom: 8px;">Harga beli: <b>${escapeHtml(formatRupiah(buyPrice))}</b></div>
-                        <input type="number" min="0" class="role-renew-input" data-product-id="${escapeHtml(p.id)}" value="${customVal}" placeholder="Ikuti harga beli (${buyPrice})">
-                    </div>
+                if (Number.isFinite(mapVal) && mapVal > 0) return String(mapVal);
+                if (Number.isFinite(itemVal) && itemVal > 0) return String(itemVal);
+                return '';
+            };
+
+            const existingCards = new Map();
+            Array.from(box.children).forEach((el) => {
+                const pid = el.getAttribute && el.getAttribute('data-role-card');
+                if (pid) existingCards.set(pid, el);
+                else el.remove();
+            });
+
+            const activeEl = document.activeElement;
+            const focusedId = (activeEl && activeEl.classList && activeEl.classList.contains('role-renew-input'))
+                ? activeEl.getAttribute('data-product-id')
+                : null;
+            const keepIds = new Set(roleItems.map(p => p.id));
+
+            existingCards.forEach((card, pid) => {
+                if (!keepIds.has(pid)) card.remove();
+            });
+
+            const createCard = (p) => {
+                const safeId = escapeHtml(p.id);
+                const buyPrice = parseInt(p.harga, 10) || 0;
+                const val = roleRenewDrafts.has(p.id) ? roleRenewDrafts.get(p.id) : resolveDbValue(p);
+                const card = document.createElement('div');
+                card.className = 'form-group';
+                card.setAttribute('data-role-card', p.id);
+                card.style.cssText = 'margin-bottom: 6px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,0.22); border: 1px solid var(--border);';
+                card.innerHTML = `
+                    <label for="roleRenew_${safeId}" style="color: var(--text-main); margin-bottom: 4px;">${escapeHtml(p.nama)}</label>
+                    <div class="role-buy-price" style="font-size: 11px; color: var(--text-sub); margin-bottom: 8px;">Harga beli: <b>${escapeHtml(formatRupiah(buyPrice))}</b></div>
+                    <input id="roleRenew_${safeId}" type="number" min="0" class="role-renew-input" data-product-id="${safeId}" value="${escapeHtml(val)}" placeholder="Ikuti harga beli (${buyPrice})">
                 `;
-            }).join('');
+                return card;
+            };
+
+            const updateCard = (card, p) => {
+                const inp = card.querySelector('.role-renew-input');
+                const buyPrice = parseInt(p.harga, 10) || 0;
+                const nextPlaceholder = `Ikuti harga beli (${buyPrice})`;
+                if (inp && inp.placeholder !== nextPlaceholder) inp.placeholder = nextPlaceholder;
+                const lbl = card.querySelector('label');
+                if (lbl && lbl.textContent !== p.nama) lbl.textContent = p.nama;
+                const sub = card.querySelector('.role-buy-price');
+                const nextSubHtml = `Harga beli: <b>${escapeHtml(formatRupiah(buyPrice))}</b>`;
+                if (sub && sub.innerHTML !== nextSubHtml) sub.innerHTML = nextSubHtml;
+                if (inp && !roleRenewDrafts.has(p.id) && document.activeElement !== inp) {
+                    const dbVal = resolveDbValue(p);
+                    if (inp.value !== dbVal) inp.value = dbVal;
+                }
+            };
+
+            // Reconcile DOM per kartu tanpa melepas node input yang sedang fokus agar keyboard HP tidak tertutup.
+            roleItems.forEach((p, idx) => {
+                let card = existingCards.get(p.id);
+                if (!card) {
+                    card = createCard(p);
+                    const refNode = box.children[idx] || null;
+                    box.insertBefore(card, refNode);
+                    return;
+                }
+                updateCard(card, p);
+                if (focusedId === p.id) return;
+                const currentAtIdx = box.children[idx];
+                if (currentAtIdx !== card && (!currentAtIdx || currentAtIdx.getAttribute('data-role-card') !== focusedId)) {
+                    box.insertBefore(card, currentAtIdx || null);
+                }
+            });
         }
 
         window.simpanTarifPerpanjangRole = async function() {
@@ -519,6 +616,8 @@
                 if (Object.keys(patchUpdates).length) {
                     await database.ref('').update(patchUpdates).catch(() => {});
                 }
+                currentRoleRenewPrices = nextMap;
+                renderRoleRenewSettings(true);
                 openSysModal('success', 'TARIF PERPANJANG TERSIMPAN', 'Tarif perpanjang custom Role Panel telah disimpan dan langsung berlaku di Website & Bot Telegram.');
             } catch (e) {
                 openSysModal('error', 'KEGAGALAN SISTEM', 'Gagal menyimpan tarif perpanjang: ' + e.message);
@@ -538,6 +637,8 @@
                     if (Object.keys(patchUpdates).length) {
                         await database.ref('').update(patchUpdates).catch(() => {});
                     }
+                    currentRoleRenewPrices = {};
+                    renderRoleRenewSettings(true);
                     openSysModal('success', 'TARIF DIRESET', 'Seluruh Role Panel kini mengikuti harga beli normal saat perpanjangan.');
                 } catch (e) {
                     openSysModal('error', 'KEGAGALAN SISTEM', 'Gagal mereset tarif perpanjang: ' + e.message);
@@ -551,14 +652,16 @@
             let wa = (window.GlobalConfig && GlobalConfig.normalizeWhatsapp)
                 ? GlobalConfig.normalizeWhatsapp(rawWa)
                 : rawWa.replace(/\D/g, '').replace(/^0/, '62');
-            
-            if(!cats) cats = "Panel Pterodactyl, Sewa Server, Script & Bot"; 
+
+            if(!cats) cats = "Panel Pterodactyl, Sewa Server, Script & Bot";
             if(!wa || wa.length < 9) {
                 wa = (window.GlobalConfig && GlobalConfig.getDefaultWhatsapp) ? GlobalConfig.getDefaultWhatsapp() : "62895416479539";
             }
             document.getElementById('storeWhatsapp').value = wa;
-            
+
             database.ref('store_settings').update({ categories: cats, whatsapp: wa }).then(() => {
+                settingsDirty.categories = false;
+                settingsDirty.whatsapp = false;
                 openSysModal('success', 'KONFIGURASI TERSIMPAN', 'Data nomor WhatsApp dan arsitektur kategori telah diperbarui pada sistem etalase publik.');
             }).catch(e => {
                 openSysModal('error', 'KEGAGALAN SISTEM', 'Sinkronisasi gagal: ' + e.message);
@@ -629,6 +732,7 @@
         productRef.on('value', (snapshot) => {
             const data = snapshot.val();
             currentProductsMap = data || {};
+            productsLoaded = true;
             renderRoleRenewSettings();
             tableBody.innerHTML = '';
 
@@ -751,6 +855,7 @@
                 }
 
                 if (savedProductId) {
+                    roleRenewDrafts.delete(savedProductId);
                     const renewRef = database.ref(`store_settings/roleRenewPrices/${savedProductId}`);
                     if (productData.hargaPerpanjang) {
                         await renewRef.set(productData.hargaPerpanjang).catch(() => {});
@@ -869,7 +974,6 @@
             if (roleGroup) {
                 const isRole = GlobalConfig.isRolePanelProduct(item);
                 roleGroup.style.display = isRole ? '' : 'none';
-                if (!isRole) document.getElementById('hargaPerpanjang').value = '';
             }
             document.getElementById('panelDeteksi').innerText = 'Hasil setelah lunas: ' + teksJenisProduk(item);
         };
