@@ -35,7 +35,7 @@ const OFFLINE_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="generator" content="Build by konoha">
+  <meta name="generator" content="Build by Pstar7">
   <title>Sedang Offline | ZeroixDark</title>
   <meta name="theme-color" content="#030907">
   <style>
