@@ -5,22 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="generator" content="Build by konoha">
+    <meta name="theme-color" content="#030907">
     <title>Kelola Akses Web | ZeroixDark</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9.4">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9.6">
     <style>
         :root {
-            --bg-dark: #0f172a;
-            --card-bg: #162036;
-            --card-solid: #162036;
-            --primary: #2dd4bf;
-            --primary-glow: rgba(45, 212, 191, 0.14);
+            --bg-dark: #030907;
+            --card-bg: #07140f;
+            --card-solid: #07140f;
+            --primary: #34d399;
+            --primary-glow: rgba(16, 185, 129, 0.16);
             --success: #4ade80;
             --danger: #dc2626;
             --warning: #fbbf24;
-            --text-main: #eef2f9;
-            --text-sub: #9fb0ca;
-            --input-bg: #0f172a;
-            --border-color: rgba(255, 255, 255, 0.1);
+            --text-main: #ecfdf5;
+            --text-sub: #98c7b3;
+            --input-bg: #040d09;
+            --border-color: #163d2d;
         }
 
         body {
@@ -40,7 +41,7 @@
         .expiry-timer {
             font-size: 12px; font-weight: 700; color: var(--text-main);
             background: var(--primary-glow); padding: 8px 12px; border-radius: 8px;
-            border: 1px solid rgba(45, 212, 191, 0.3); white-space: nowrap;
+            border: 1px solid rgba(52, 211, 153, 0.35); white-space: nowrap;
         }
         .expiry-timer.expired { color: #f87171; background: rgba(220, 38, 38, 0.14); border-color: rgba(248, 113, 113, 0.35); }
 
@@ -99,18 +100,18 @@
         .custom-option:hover { background: rgba(255, 255, 255, 0.05); color: var(--primary); font-weight: 700; }
 
         .btn-tambah {
-            width: 100%; background: var(--primary); color: #051314; border: none; cursor: pointer;
-            border-radius: 12px; padding: 14px; min-height: 46px; font-weight: 800; transition: background-color 0.2s;
+            width: 100%; background: linear-gradient(180deg, #34d399 0%, #10b981 100%); color: #02120b; border: 1px solid #6ee7b7; cursor: pointer;
+            border-radius: 12px; padding: 14px; min-height: 46px; font-weight: 800; transition: filter 0.2s;
             font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 8px; font-family: inherit;
         }
         .btn-tambah svg { width: 18px; height: 18px; fill: currentColor; }
-        .btn-tambah:hover { background: #5eead4; }
+        .btn-tambah:hover { filter: brightness(1.08); }
 
         table { width: 100%; border-collapse: collapse; min-width: 600px; margin-top: 8px; }
         th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 13px; vertical-align: middle; }
         td { overflow-wrap: anywhere; }
-        th { background: #0f172a; color: var(--text-sub); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.6px; white-space: nowrap; }
-        tr:hover { background: rgba(255, 255, 255, 0.03); }
+        th { background: #0c1f17; color: var(--text-sub); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.6px; white-space: nowrap; }
+        tr:hover { background: rgba(52, 211, 153, 0.04); }
 
         .role-badge { display: inline-block; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; background: rgba(251, 191, 36, 0.14); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.35); text-transform: uppercase; }
         .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; border: 1px solid transparent; white-space: nowrap; }
@@ -123,20 +124,20 @@
 
         .btn-hapus {
             background: rgba(220, 38, 38, 0.14); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35);
-            cursor: pointer; border-radius: 10px; padding: 10px 14px; min-height: 40px; font-weight: 700; font-size: 12px;
+            cursor: pointer; border-radius: 10px; padding: 10px 14px; min-height: 44px; font-weight: 700; font-size: 12px;
             transition: background-color 0.2s, color 0.2s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
         }
         .btn-hapus svg { width: 14px; height: 14px; fill: currentColor; }
         .btn-hapus:hover { background: var(--danger); color: #ffffff; }
 
-        .action-cell { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .action-cell { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .btn-ganti-pass {
-            background: var(--primary-glow); color: var(--primary); border: 1px solid rgba(45, 212, 191, 0.35);
-            cursor: pointer; border-radius: 10px; padding: 10px 14px; min-height: 40px; font-weight: 700; font-size: 12px;
+            background: var(--primary-glow); color: var(--primary); border: 1px solid rgba(52, 211, 153, 0.35);
+            cursor: pointer; border-radius: 10px; padding: 10px 14px; min-height: 44px; font-weight: 700; font-size: 12px;
             transition: background-color 0.2s, color 0.2s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
         }
         .btn-ganti-pass svg { width: 14px; height: 14px; fill: currentColor; }
-        .btn-ganti-pass:hover { background: var(--primary); color: #051314; }
+        .btn-ganti-pass:hover { background: var(--primary); color: #02120b; }
 
         .pass-input-wrapper { position: relative; margin-bottom: 16px; }
         .pass-input-wrapper input { margin-bottom: 0; padding-right: 48px; text-align: left; }
@@ -157,7 +158,7 @@
 
         .system-modal-overlay {
             display: none; position: fixed; inset: 0; width: 100%; height: 100%;
-            background: rgba(15, 23, 42, 0.86); z-index: 99999;
+            background: rgba(2, 8, 5, 0.88); z-index: 99999;
             justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;
         }
         .system-modal-popup {
@@ -181,14 +182,14 @@
         .mode-warning .modal-icon-top svg { fill: var(--warning); }
         .mode-warning .system-modal-header { color: var(--warning); text-align: center; }
 
-        .mode-info .modal-icon-top { background: var(--primary-glow); border: 1px solid rgba(45, 212, 191, 0.35); }
+        .mode-info .modal-icon-top { background: var(--primary-glow); border: 1px solid rgba(52, 211, 153, 0.35); }
         .mode-info .modal-icon-top svg { fill: var(--primary); }
         .mode-info .system-modal-header { color: var(--primary); text-align: center; }
 
         .system-modal-header { font-size: 17px; font-weight: 800; margin-bottom: 10px; text-align: center; }
         .system-modal-body { font-size: 13px; color: var(--text-sub); line-height: 1.6; margin-bottom: 22px; text-align: center; word-break: break-word; white-space: pre-wrap; }
 
-        .info-detail-ai, .info-detail-system { background: #0f172a; border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; text-align: left; margin-bottom: 20px; }
+        .info-detail-ai, .info-detail-system { background: #040d09; border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; text-align: left; margin-bottom: 20px; }
         .detail-row { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
         .detail-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
         .detail-label { font-size: 11px; color: var(--text-sub); text-transform: uppercase; font-weight: 700; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
@@ -197,7 +198,7 @@
         .value-highlight { color: var(--primary); }
 
         .modal-input {
-            width: 100%; padding: 12px 14px; min-height: 44px; background: #0f172a; border: 1px solid var(--border-color);
+            width: 100%; padding: 12px 14px; min-height: 44px; background: #040d09; border: 1px solid var(--border-color);
             border-radius: 12px; color: var(--text-main); font-size: 14px; box-sizing: border-box;
             font-family: inherit; text-align: center; font-weight: 600; margin-bottom: 18px;
         }
@@ -210,18 +211,18 @@
             display: inline-flex; justify-content: center; align-items: center; gap: 6px;
             text-decoration: none; box-sizing: border-box; font-family: inherit;
         }
-        .btn-primary-action { background: var(--primary); color: #051314; }
-        .btn-primary-action:hover { background: #5eead4; }
+        .btn-primary-action { background: linear-gradient(180deg, #34d399 0%, #10b981 100%); color: #02120b; }
+        .btn-primary-action:hover { filter: brightness(1.08); }
         .btn-danger-action { background: var(--danger); color: #ffffff; }
         .btn-danger-action:hover { background: #b91c1c; }
-        .btn-warning-action { background: var(--warning); color: #051314; }
+        .btn-warning-action { background: var(--warning); color: #02120b; }
         .btn-warning-action:hover { background: #fcd34d; }
-        .btn-success-action { background: var(--success); color: #051314; }
+        .btn-success-action { background: var(--success); color: #02120b; }
         .btn-success-action:hover { background: #86efac; }
         .btn-outline-action { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
         .btn-outline-action:hover { background: rgba(255, 255, 255, 0.08); }
 
-        select option { background: #162036; color: #eef2f9; padding: 8px; }
+        select option { background: #07140f; color: #ecfdf5; padding: 8px; }
 
         .page-foot {
             margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);
@@ -240,10 +241,10 @@
         }
         @keyframes spin { 100% { transform: rotate(360deg); } }
     </style>
-    <link rel="stylesheet" href="ptero-ui.css?v=9.5">
+    <link rel="stylesheet" href="ptero-ui.css?v=9.6">
 </head>
 <body>
-    <script src="page-loader.js?v=78"></script>
+    <script src="page-loader.js?v=79"></script>
 
     <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 24px;">
         <nav aria-label="Navigasi kembali">

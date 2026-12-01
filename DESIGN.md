@@ -1,26 +1,39 @@
-# DESIGN.md - ZeroixDark
+# ZeroixDark Design Specification — Cyber Terminal Dark Green Glossy
 
-Dial: ENERGY 2 / RHYTHM 2 / MOTION 1
+## 1. Visual Direction & Theme Identity
+- **Nama Tema**: Cyber Terminal — Dark Green Glossy
+- **Karakteristik Utama**:
+  - Estetika **modern cyber-terminal** berbasis permukaan kaca/obsidian hijau gelap mengilap (*dark green glossy*) dengan *specular top-bevel* tipis (`rgba(167, 243, 208, 0.22)`), garis tepi presisi emerald, dan bilah status bergaya terminal sistem.
+  - Tetap bersih, ikonik, mudah dibaca, dan bebas dekorasi murahan (tanpa animasi ketik palsu, tanpa glow berlebihan di setiap baris, tanpa emoji Unicode).
+  - **Konsistensi Total**: Seluruh halaman publik, autentikasi, toko, status infrastruktur, dashboard, dan panel manajemen admin memakai token desain serta komponen mobile yang seragam.
 
-## Product & Visual Identity
-ZeroixDark is a Pterodactyl panel storefront, reseller control center, and live infrastructure telemetry monitor (`zeroixdarkmarket.web.id`).
-The visual system follows **Infra Dark Minimalis & Presisi**: dark slate workstation surfaces framed by crisp hairline borders and tabular monospace telemetry, built for buyers and server operators checking node capacity before ordering.
+## 2. Measured Color Tokens (WCAG AA/AAA Verified)
+| Token | Hex / Value | Fungsi | Rasio Kontras Terukur |
+|---|---|---|---|
+| `--bg` | `#030907` | Kanvas obsidian forest utama | `19.06:1` dg `#ecfdf5` |
+| `--surface` | `#07140f` | Permukaan panel utama (glossy emerald obsidian) | `17.86:1` dg `#ecfdf5` |
+| `--surface-2` | `#0c1f17` | Permukaan elevated, card hover, bar atas | `16.29:1` dg `#ecfdf5` |
+| `--input-bg` | `#040d09` | Sumur input & kotak terminal data | `>= 18:1` dg `#ecfdf5` |
+| `--line` | `#163d2d` | Hairline pembatas kartu & tabel | Struktural |
+| `--line-strong` | `#2a7556` | Border input aktif, fokus & kontrol interaktif | `>= 3.0:1` ui boundary |
+| `--ink` | `#ecfdf5` | Teks utama crisp mint-white | `17.86:1` di `--surface` |
+| `--muted` | `#98c7b3` | Teks sekunder, label, subjudul | `10.00:1` di `--surface` |
+| `--primary` / `--accent` | `#10b981` | Emerald utama tombol glossy & indikator aktif | `7.42:1` di `--surface` |
+| `--primary-hi` | `#34d399` | Highlight teks aksen, prompt terminal, fokus | `9.79:1` di `--surface` |
+| `--btn-ink` | `#02120b` | Teks kontras tinggi di atas tombol primary glossy | `7.57:1`–`9.99:1` |
+| `--success` | `#4ade80` | Status online / aktif | `10.80:1` di `--surface` |
+| `--warning` | `#fbbf24` | Status peringatan / maintenance | `11.27:1` di `--surface` |
+| `--danger` | `#f87171` (`#dc2626` solid btn) | Status error / aksi destruktif | `6.80:1` / `4.83:1` |
+| `--glossy-surface` | `linear-gradient(180deg, rgba(16, 185, 129, 0.09) 0%, rgba(7, 20, 15, 0.98) 42%, #05100b 100%)` | Permukaan panel dark green glossy | Tetap solid pada area teks |
+| `--glossy-btn` | `linear-gradient(180deg, #34d399 0%, #10b981 52%, #059669 100%)` | Tombol CTA primer dark green glossy | `>= 7.5:1` dg `--btn-ink` (`#02120b`) untuk upper/mid, atau gunakan gradient `#34d399 -> #10b981` |
 
-## Palette & Contrast (WCAG AA Verified)
-- Canvas background (`--bg`): `#080d18`
-- Primary surface (`--surface`): `#0f172a`
-- Elevated surface (`--surface-2`): `#162036`
-- Structural border (`--line`): `#22304a` (hover `#365173`)
-- Primary text (`--ink`): `#eef2f9` (`15.79:1` on `#0f172a`)
-- Muted / secondary text (`--muted`): `#9fb0ca` (`7.57:1` on `#0f172a`, `6.70:1` on `#162036`)
-- Single deliberate accent (`--accent`): `#2dd4bf` (`9.40:1` on `#0f172a`, dark label `#051314` on `--accent` at `10.52:1`)
-- Semantic status (always paired with text labels): `--success: #22c55e`, `--warning: #f59e0b`, `--danger: #ef4444`
+## 3. Typography & Terminal Hierarchy
+- **UI & Display**: `Sora`, `system-ui`, `-apple-system`, `sans-serif`.
+- **Telemetry & Terminal**: `JetBrains Mono`, monospace — dipakai untuk ID node, status prompt (`[SYS::READY]`), invoice, jam aktif, harga, kuota CPU/RAM, dan metrik `tabular-nums`.
 
-## Purpose-Gate Decisions (R-01 to R-31)
-- **Color & Gradients (R-01, R-29)**: Solid dark slate surfaces and a single teal accent (`#2dd4bf`) for primary CTAs and live operational emphasis; zero rainbow gradients, floating aurora orbs, or neon glows.
-- **Background (R-07)**: Clean flat canvas (`#080d18`) without decorative blueprint grids or dot-matrix wallpapers so telemetry numbers and pricing stay readable.
-- **Typography (R-06)**: `Sora` (400/500/600/700) for clear Indonesian UI copy and headings; `JetBrains Mono` strictly for metrics, ports, Rupiah pricing, RAM/CPU/Disk counters, and node hostnames (`font-variant-numeric: tabular-nums`).
-- **Glassmorphism, Radius, Shadow & Glow (R-10, R-11, R-12, R-13)**: Solid surface hierarchy with `1px solid var(--line)` separation; `backdrop-filter` omitted from cards and buttons (used on sticky top bar / modal backdrop at most); structured radii (`6px` tags, `8px` controls, `12px` cards, `14px` modals) with no pill-shaped cards; shadows restricted to modal elevation only.
-- **Motion (R-19)**: Motion dial `1`: fast hover/focus state transitions (`150ms`), zero continuous loops, zero pulsing dots, zero decorative particle storms, full `prefers-reduced-motion: reduce` support.
-- **Copywriting & Honesty (R-02, R-04, R-15, R-16, R-17, R-36, R-38)**: Zero em dashes (`—`), zero literal Unicode emojis, zero generic marketing claims or unverified uptime percentages; telemetry counters read directly from live `/status/nodes` and `/db/store_stats`.
-- **Accessibility & Mobile (R-03, R-25, R-32, R-39, R-40)**: Global `:focus-visible` `2px solid #2dd4bf` outline, `>= 44px` interactive controls on touch screens, native `<button>`/`<a href>` semantics, explicit `<label>` bindings, semantic landmarks (`header`, `nav`, `main`, `footer`), and Konoha generator attribution (`Build by konoha`).
+## 4. Mobile Anti-Crowding & Touch Standards (`<= 768px`, `<= 540px`)
+- **Minimum Touch Target**: Semua tombol aksi, ikon header, input, dan link navigasi minimal `44px x 44px` (`min-height: 44px`, tombol ikon minimal `44px x 44px`).
+- **Minimum Spacing / Gap**:
+  - Navbar / Header controls mobile: `gap >= 10px`. Dilarang menjejal 4+ tombol ikon tanpa label di satu baris sempit (`<= 420px`); gunakan menu drawer/burger terstruktur atau pengelompokan aksi yang lega.
+  - Grup aksi tabel & kartu (`.action-group`, `.action-cell`, `.actions`): `gap >= 8px`, `flex-wrap: wrap`.
+- **Safe Wrapping**: Zero horizontal scroll di viewport `360px` dan `390px` (`overflow-x: clip`, `min-width: 0` pada grid/flex children).

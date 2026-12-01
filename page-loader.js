@@ -80,7 +80,7 @@
     const css = `
         #zxLoader { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 2147483000; background: transparent; pointer-events: none; transition: opacity 180ms ease; }
         #zxLoader.zx-hide { opacity: 0; }
-        #zxLoader i { display: block; height: 100%; width: 32%; background: #2dd4bf; transition: width 220ms ease; }
+        #zxLoader i { display: block; height: 100%; width: 32%; background: linear-gradient(90deg, #10b981, #6ee7b7); transition: width 220ms ease; }
     `;
 
     const style = document.createElement('style');

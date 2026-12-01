@@ -1,15 +1,15 @@
 /* ZeroixDark PWA Service Worker */
-const CACHE_NAME = 'zeroixdark-v86';
+const CACHE_NAME = 'zeroixdark-v88';
 
 const PRECACHE_ASSETS = [
     '/manifest.json',
-    '/favicon.svg?v=9.4',
+    '/favicon.svg?v=9.6',
     '/favicon-512.png?v=9.4',
     '/default-product.svg',
     '/config.js?v=78',
-    '/ui-confirm.js?v=78',
-    '/page-loader.js?v=78',
-    '/ptero-ui.css?v=9.5',
+    '/ui-confirm.js?v=79',
+    '/page-loader.js?v=79',
+    '/ptero-ui.css?v=9.6',
     '/404.html'
 ];
 
@@ -37,31 +37,32 @@ const OFFLINE_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="generator" content="Build by konoha">
   <title>Sedang Offline | ZeroixDark</title>
-  <meta name="theme-color" content="#080d18">
+  <meta name="theme-color" content="#030907">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100dvh; display: flex; align-items: center; justify-content: center;
-      padding: 24px; background: #080d18; color: #eef2f9;
+      padding: 24px; background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14), #030907 60%); color: #ecfdf5;
       font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; text-align: center;
     }
     .card {
-      max-width: 420px; width: 100%; padding: 28px 24px; border-radius: 12px;
-      background: #0f172a; border: 1px solid #22304a;
+      max-width: 420px; width: 100%; padding: 28px 24px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.09) 0%, #07140f 45%, #05100b 100%);
+      border: 1px solid #226347; box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.16), 0 20px 44px rgba(0, 0, 0, 0.6);
     }
-    h1 { font-size: 1.4rem; margin-bottom: 10px; color: #2dd4bf; }
-    p { font-size: 0.94rem; color: #9fb0ca; line-height: 1.6; margin-bottom: 22px; }
-    .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    h1 { font-size: 1.4rem; margin-bottom: 10px; color: #34d399; }
+    p { font-size: 0.94rem; color: #98c7b3; line-height: 1.6; margin-bottom: 22px; }
+    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     button, a {
       min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
-      padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 0.88rem;
+      padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.88rem;
       cursor: pointer; text-decoration: none; border: 1px solid transparent;
     }
-    button { background: #2dd4bf; color: #051314; }
-    button:hover { background: #5eead4; }
-    a { background: #162036; color: #eef2f9; border-color: #22304a; }
-    a:hover { border-color: #2dd4bf; color: #2dd4bf; }
-    button:focus-visible, a:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+    button { background: linear-gradient(180deg, #34d399 0%, #10b981 100%); color: #02120b; border-color: #6ee7b7; }
+    button:hover { filter: brightness(1.08); }
+    a { background: #0c1f17; color: #ecfdf5; border-color: #226347; }
+    a:hover { border-color: #34d399; color: #6ee7b7; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
   </style>
 </head>
 <body>

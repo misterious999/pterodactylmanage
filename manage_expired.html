@@ -5,28 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="generator" content="Build by konoha">
+    <meta name="theme-color" content="#030907">
     <title>Manajemen Lisensi | ZeroixDark</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9.2">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9.6">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css">
     <style>
         :root {
-            --bg-dark: #0f172a;
+            --bg-dark: #030907;
             --bg-color: var(--bg-dark);
-            --card-bg: #162036;
-            --card-solid: #162036;
-            --primary: #2dd4bf;
-            --primary-glow: rgba(45, 212, 191, 0.14);
+            --card-bg: #07140f;
+            --card-solid: #07140f;
+            --primary: #34d399;
+            --primary-glow: rgba(16, 185, 129, 0.16);
             --success: #4ade80;
             --danger: #dc2626;
             --warning: #fbbf24;
-            --text-main: #eef2f9;
-            --text-sub: #9fb0ca;
-            --input-bg: #0f172a;
-            --border-color: rgba(255, 255, 255, 0.1);
-            --section-bg: rgba(15, 23, 42, 0.72);
+            --text-main: #ecfdf5;
+            --text-sub: #98c7b3;
+            --input-bg: #040d09;
+            --border-color: #163d2d;
+            --section-bg: rgba(7, 20, 15, 0.85);
         }
 
         body {
@@ -50,9 +51,9 @@
         .brand { display: flex; align-items: center; gap: 12px; }
         .brand-icon {
             width: 48px; height: 48px; border-radius: 14px;
-            background: #162036;
+            background: #07140f;
             display: flex; align-items: center; justify-content: center;
-            border: 1px solid rgba(45, 212, 191, 0.35);
+            border: 1px solid rgba(52, 211, 153, 0.38);
             flex-shrink: 0;
         }
         .brand-icon svg { width: 24px; height: 24px; fill: var(--primary); }
@@ -63,7 +64,7 @@
             color: var(--text-main); text-decoration: none;
             border: 1px solid var(--border-color); border-radius: 12px;
             padding: 10px 18px; min-height: 44px; box-sizing: border-box;
-            background: #162036; font-weight: 700; font-size: 13px;
+            background: #07140f; font-weight: 700; font-size: 13px;
             display: inline-flex; align-items: center; gap: 8px;
             transition: border-color 0.2s, background-color 0.2s, color 0.2s;
         }
@@ -103,8 +104,8 @@
             font-family: inherit; font-size: 13px; width: 100%; box-sizing: border-box;
         }
         .btn svg { width: 18px; height: 18px; fill: currentColor; }
-        .btn-primary { background: var(--primary); color: #051314; }
-        .btn-primary:hover { background: #5eead4; }
+        .btn-primary { background: linear-gradient(180deg, #34d399 0%, #10b981 100%); color: #02120b; border: 1px solid #6ee7b7; }
+        .btn-primary:hover { filter: brightness(1.08); }
 
         .btn-danger {
             background: rgba(220, 38, 38, 0.14); color: #fca5a5;
@@ -128,7 +129,7 @@
         .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border-color); }
         table { width: 100%; border-collapse: collapse; min-width: 880px; }
         th, td { padding: 14px 16px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: middle; font-size: 13px; }
-        th { color: var(--text-sub); background: #0f172a; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; }
+        th { color: var(--text-sub); background: #0c1f17; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; }
         td { color: var(--text-main); overflow-wrap: anywhere; }
         tr:hover { background: rgba(255, 255, 255, 0.03); }
         tr:last-child td { border-bottom: none; }
@@ -140,13 +141,13 @@
         .badge-active { color: var(--success); background: rgba(74, 222, 128, 0.12); border-color: rgba(74, 222, 128, 0.35); }
         .badge-soon { color: var(--warning); background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.35); }
         .badge-expired { color: #f87171; background: rgba(220, 38, 38, 0.15); border-color: rgba(248, 113, 113, 0.4); }
-        .badge-unset { color: var(--primary); background: var(--primary-glow); border-color: rgba(45, 212, 191, 0.35); }
+        .badge-unset { color: var(--primary); background: var(--primary-glow); border-color: rgba(52, 211, 153, 0.35); }
 
         .empty { text-align: center; padding: 36px 12px; color: var(--text-sub); }
 
         .system-modal-overlay {
             display: none; position: fixed; inset: 0; width: 100%; height: 100%;
-            background: rgba(15, 23, 42, 0.86); z-index: 99999;
+            background: rgba(2, 8, 5, 0.88); z-index: 99999;
             justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;
         }
         .system-modal-popup {
@@ -177,8 +178,8 @@
             border-radius: 12px; cursor: pointer; transition: 0.2s;
             display: flex; justify-content: center; align-items: center; gap: 6px; font-family: inherit;
         }
-        .btn-primary-action { background: var(--primary); color: #051314; }
-        .btn-primary-action:hover { background: #5eead4; }
+        .btn-primary-action { background: linear-gradient(180deg, #34d399 0%, #10b981 100%); color: #02120b; }
+        .btn-primary-action:hover { filter: brightness(1.08); }
         .btn-danger-action { background: var(--danger); color: #ffffff; }
         .btn-danger-action:hover { background: #b91c1c; }
         .btn-warning-action { background: var(--warning); color: #051314; }
@@ -211,10 +212,10 @@
             * { transition: none !important; animation: none !important; }
         }
     </style>
-    <link rel="stylesheet" href="ptero-ui.css?v=9.5">
+    <link rel="stylesheet" href="ptero-ui.css?v=9.6">
 </head>
 <body>
-    <script src="page-loader.js?v=78"></script>
+    <script src="page-loader.js?v=79"></script>
 
     <main>
         <div id="accessDenied" class="access-denied">
