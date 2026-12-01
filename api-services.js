@@ -1,9 +1,11 @@
+/* global GlobalConfig */
+/* exported PteroAPI, renderCountdownExpired */
 // api-services.js - Kelas Pusat Manajemen Pterodactyl API
 class PteroAPI {
     constructor(mode) {
         this.mode = mode || 'private';
         this.domain = GlobalConfig.getPteroDomain(this.mode);
-        this.workerUrl = GlobalConfig.getWorkerUrl().replace(/[\/?]+$/, '');
+        this.workerUrl = GlobalConfig.getWorkerUrl().replace(/[/?]+$/, '');
     }
 
     /**
@@ -20,7 +22,9 @@ class PteroAPI {
             }
             if (parsed?.error) return String(parsed.error);
             if (parsed?.message) return String(parsed.message);
-        } catch {}
+        } catch {
+            // Abaikan teks non-JSON dan kembalikan string apa adanya.
+        }
         return cleaned;
     }
 
@@ -42,7 +46,7 @@ class PteroAPI {
             return 'Email tersebut sudah terdaftar pada akun lain.\n\nSolusi: Gunakan alamat email lain yang belum pernah dipakai di panel ini.';
         }
         if (/traffic padat|seluruh port|slot port|semua port|semua slot|server.*penuh|node.*penuh|kapasitas.*penuh|tidak ada node|allocation.*(already.*(assigned|taken)|invalid|not found|available)|no suitable allocation|available allocation|viable node|not have enough (memory|disk)|disk space|out of memory/.test(low) || status === 507) {
-            return 'Server (Node) saat ini sedang penuh — semua slot / kapasitas memori sudah terpakai sehingga server baru belum bisa dibuat.\n\nYang bisa Anda lakukan:\n• Coba pilih panel tipe lain di menu (misalnya Private, Public, atau Public V2) yang masih tersedia.\n• Atau hubungi Admin untuk menambah kapasitas / port di node.';
+            return 'Server (Node) saat ini sedang penuh: semua slot atau kapasitas memori sudah terpakai sehingga server baru belum bisa dibuat.\n\nYang bisa Anda lakukan:\n• Coba pilih panel tipe lain di menu (misalnya Private, Public, atau Public V2) yang masih tersedia.\n• Atau hubungi Admin untuk menambah kapasitas atau port di node.';
         }
         if (/password.*(at least|minimal|between|characters|too short)/.test(low)) {
             return 'Password terlalu pendek. Gunakan minimal 8 karakter (kombinasi huruf dan angka lebih aman).';
@@ -88,31 +92,25 @@ class PteroAPI {
         return 'Gagal Membuat Server';
     }
 
-    // Engine utama pengirim request ke Worker Gatekeeper
-    // timeoutMs: jangan biarkan halaman menggantung di "⏳" kalau Worker/panel
-    // tidak terjangkau (mis. DNS workers.dev diblokir ISP).
+    // Engine pengirim request ke Worker Gatekeeper dengan timeout agar halaman tidak menggantung.
     async _request(endpoint, method = 'GET', body = null, timeoutMs = 15000) {
         const targetUrl = `https://${this.domain}${endpoint}`;
-        // Path relatif berisi query ?url=... — Worker menolak target di luar
-        // domain panel mode ini, jadi ini tetap aman walau lewat auto-fallback.
         const fetchPath = `?url=${encodeURIComponent(targetUrl)}`;
-        
+
         const options = {
             method: method,
             headers: {
-                // Header rahasia buat ngasih tau Worker kunci mana yang harus dipakai
-                'X-Panel-Mode': this.mode 
+                'X-Panel-Mode': this.mode
             }
         };
 
-        // Sesi login wajib dibawa: coreGateway (workers.js) menolak proxy panel
-        // tanpa token, karena header Origin bisa dipalsukan lewat curl sehingga
-        // Origin saja tidak cukup sebagai penjaga. Kunci tokennya sama dengan
-        // TOKEN_KEY di db-bridge.js — dibaca langsung dari localStorage supaya
-        // tidak bergantung pada urutan pemuatan script (config -> api-services
-        // -> db-bridge).
+        // Sesi login wajib dibawa: Worker menolak proxy panel tanpa token agar Origin tidak dipalsukan.
         let sessionToken = '';
-        try { sessionToken = localStorage.getItem('fzb_token') || ''; } catch (e) { sessionToken = ''; }
+        try {
+            sessionToken = localStorage.getItem('fzb_token') || '';
+        } catch {
+            sessionToken = '';
+        }
         if (sessionToken) options.headers['Authorization'] = 'Bearer ' + sessionToken;
 
         if (body) {
@@ -129,7 +127,7 @@ class PteroAPI {
                 signal: ctrl ? ctrl.signal : undefined
             });
             const text = await response.text();
-            
+
             if (!response.ok) {
                 const friendly = PteroAPI.formatError(text, response.status);
                 const err = new Error(friendly);
@@ -137,14 +135,13 @@ class PteroAPI {
                 err.rawMessage = text;
                 throw err;
             }
-            
-            // Pterodactyl sering kirim respons kosong saat DELETE/Suspend, ini nge-handle hal itu
+
             return text ? JSON.parse(text) : null;
         } catch (error) {
             console.error(`[PteroAPI] Gagal eksekusi ${method} ${endpoint}:`, error);
             if (error && error.name === 'AbortError') {
                 const detik = timeoutMs >= 1000 ? Math.round(timeoutMs / 1000) : (timeoutMs / 1000);
-                throw new Error(`Waktu tunggu habis (${detik} detik) — server panel terlalu lama merespons. Coba sebentar lagi.`);
+                throw new Error(`Waktu tunggu habis (${detik} detik): server panel terlalu lama merespons. Coba sebentar lagi.`);
             }
             throw error;
         } finally {
@@ -152,85 +149,67 @@ class PteroAPI {
         }
     }
 
-    // ==========================================
-    // 👤 MANAJEMEN USER
-    // ==========================================
-    async getUsers(page = 1) { 
-        return this._request(`/api/application/users?page=${page}`); 
-    }
-    
-    async createUser(payload) { 
-        return this._request('/api/application/users', 'POST', payload); 
-    }
-    
-    async deleteUser(userId) { 
-        return this._request(`/api/application/users/${userId}`, 'DELETE'); 
+    // Manajemen user panel
+    async getUsers(page = 1) {
+        return this._request(`/api/application/users?page=${page}`);
     }
 
-    // ==========================================
-    // 🖥️ MANAJEMEN SERVER
-    // ==========================================
-    async getServers(page = 1, timeoutMs = 15000) { 
-        return this._request(`/api/application/servers?page=${page}`, 'GET', null, timeoutMs); 
-    }
-    
-    async createServer(payload) { 
-        // Provisioning server bisa lebih lama dari request biasa; beri 30 dtk
-        // supaya tidak dianggap timeout padahal upstream masih bekerja.
-        return this._request('/api/application/servers', 'POST', payload, 30000); 
-    }
-    
-    async deleteServer(serverId) { 
-        return this._request(`/api/application/servers/${serverId}/force`, 'DELETE'); 
-    }
-    
-    async suspendServer(serverId) { 
-        return this._request(`/api/application/servers/${serverId}/suspend`, 'POST'); 
-    }
-    
-    async unsuspendServer(serverId) { 
-        return this._request(`/api/application/servers/${serverId}/unsuspend`, 'POST'); 
+    async createUser(payload) {
+        return this._request('/api/application/users', 'POST', payload);
     }
 
-    // ==========================================
-    // 📡 RADAR ALOKASI & NODE (AUTO-DEPLOY)
-    // ==========================================
-    async getNodes() { 
-        return this._request('/api/application/nodes'); 
-    }
-    
-    async getNodeAllocations(nodeId, page = 1) { 
-        return this._request(`/api/application/nodes/${nodeId}/allocations?page=${page}`); 
-    }
-    
-    async getEggVariables(nestId, eggId) { 
-        return this._request(`/api/application/nests/${nestId}/eggs/${eggId}?include=variables`); 
+    async deleteUser(userId) {
+        return this._request(`/api/application/users/${userId}`, 'DELETE');
     }
 
-    // ==========================================
-    // 🎮 GANTI GAME (menukar egg server yang sudah ada)
-    // ==========================================
-    // Daftar nest+egg diambil dari panel setiap saat — ID egg TIDAK sama antar
-    // panel (egg 1 = "Forge" di private, tapi "Paper" di public_v2), jadi tidak
-    // boleh di-hardcode.
+    // Manajemen server panel
+    async getServers(page = 1, timeoutMs = 15000) {
+        return this._request(`/api/application/servers?page=${page}`, 'GET', null, timeoutMs);
+    }
+
+    async createServer(payload) {
+        return this._request('/api/application/servers', 'POST', payload, 30000);
+    }
+
+    async deleteServer(serverId) {
+        return this._request(`/api/application/servers/${serverId}/force`, 'DELETE');
+    }
+
+    async suspendServer(serverId) {
+        return this._request(`/api/application/servers/${serverId}/suspend`, 'POST');
+    }
+
+    async unsuspendServer(serverId) {
+        return this._request(`/api/application/servers/${serverId}/unsuspend`, 'POST');
+    }
+
+    // Radar alokasi dan node
+    async getNodes() {
+        return this._request('/api/application/nodes');
+    }
+
+    async getNodeAllocations(nodeId, page = 1) {
+        return this._request(`/api/application/nodes/${nodeId}/allocations?page=${page}`);
+    }
+
+    async getEggVariables(nestId, eggId) {
+        return this._request(`/api/application/nests/${nestId}/eggs/${eggId}?include=variables`);
+    }
+
+    // Ganti game (menukar egg server tanpa hardcode ID karena ID berbeda antar panel)
     async getNests() {
         return this._request('/api/application/nests?include=eggs');
     }
 
-    // Jalur resmi Pterodactyl v1 untuk mengganti game: PATCH ini menerima
-    // egg + docker image + startup command + environment SEKALIGUS, tanpa
-    // menyentuh limits (RAM/disk/CPU), allocation, pemilik, maupun data lama.
-    // Sudah diuji langsung: PATCH valid, PUT ditolak 405.
+    // PATCH startup resmi Pterodactyl v1 (PUT ditolak 405).
     async updateServerStartup(serverId, payload) {
         return this._request(`/api/application/servers/${serverId}/startup`, 'PATCH', payload, 30000);
     }
 
-    // Menjalankan script instalasi milik egg baru (mengunduh file game).
     async reinstallServer(serverId) {
         return this._request(`/api/application/servers/${serverId}/reinstall`, 'POST', {}, 30000);
     }
 
-    // Memicu sweeper di Cloudflare Worker untuk memeriksa expired & timer 3 hari
     static async triggerSweeper() {
         if (typeof GlobalConfig !== 'undefined' && GlobalConfig.workerFetch) {
             return GlobalConfig.workerFetch('/api/sweep', { method: 'POST' }).then(r => r.json());
@@ -239,28 +218,19 @@ class PteroAPI {
     }
 }
 
-// ==========================================
-// ⏳ COUNTDOWN MASA AKTIF (dipakai halaman server & user)
-// Aktif -> SUSPEND (masa tenggang) -> MENUNGGU DIHAPUS. Eksekusinya dikerjakan Worker Cron.
-// ==========================================
+// Countdown masa aktif (Aktif -> SUSPEND masa tenggang -> MENUNGGU DIHAPUS via Worker Cron)
 function renderCountdownExpired(el, expiredAt) {
     const now = Date.now();
 
-    // ---------- VALIDASI DATA (insiden 28 Okt 2026) ----------
-    // Beberapa record lama menyimpan expiredAt RUSAK, mis. 8.640008640001794e+24
-    // (hasil "string + number" pada kode versi lama, ditulis akun barmods/Randa).
-    // Angka itu bukan tanggal. Ketika lewat parseInt("8.64e+24") hasilnya 8,
-    // sehingga jatuh ke cabang terakhir dan tampil "MENUNGGU DIHAPUS" —
-    // padahal Auto-Sweeper tidak pernah menyentuh user tersebut.
-    // Supaya tidak menyesatkan lagi, nilai tidak wajar ditandai terpisah.
+    // Record lama tertentu menyimpan nilai invalid (contoh 8.64e+24 hasil string+number).
     const MIN_TS = Date.UTC(2020, 0, 1);
     const MAX_TS = Date.UTC(2100, 0, 1);
     if (!Number.isFinite(expiredAt) || expiredAt < MIN_TS || expiredAt > MAX_TS) {
         el.innerText = 'DATA EXPIRED RUSAK';
         el.title = 'Nilai expiredAt di database bukan tanggal yang valid. Perbaiki lewat tombol konfigurasi (+) dan masukkan ulang durasi hari.';
-        el.style.color = 'var(--warning)';
-        el.style.background = 'rgba(245, 158, 11, 0.12)';
-        el.style.borderColor = 'var(--warning)';
+        el.style.color = '#fbbf24';
+        el.style.background = 'rgba(245, 158, 11, 0.14)';
+        el.style.borderColor = '#fbbf24';
         return;
     }
 
@@ -284,9 +254,9 @@ function renderCountdownExpired(el, expiredAt) {
     } else if (now < deleteAt) {
         el.innerText = `SUSPEND · hapus ${fmt(deleteAt - now)}`;
         el.title = 'Expired. Server di-suspend, dihapus permanen jika tidak diperpanjang.';
-        paint('var(--warning)', 'rgba(245, 158, 11, 0.12)');
+        paint('#fbbf24', 'rgba(245, 158, 11, 0.14)');
     } else {
         el.innerText = 'MENUNGGU DIHAPUS';
-        paint('var(--danger)', 'rgba(239, 68, 68, 0.15)');
+        paint('#f87171', 'rgba(239, 68, 68, 0.16)');
     }
 }

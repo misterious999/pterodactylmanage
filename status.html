@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Status Infrastruktur &amp; Node — ZeroixDark</title>
-    <meta name="description" content="Pantau status real-time API Gateway dan cluster node Pterodactyl (Private, Public, Public V2) ZeroixDark.">
+    <meta name="generator" content="Build by konoha">
+    <title>Status Infrastruktur &amp; Node | ZeroixDark</title>
+    <meta name="description" content="Pantau status API Gateway, kapasitas RAM, CPU, disk, dan slot port node Pterodactyl Private, Public, serta Public V2 ZeroixDark.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://zeroixdarkmarket.web.id/status">
-    <meta name="theme-color" content="#060b1a">
+    <meta name="theme-color" content="#080d18">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9.4">
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png?v=9.4">
@@ -15,231 +16,220 @@
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ZeroixDark">
-    <meta property="og:title" content="Status Infrastruktur &amp; Node — ZeroixDark">
-    <meta property="og:description" content="Cek kesehatan gateway API, ketersediaan port, dan status node Private, Public &amp; Public V2 sebelum membeli.">
+    <meta property="og:title" content="Status Infrastruktur &amp; Node | ZeroixDark">
+    <meta property="og:description" content="Cek kesehatan gateway API, ketersediaan port, dan kapasitas node Private, Public &amp; Public V2 sebelum checkout.">
     <meta property="og:url" content="https://zeroixdarkmarket.web.id/status">
     <meta property="og:image" content="https://zeroixdarkmarket.web.id/og-cover.png?v=9.4">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css" rel="stylesheet">
 
     <style>
         :root {
-            --bg: #060b1a;
-            --card: rgba(255, 255, 255, 0.04);
-            --card-solid: #0d1527;
-            --line: rgba(255, 255, 255, 0.09);
-            --ink: #e9eeff;
-            --muted: #8d97b8;
-            --a1: #5eead4;
-            --a2: #818cf8;
-            --a3: #f472b6;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
+            --bg: #080d18;
+            --surface: #0f172a;
+            --surface-2: #162036;
+            --line: #22304a;
+            --line-strong: #365173;
+            --ink: #eef2f9;
+            --muted: #9fb0ca;
+            --accent: #2dd4bf;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #f87171;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             background: var(--bg);
             color: var(--ink);
-            font-family: 'Sora', sans-serif;
-            min-height: 100vh;
+            font-family: 'Sora', system-ui, sans-serif;
+            min-height: 100dvh;
             line-height: 1.6;
-            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
             -webkit-font-smoothing: antialiased;
         }
         a { color: inherit; text-decoration: none; }
-        .mono { font-family: 'JetBrains Mono', monospace; }
-        .aurora { position: fixed; inset: -20%; z-index: -2; filter: blur(80px) saturate(140%); opacity: .55; pointer-events: none; }
-        .aurora span { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; mix-blend-mode: screen; animation: drift 22s ease-in-out infinite alternate; }
-        .aurora span:nth-child(1) { background: radial-gradient(circle, var(--a1), transparent 60%); top: 0; left: 10%; }
-        .aurora span:nth-child(2) { background: radial-gradient(circle, var(--a2), transparent 60%); top: 20%; right: 0; animation-delay: -8s; }
-        .aurora span:nth-child(3) { background: radial-gradient(circle, var(--a3), transparent 60%); bottom: 0; left: 30%; animation-delay: -14s; opacity: .6; }
-        @keyframes drift { to { transform: translate(12vmax, -8vmax) rotate(40deg) scale(1.2); } }
-        .grain {
-            position: fixed; inset: 0; z-index: -1; pointer-events: none;
-            background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-            background-size: 64px 64px;
-            mask-image: radial-gradient(circle at 50% 30%, #000, transparent 75%);
-        }
+        .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
         .navbar {
             position: sticky; top: 0; z-index: 100;
-            background: rgba(6, 11, 26, 0.78);
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            background: rgba(8, 13, 24, 0.94);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--line);
         }
         .nav-inner {
-            max-width: 1100px; margin: 0 auto; padding: 16px 24px;
-            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            max-width: 1120px; margin: 0 auto; padding: 14px 24px;
+            display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
         }
-        .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; }
-        .brand svg { width: 32px; height: 32px; }
-        .brand span b { color: var(--a1); }
-        .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; min-height: 44px; }
+        .brand svg { width: 30px; height: 30px; flex-shrink: 0; }
+        .brand span b { color: var(--accent); }
+        .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .btn {
-            display: inline-flex; align-items: center; gap: 7px;
-            padding: 9px 16px; border-radius: 12px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            min-height: 44px; padding: 9px 15px; border-radius: 8px;
             font-size: .86rem; font-weight: 600;
-            border: 1px solid var(--line); background: var(--card); color: var(--ink);
-            cursor: pointer; transition: .25s ease; font-family: inherit;
+            border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+            cursor: pointer; transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+            font-family: inherit;
         }
-        .btn:hover { border-color: var(--a1); color: var(--a1); transform: translateY(-2px); }
+        .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--surface-2); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn.p {
-            background: linear-gradient(135deg, var(--a1), var(--a2));
-            color: #060b1a; border: 0; font-weight: 700;
+            background: var(--accent);
+            color: #051314; border-color: var(--accent); font-weight: 700;
         }
-        .btn.p:hover { color: #060b1a; filter: brightness(1.06); }
+        .btn.p:hover:not(:disabled) { background: #5eead4; border-color: #5eead4; color: #051314; }
 
-        .wrap { max-width: 1100px; margin: 0 auto; padding: 48px 24px 72px; }
-        .header { text-align: center; margin-bottom: 38px; }
-        .pill {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 6px 15px; border-radius: 999px; font-size: .8rem; font-weight: 600;
-            background: var(--card); border: 1px solid var(--line); color: var(--muted); margin-bottom: 14px;
-        }
-        .pill i { color: var(--a1); }
-        h1 { font-size: clamp(1.9rem, 4.5vw, 2.9rem); font-weight: 800; letter-spacing: -.03em; margin-bottom: 10px; }
-        .grad { background: linear-gradient(90deg, var(--a1), var(--a2), var(--a3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-        .header p { color: var(--muted); max-width: 580px; margin: 0 auto; font-size: .95rem; }
+        .wrap { max-width: 1120px; width: 100%; margin: 0 auto; padding: 40px 24px 64px; flex: 1; }
+        .header { margin-bottom: 28px; }
+        h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800; letter-spacing: -.02em; margin-bottom: 8px; }
+        .header p { color: var(--muted); max-width: 640px; font-size: .95rem; }
 
         .summary-banner {
             display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
-            background: var(--card); border: 1px solid var(--line); border-radius: 20px;
-            padding: 20px 24px; margin-bottom: 24px; backdrop-filter: blur(12px);
+            background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+            padding: 18px 22px; margin-bottom: 22px;
         }
         .summary-left { display: flex; align-items: center; gap: 14px; }
-        .pulse-dot {
-            width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
-            background: var(--warning); box-shadow: 0 0 12px var(--warning);
+        .status-marker {
+            width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0;
+            background: var(--warning);
         }
-        .pulse-dot.ok { background: var(--success); box-shadow: 0 0 14px var(--success); }
-        .pulse-dot.err { background: var(--danger); box-shadow: 0 0 14px var(--danger); }
-        .summary-title { font-weight: 800; font-size: 1.05rem; }
-        .summary-sub { color: var(--muted); font-size: .82rem; }
+        .status-marker.ok { background: var(--success); }
+        .status-marker.err { background: var(--danger); }
+        .summary-title { font-weight: 700; font-size: 1.02rem; }
+        .summary-sub { color: var(--muted); font-size: .84rem; margin-top: 2px; }
 
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 18px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 16px; }
         .node-card {
-            background: var(--card); border: 1px solid var(--line); border-radius: 20px;
-            padding: 24px; backdrop-filter: blur(12px);
-            display: flex; flex-direction: column; gap: 14px; transition: .25s;
+            background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+            padding: 20px; display: flex; flex-direction: column; gap: 14px;
+            transition: border-color 150ms ease;
         }
-        .node-card:hover { border-color: rgba(94, 234, 212, .4); transform: translateY(-3px); }
-        .node-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        .node-name { font-size: 1.08rem; font-weight: 800; }
-        .node-region { font-size: .78rem; color: var(--muted); }
+        .node-card:hover { border-color: var(--line-strong); }
+        .node-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .node-name { font-size: 1.05rem; font-weight: 700; }
+        .node-region { font-size: .8rem; color: var(--muted); margin-top: 2px; }
         .badge {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 5px 11px; border-radius: 999px; font-size: .74rem; font-weight: 700;
-            border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--muted);
+            display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+            padding: 4px 10px; border-radius: 6px; font-size: .75rem; font-weight: 700;
+            border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
         }
-        .badge.ok { color: var(--success); border-color: rgba(16, 185, 129, .35); background: rgba(16, 185, 129, .1); }
-        .badge.warn { color: var(--warning); border-color: rgba(245, 158, 11, .35); background: rgba(245, 158, 11, .1); }
-        .badge.err { color: var(--danger); border-color: rgba(239, 68, 68, .35); background: rgba(239, 68, 68, .1); }
+        .badge.ok { color: var(--success); border-color: rgba(74, 222, 128, .35); background: rgba(74, 222, 128, .1); }
+        .badge.warn { color: var(--warning); border-color: rgba(251, 191, 36, .35); background: rgba(251, 191, 36, .1); }
+        .badge.err { color: var(--danger); border-color: rgba(248, 113, 113, .35); background: rgba(248, 113, 113, .1); }
+
         .node-meta {
             display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
             padding-top: 12px; border-top: 1px solid var(--line); font-size: .82rem;
         }
-        .meta-k { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .5px; }
-        .meta-v { font-weight: 700; margin-top: 2px; }
+        .meta-k { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
+        .meta-v { font-weight: 600; margin-top: 2px; }
+
         .vps-metrics {
-            display: flex; flex-direction: column; gap: 10px;
+            display: flex; flex-direction: column; gap: 12px;
             padding-top: 12px; border-top: 1px solid var(--line);
         }
-        .vps-row { display: flex; flex-direction: column; gap: 5px; }
+        .vps-row { display: flex; flex-direction: column; gap: 6px; }
         .vps-row-head {
             display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-            font-size: .78rem;
+            font-size: .8rem;
         }
         .vps-row-head span:first-child {
-            color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; font-size: .7rem;
+            color: var(--muted); font-weight: 600; font-size: .75rem;
             display: inline-flex; align-items: center; gap: 5px;
         }
-        .vps-row-head span:last-child { font-weight: 700; color: var(--ink); text-align: right; }
+        .vps-row-head span:last-child { font-weight: 600; color: var(--ink); text-align: right; }
         .vps-bar {
-            width: 100%; height: 7px; border-radius: 999px;
-            background: rgba(255,255,255,.07); overflow: hidden;
+            width: 100%; height: 6px; border-radius: 3px;
+            background: var(--surface-2); overflow: hidden;
         }
         .vps-bar > i {
-            display: block; height: 100%; border-radius: 999px;
-            background: linear-gradient(90deg, var(--a1), var(--a2));
-            transition: width .45s ease;
+            display: block; height: 100%; border-radius: 3px;
+            background: var(--accent);
+            transition: width 250ms ease;
         }
-        .vps-bar > i.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-        .vps-bar > i.high { background: linear-gradient(90deg, #ef4444, #f472b6); }
-        .vps-sub { font-size: .72rem; color: var(--muted); }
+        .vps-bar > i.warn { background: var(--warning); }
+        .vps-bar > i.high { background: var(--danger); }
+        .vps-sub { font-size: .74rem; color: var(--muted); }
         .vps-triple {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-            font-size: .72rem; margin-top: 2px;
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+            font-size: .74rem;
         }
         .vps-triple > div {
-            background: rgba(255,255,255,.03); border: 1px solid var(--line);
-            border-radius: 8px; padding: 5px 7px;
+            background: var(--surface-2); border: 1px solid var(--line);
+            border-radius: 6px; padding: 6px 8px;
         }
-        .vps-triple span { display: block; font-size: .64rem; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
-        .vps-triple b { display: block; margin-top: 1px; color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: .74rem; }
+        .vps-triple span { display: block; font-size: .66rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+        .vps-triple b { display: block; margin-top: 2px; color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: .76rem; font-variant-numeric: tabular-nums; }
         .vps-proc {
-            display: flex; align-items: center; gap: 6px;
-            font-size: .74rem; color: var(--a1); font-weight: 600;
-            background: rgba(94, 234, 212, .06); border: 1px solid rgba(94, 234, 212, .18);
-            border-radius: 10px; padding: 7px 10px; overflow-wrap: anywhere;
+            display: flex; align-items: center; gap: 7px;
+            font-size: .78rem; color: var(--accent); font-weight: 600;
+            background: var(--surface-2); border: 1px solid var(--line);
+            border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere;
         }
 
         footer {
-            border-top: 1px solid var(--line); padding: 28px 24px; text-align: center;
+            border-top: 1px solid var(--line); padding: 24px; text-align: center;
             color: var(--muted); font-size: .84rem;
         }
         footer .links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; }
-        footer a:hover { color: var(--a1); }
-        body.lite-mode .aurora, body.lite-mode .grain { display: none !important; }
-        body.lite-mode * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-        body.lite-mode .node-card, body.lite-mode .summary-banner { background: var(--card-solid) !important; }
+        footer a:hover { color: var(--accent); text-decoration: underline; }
+        @media (max-width: 600px) {
+            .nav-inner { padding: 12px 16px; }
+            .wrap { padding: 24px 16px 48px; }
+            .summary-banner { padding: 16px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition-duration: 0.01ms !important; }
+        }
     </style>
 </head>
 <body>
-    <script>try { if (localStorage.getItem('lite_mode') === 'true') document.body.classList.add('lite-mode'); } catch (e) {}</script>
-    <script src="page-loader.js?v=76"></script>
-    <div class="aurora"><span></span><span></span><span></span></div>
-    <div class="grain"></div>
+    <script src="page-loader.js?v=78"></script>
 
-    <nav class="navbar">
-        <div class="nav-inner">
+    <header class="navbar">
+        <nav class="nav-inner" aria-label="Navigasi Status Node">
             <a class="brand" href="/">
                 <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                    <rect x="2" y="2" width="60" height="60" rx="16" fill="#0c152c" stroke="#5eead4" stroke-width="1.6"/>
-                    <path d="M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z" fill="#5eead4"/>
-                    <path d="M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z" fill="#818cf8"/>
+                    <rect x="2" y="2" width="60" height="60" rx="14" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/>
+                    <path d="M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z" fill="#2dd4bf"/>
+                    <path d="M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z" fill="#eef2f9"/>
                 </svg>
                 <span>Zeroix<b>Dark</b></span>
             </a>
             <div class="nav-actions">
-                <a class="btn" href="/"><i class="ri-home-5-line"></i> Beranda</a>
-                <a class="btn p" href="/store"><i class="ri-shopping-bag-3-line"></i> Toko</a>
-                <a class="btn" href="/login"><i class="ri-shield-keyhole-line"></i> Login</a>
+                <a class="btn" href="/"><i class="ri-home-5-line" aria-hidden="true"></i> Beranda</a>
+                <a class="btn p" href="/store"><i class="ri-shopping-bag-3-line" aria-hidden="true"></i> Toko</a>
+                <a class="btn" href="/login"><i class="ri-shield-keyhole-line" aria-hidden="true"></i> Login</a>
             </div>
-        </div>
-    </nav>
+        </nav>
+    </header>
 
     <main class="wrap">
-        <header class="header">
-            <span class="pill"><i class="ri-pulse-line"></i> Pemantauan Real-Time Infrastruktur</span>
-            <h1>Status <span class="grad">Node &amp; Gateway</span></h1>
-            <p>Pemantauan langsung RAM, CPU, Disk, dan ketersediaan slot port pada setiap server VPS Pterodactyl sebelum melakukan checkout.</p>
-        </header>
+        <div class="header">
+            <h1>Status Node &amp; Gateway</h1>
+            <p>Telemetri RAM, CPU, disk, model prosesor, dan slot port kosong pada tiap server VPS Pterodactyl sebelum checkout.</p>
+        </div>
 
-        <section class="summary-banner">
+        <section class="summary-banner" aria-live="polite">
             <div class="summary-left">
-                <span class="pulse-dot" id="sumDot"></span>
+                <span class="status-marker" id="sumDot" aria-hidden="true"></span>
                 <div>
                     <div class="summary-title" id="sumTitle">Memeriksa koneksi infrastruktur...</div>
                     <div class="summary-sub" id="sumSub">Menghubungi Cloudflare Worker &amp; database toko</div>
                 </div>
             </div>
-            <button type="button" class="btn" id="btnRefresh" onclick="cekSemuaStatus()"><i class="ri-refresh-line"></i> Muat Ulang</button>
+            <button type="button" class="btn" id="btnRefresh" onclick="cekSemuaStatus()"><i class="ri-refresh-line" aria-hidden="true"></i> Muat Ulang</button>
         </section>
 
-        <section class="grid" id="statusGrid">
+        <section class="grid" id="statusGrid" aria-label="Daftar Node Infrastruktur">
             <article class="node-card">
                 <div class="node-top">
                     <div>
@@ -258,14 +248,14 @@
                 <div class="node-top">
                     <div>
                         <div class="node-name">Panel Private</div>
-                        <div class="node-region" id="regPrivate">Germany 🇩🇪 · Dedicated</div>
+                        <div class="node-region" id="regPrivate">DE · Dedicated</div>
                     </div>
                     <span class="badge" id="badgePrivate">Memeriksa...</span>
                 </div>
                 <div class="vps-metrics">
-                    <div class="vps-proc"><i class="ri-cpu-line"></i> <span id="procPrivate">Prosesor: Memeriksa...</span></div>
+                    <div class="vps-proc"><i class="ri-cpu-line" aria-hidden="true"></i> <span id="procPrivate">Prosesor: Memeriksa...</span></div>
                     <div class="vps-row">
-                        <div class="vps-row-head"><span><i class="ri-ram-line"></i> RAM VPS</span><span class="mono" id="ramPrivate">-</span></div>
+                        <div class="vps-row-head"><span><i class="ri-ram-line" aria-hidden="true"></i> RAM VPS</span><span class="mono" id="ramPrivate">-</span></div>
                         <div class="vps-bar"><i id="ramBarPrivate" style="width:0%"></i></div>
                         <div class="vps-triple" id="ramSplitPrivate">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
@@ -273,7 +263,7 @@
                         <div class="vps-sub" id="ramSubPrivate"></div>
                     </div>
                     <div class="vps-row">
-                        <div class="vps-row-head"><span><i class="ri-speed-up-line"></i> CPU VPS</span><span class="mono" id="cpuPrivate">-</span></div>
+                        <div class="vps-row-head"><span><i class="ri-speed-up-line" aria-hidden="true"></i> CPU VPS</span><span class="mono" id="cpuPrivate">-</span></div>
                         <div class="vps-bar"><i id="cpuBarPrivate" style="width:0%"></i></div>
                         <div class="vps-triple" id="cpuSplitPrivate">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
@@ -281,7 +271,7 @@
                         <div class="vps-sub" id="cpuSubPrivate"></div>
                     </div>
                     <div class="vps-row">
-                        <div class="vps-row-head"><span><i class="ri-hard-drive-2-line"></i> Disk VPS</span><span class="mono" id="diskHeadPrivate">-</span></div>
+                        <div class="vps-row-head"><span><i class="ri-hard-drive-2-line" aria-hidden="true"></i> Disk VPS</span><span class="mono" id="diskHeadPrivate">-</span></div>
                         <div class="vps-bar"><i id="diskBarPrivate" style="width:0%"></i></div>
                         <div class="vps-triple" id="diskSplitPrivate">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
@@ -300,14 +290,14 @@
                 <div class="node-top">
                     <div>
                         <div class="node-name">Panel Public</div>
-                        <div class="node-region" id="regPublic">Germany 🇩🇪 · Shared</div>
+                        <div class="node-region" id="regPublic">DE · Shared</div>
                     </div>
                     <span class="badge" id="badgePublic">Memeriksa...</span>
                 </div>
                 <div class="vps-metrics">
-                    <div class="vps-proc"><i class="ri-cpu-line"></i> <span id="procPublic">Prosesor: Memeriksa...</span></div>
+                    <div class="vps-proc"><i class="ri-cpu-line" aria-hidden="true"></i> <span id="procPublic">Prosesor: Memeriksa...</span></div>
                     <div class="vps-row">
-                        <div class="vps-row-head"><span><i class="ri-ram-line"></i> RAM VPS</span><span class="mono" id="ramPublic">-</span></div>
+                        <div class="vps-row-head"><span><i class="ri-ram-line" aria-hidden="true"></i> RAM VPS</span><span class="mono" id="ramPublic">-</span></div>
                         <div class="vps-bar"><i id="ramBarPublic" style="width:0%"></i></div>
                         <div class="vps-triple" id="ramSplitPublic">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
@@ -315,7 +305,7 @@
                         <div class="vps-sub" id="ramSubPublic"></div>
                     </div>
                     <div class="vps-row">
-                        <div class="vps-row-head"><span><i class="ri-speed-up-line"></i> CPU VPS</span><span class="mono" id="cpuPublic">-</span></div>
+                        <div class="vps-row-head"><span><i class="ri-speed-up-line" aria-hidden="true"></i> CPU VPS</span><span class="mono" id="cpuPublic">-</span></div>
                         <div class="vps-bar"><i id="cpuBarPublic" style="width:0%"></i></div>
                         <div class="vps-triple" id="cpuSplitPublic">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
@@ -323,7 +313,7 @@
                         <div class="vps-sub" id="cpuSubPublic"></div>
                     </div>
                     <div class="vps-row">
-                        <div class="vps-row-head"><span><i class="ri-hard-drive-2-line"></i> Disk VPS</span><span class="mono" id="diskHeadPublic">-</span></div>
+                        <div class="vps-row-head"><span><i class="ri-hard-drive-2-line" aria-hidden="true"></i> Disk VPS</span><span class="mono" id="diskHeadPublic">-</span></div>
                         <div class="vps-bar"><i id="diskBarPublic" style="width:0%"></i></div>
                         <div class="vps-triple" id="diskSplitPublic">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
@@ -342,14 +332,14 @@
                 <div class="node-top">
                     <div>
                         <div class="node-name">Panel Public V2</div>
-                        <div class="node-region" id="regPublicV2">Indonesia 🇮🇩 · Ultra Low Ping</div>
+                        <div class="node-region" id="regPublicV2">ID · Node Indonesia</div>
                     </div>
                     <span class="badge" id="badgePublicV2">Memeriksa...</span>
                 </div>
                 <div class="vps-metrics">
-                    <div class="vps-proc"><i class="ri-cpu-line"></i> <span id="procPublicV2">Prosesor: Memeriksa...</span></div>
+                    <div class="vps-proc"><i class="ri-cpu-line" aria-hidden="true"></i> <span id="procPublicV2">Prosesor: Memeriksa...</span></div>
                     <div class="vps-row">
-                        <div class="vps-row-head"><span><i class="ri-ram-line"></i> RAM VPS</span><span class="mono" id="ramPublicV2">-</span></div>
+                        <div class="vps-row-head"><span><i class="ri-ram-line" aria-hidden="true"></i> RAM VPS</span><span class="mono" id="ramPublicV2">-</span></div>
                         <div class="vps-bar"><i id="ramBarPublicV2" style="width:0%"></i></div>
                         <div class="vps-triple" id="ramSplitPublicV2">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
@@ -357,7 +347,7 @@
                         <div class="vps-sub" id="ramSubPublicV2"></div>
                     </div>
                     <div class="vps-row">
-                        <div class="vps-row-head"><span><i class="ri-speed-up-line"></i> CPU VPS</span><span class="mono" id="cpuPublicV2">-</span></div>
+                        <div class="vps-row-head"><span><i class="ri-speed-up-line" aria-hidden="true"></i> CPU VPS</span><span class="mono" id="cpuPublicV2">-</span></div>
                         <div class="vps-bar"><i id="cpuBarPublicV2" style="width:0%"></i></div>
                         <div class="vps-triple" id="cpuSplitPublicV2">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
@@ -365,7 +355,7 @@
                         <div class="vps-sub" id="cpuSubPublicV2"></div>
                     </div>
                     <div class="vps-row">
-                        <div class="vps-row-head"><span><i class="ri-hard-drive-2-line"></i> Disk VPS</span><span class="mono" id="diskHeadPublicV2">-</span></div>
+                        <div class="vps-row-head"><span><i class="ri-hard-drive-2-line" aria-hidden="true"></i> Disk VPS</span><span class="mono" id="diskHeadPublicV2">-</span></div>
                         <div class="vps-bar"><i id="diskBarPublicV2" style="width:0%"></i></div>
                         <div class="vps-triple" id="diskSplitPublicV2">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
@@ -390,10 +380,10 @@
             <a href="/privasi">Kebijakan Privasi</a>
             <a href="/login">Login Panel</a>
         </div>
-        <div>&copy; <span id="yr">2026</span> ZeroixDark · Zeroix Enterprise</div>
+        <div>&copy; <span id="yr">2026</span> ZeroixDark · Zeroix Enterprise · Build by konoha</div>
     </footer>
 
-    <script src="config.js?v=77"></script>
+    <script src="config.js?v=78"></script>
     <script>
         document.getElementById('yr').textContent = new Date().getFullYear();
 
@@ -538,7 +528,7 @@
             const sumSub = document.getElementById('sumSub');
 
             btn.disabled = true;
-            dot.className = 'pulse-dot';
+            dot.className = 'status-marker';
             sumTitle.textContent = 'Memeriksa koneksi infrastruktur...';
             sumSub.textContent = 'Sedang menguji API Gateway dan seluruh node panel';
 
@@ -557,15 +547,15 @@
                 } else {
                     setBadge('badgeApi', 'err', 'HTTP ' + res.status);
                 }
-            } catch (e) {
+            } catch {
                 document.getElementById('latApi').textContent = 'Timeout';
                 setBadge('badgeApi', 'err', 'Tidak Terjangkau');
             }
 
             const map = {
-                private: { baseReg: 'Germany 🇩🇪 · Dedicated', reg: 'regPrivate', badge: 'badgePrivate', srv: 'srvPrivate', eng: 'engPrivate', port: 'portPrivate', dep: 'depPrivate', proc: 'procPrivate', ram: 'ramPrivate', ramBar: 'ramBarPrivate', ramSplit: 'ramSplitPrivate', ramSub: 'ramSubPrivate', cpu: 'cpuPrivate', cpuBar: 'cpuBarPrivate', cpuSplit: 'cpuSplitPrivate', cpuSub: 'cpuSubPrivate', diskHead: 'diskHeadPrivate', diskBar: 'diskBarPrivate', diskSplit: 'diskSplitPrivate' },
-                public: { baseReg: 'Germany 🇩🇪 · Shared', reg: 'regPublic', badge: 'badgePublic', srv: 'srvPublic', eng: 'engPublic', port: 'portPublic', dep: 'depPublic', proc: 'procPublic', ram: 'ramPublic', ramBar: 'ramBarPublic', ramSplit: 'ramSplitPublic', ramSub: 'ramSubPublic', cpu: 'cpuPublic', cpuBar: 'cpuBarPublic', cpuSplit: 'cpuSplitPublic', cpuSub: 'cpuSubPublic', diskHead: 'diskHeadPublic', diskBar: 'diskBarPublic', diskSplit: 'diskSplitPublic' },
-                public_v2: { baseReg: 'Indonesia 🇮🇩 · Ultra Low Ping', reg: 'regPublicV2', badge: 'badgePublicV2', srv: 'srvPublicV2', eng: 'engPublicV2', port: 'portPublicV2', dep: 'depPublicV2', proc: 'procPublicV2', ram: 'ramPublicV2', ramBar: 'ramBarPublicV2', ramSplit: 'ramSplitPublicV2', ramSub: 'ramSubPublicV2', cpu: 'cpuPublicV2', cpuBar: 'cpuBarPublicV2', cpuSplit: 'cpuSplitPublicV2', cpuSub: 'cpuSubPublicV2', diskHead: 'diskHeadPublicV2', diskBar: 'diskBarPublicV2', diskSplit: 'diskSplitPublicV2' }
+                private: { baseReg: 'DE · Dedicated', reg: 'regPrivate', badge: 'badgePrivate', srv: 'srvPrivate', eng: 'engPrivate', port: 'portPrivate', dep: 'depPrivate', proc: 'procPrivate', ram: 'ramPrivate', ramBar: 'ramBarPrivate', ramSplit: 'ramSplitPrivate', ramSub: 'ramSubPrivate', cpu: 'cpuPrivate', cpuBar: 'cpuBarPrivate', cpuSplit: 'cpuSplitPrivate', cpuSub: 'cpuSubPrivate', diskHead: 'diskHeadPrivate', diskBar: 'diskBarPrivate', diskSplit: 'diskSplitPrivate' },
+                public: { baseReg: 'DE · Shared', reg: 'regPublic', badge: 'badgePublic', srv: 'srvPublic', eng: 'engPublic', port: 'portPublic', dep: 'depPublic', proc: 'procPublic', ram: 'ramPublic', ramBar: 'ramBarPublic', ramSplit: 'ramSplitPublic', ramSub: 'ramSubPublic', cpu: 'cpuPublic', cpuBar: 'cpuBarPublic', cpuSplit: 'cpuSplitPublic', cpuSub: 'cpuSubPublic', diskHead: 'diskHeadPublic', diskBar: 'diskBarPublic', diskSplit: 'diskSplitPublic' },
+                public_v2: { baseReg: 'ID · Node Indonesia', reg: 'regPublicV2', badge: 'badgePublicV2', srv: 'srvPublicV2', eng: 'engPublicV2', port: 'portPublicV2', dep: 'depPublicV2', proc: 'procPublicV2', ram: 'ramPublicV2', ramBar: 'ramBarPublicV2', ramSplit: 'ramSplitPublicV2', ramSub: 'ramSubPublicV2', cpu: 'cpuPublicV2', cpuBar: 'cpuBarPublicV2', cpuSplit: 'cpuSplitPublicV2', cpuSub: 'cpuSubPublicV2', diskHead: 'diskHeadPublicV2', diskBar: 'diskBarPublicV2', diskSplit: 'diskSplitPublicV2' }
             };
 
             let allNodeOk = apiOk;
@@ -613,7 +603,7 @@
                         renderVpsStats(ids, null);
                     });
                 }
-            } catch (e) {
+            } catch {
                 allNodeOk = false;
                 Object.values(map).forEach((ids) => {
                     setBadge(ids.badge, 'err', 'Gagal Cek');
@@ -624,13 +614,13 @@
             }
 
             if (allNodeOk) {
-                dot.className = 'pulse-dot ok';
+                dot.className = 'status-marker ok';
                 sumTitle.textContent = 'Semua Sistem Berjalan Normal';
             } else if (apiOk) {
-                dot.className = 'pulse-dot';
-                sumTitle.textContent = `API Gateway Online — ${onlineCount}/3 Node Aktif`;
+                dot.className = 'status-marker';
+                sumTitle.textContent = `API Gateway Online (${onlineCount}/3 Node Aktif)`;
             } else {
-                dot.className = 'pulse-dot err';
+                dot.className = 'status-marker err';
                 sumTitle.textContent = 'Sebagian Layanan Mengalami Gangguan';
             }
             sumSub.textContent = `${onlineCount}/3 Node Online · ${totalServers} server · ${totalFreePorts} slot port kosong · Update ${new Date().toLocaleTimeString('id-ID')} WIB`;

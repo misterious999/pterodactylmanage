@@ -4,102 +4,100 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Log Audit Sistem — ZeroixDark</title>
+    <meta name="generator" content="Build by konoha">
+    <title>Log Audit Sistem | ZeroixDark</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9.4">
-    <link rel="stylesheet" href="ptero-ui.css?v=9.4">
+    <link rel="stylesheet" href="ptero-ui.css?v=9.5">
     <style>
-        .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); animation: pulse 2s infinite; margin-right: 6px; vertical-align: middle; }
-        .live-dot.off { background: var(--text-sub); animation: none; }
-        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); } 70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+        .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 3px; background: var(--success); margin-right: 8px; vertical-align: middle; }
+        .live-dot.off { background: var(--text-sub); }
 
         .toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
         .toolbar input, .toolbar select { flex: 1 1 200px; min-width: 0; }
         .toolbar select { flex: 0 1 200px; cursor: pointer; }
 
-        .day-label { font-size: 11px; font-weight: 800; color: var(--text-sub); text-transform: uppercase; letter-spacing: 1.5px; margin: 22px 0 10px 0; display: flex; align-items: center; gap: 10px; }
+        .day-label { font-size: 11.5px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: .04em; margin: 22px 0 10px 0; display: flex; align-items: center; gap: 10px; }
         .day-label:first-child { margin-top: 0; }
         .day-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
-        .log-item { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: 14px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.05); margin-bottom: 8px; transition: 0.2s; }
-        .log-item:hover { border-color: rgba(94,234,212,0.3); background: rgba(255,255,255,0.04); }
-        .log-avatar { width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; text-transform: uppercase; }
+        .log-item { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--line); margin-bottom: 8px; }
+        .log-item:hover { border-color: var(--border-strong); }
+        .log-avatar { width: 38px; height: 38px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; text-transform: uppercase; }
         .log-body { flex: 1; min-width: 0; }
         .log-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 5px; }
         .log-user { font-weight: 700; font-size: 13.5px; overflow-wrap: anywhere; }
-        .log-time { margin-left: auto; font-size: 11px; color: var(--text-sub); font-weight: 600; white-space: nowrap; font-family: 'JetBrains Mono', monospace; }
+        .log-time { margin-left: auto; font-size: 11.5px; color: var(--text-sub); font-weight: 600; white-space: nowrap; font-family: 'JetBrains Mono', monospace; }
         .log-action { font-size: 13px; color: var(--text-sub); line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
-        .badge { display: inline-block; padding: 3px 9px; border-radius: 50px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid; white-space: nowrap; }
-        .tone-owner { background: rgba(245, 158, 11, 0.12); color: var(--warning); border-color: rgba(245, 158, 11, 0.3); }
-        .tone-partner { background: rgba(16, 185, 129, 0.12); color: var(--success); border-color: rgba(16, 185, 129, 0.3); }
-        .tone-reseller { background: rgba(94, 234, 212, 0.12); color: var(--a1); border-color: rgba(94, 234, 212, 0.3); }
-        .tone-other { background: rgba(148, 163, 184, 0.1); color: var(--text-sub); border-color: rgba(148, 163, 184, 0.25); }
+        .badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border: 1px solid; white-space: nowrap; }
+        .tone-owner { background: rgba(251, 191, 36, 0.14); color: var(--warning); border-color: rgba(251, 191, 36, 0.35); }
+        .tone-partner { background: rgba(74, 222, 128, 0.14); color: var(--success); border-color: rgba(74, 222, 128, 0.35); }
+        .tone-reseller { background: rgba(45, 212, 191, 0.14); color: var(--primary); border-color: rgba(45, 212, 191, 0.35); }
+        .tone-other { background: rgba(159, 176, 202, 0.12); color: var(--text-sub); border-color: var(--line); }
         .tone-danger { color: var(--danger) !important; }
 
-        .empty-state { text-align: center; padding: 50px 20px; color: var(--text-sub); font-size: 13px; }
-        .core-spinner { width: 34px; height: 34px; margin: 0 auto 15px auto; border-radius: 50%; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--primary); animation: spin 1s infinite linear; }
+        .empty-state { text-align: center; padding: 48px 20px; color: var(--text-sub); font-size: 13.5px; }
+        .core-spinner { width: 32px; height: 32px; margin: 0 auto 14px auto; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--primary); animation: spin 1s infinite linear; }
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
-        .btn-more { display: block; width: 100%; margin-top: 15px; padding: 12px; background: var(--card); color: var(--text-sub); border: 1px solid var(--line); border-radius: 12px; font-weight: 700; font-size: 12px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: 0.3s; font-family: 'Sora', sans-serif; }
-        .btn-more:hover { color: var(--text-main); border-color: var(--primary); background: var(--primary-soft); }
+        .btn-more { display: block; width: 100%; min-height: 44px; margin-top: 15px; padding: 12px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .btn-more:hover { border-color: var(--primary); color: var(--primary); }
 
-        .btn-clear-all { flex: 0 0 auto; padding: 12px 16px; background: rgba(239,68,68,0.12); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); border-radius: 12px; font-weight: 700; font-size: 12px; cursor: pointer; transition: .2s; }
-        .btn-clear-all:hover { background: var(--danger); color: #fff; }
-        .btn-clear-all:disabled { opacity: .4; cursor: not-allowed; }
-        .log-del { margin-left: 8px; background: none; border: none; color: var(--text-sub); font-size: 14px; line-height: 1; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
-        .log-del:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
+        .btn-clear-all { flex: 0 0 auto; min-height: 44px; padding: 10px 16px; background: rgba(248, 113, 113, 0.14); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.35); border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+        .btn-clear-all:hover { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+        .btn-clear-all:disabled { opacity: .45; cursor: not-allowed; }
+        .log-del { margin-left: 8px; background: none; border: 1px solid transparent; color: var(--text-sub); font-size: 16px; line-height: 1; cursor: pointer; min-width: 34px; min-height: 34px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+        .log-del:hover { color: var(--danger); border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.12); }
+
+        .page-foot { text-align: center; margin-top: 28px; color: var(--text-sub); font-size: 12px; }
 
         @media (max-width: 480px) {
             .log-item { padding: 12px; gap: 10px; }
-            .log-avatar { width: 32px; height: 32px; border-radius: 10px; font-size: 12px; }
+            .log-avatar { width: 32px; height: 32px; font-size: 12px; }
             .log-time { margin-left: 0; width: 100%; }
-            .toolbar select { flex: 1 1 100%; }
-            .btn-clear-all { flex: 1 1 100%; }
+            .toolbar select, .btn-clear-all { flex: 1 1 100%; }
         }
     </style>
 </head>
 <body>
-    <script src="page-loader.js?v=76"></script>
-    <!-- Ambient Aurora Background Elements (contoh.html) -->
-    <div class="aurora"><span></span><span></span><span></span></div>
-    <div class="grain"></div>
+    <script src="page-loader.js?v=78"></script>
 
-    <a href="dashboard.html" class="btn-back">
-        <i class="ri-arrow-left-line"></i>
-        <span>Kembali ke Dashboard</span>
-    </a>
+    <main>
+        <a href="dashboard.html" class="btn-back">
+            <i class="ri-arrow-left-line" aria-hidden="true"></i>
+            <span>Kembali ke Dashboard</span>
+        </a>
 
-    <h2>
-        <i class="ri-shield-keyhole-line" style="color:var(--danger); font-size:24px; vertical-align:middle;"></i>
-        <span>Log Audit Sistem</span>
-    </h2>
-    <p class="sub-title"><span class="live-dot off" id="liveDot"></span><span id="liveText">Menghubungkan ke basis data...</span></p>
+        <h1><i class="ri-shield-keyhole-line" style="color:var(--primary); margin-right:8px;" aria-hidden="true"></i> Log Audit Sistem</h1>
+        <p class="sub-title"><span class="live-dot off" id="liveDot" aria-hidden="true"></span><span id="liveText">Menghubungkan ke basis data...</span></p>
 
-    <div class="stats">
-        <div class="stat"><p class="stat-value" id="statTotal">-</p><p class="stat-title">Log Dimuat</p></div>
-        <div class="stat"><p class="stat-value" id="statToday" style="color: var(--primary);">-</p><p class="stat-title">Aktivitas Hari Ini</p></div>
-        <div class="stat"><p class="stat-value" id="statUsers" style="color: var(--success);">-</p><p class="stat-title">Entitas Unik</p></div>
-        <div class="stat"><p class="stat-value" id="statDanger" style="color: var(--danger);">-</p><p class="stat-title">Aksi Destruktif</p></div>
-    </div>
-
-    <div class="box">
-        <div class="toolbar">
-            <input type="text" id="searchInput" placeholder="Cari username atau aktivitas..." autocomplete="off">
-            <select id="roleFilter"><option value="">Semua Role</option></select>
-            <button class="btn-clear-all" id="btnHapusSemuaLog" hidden onclick="hapusSemuaLog()">Hapus Semua Log</button>
+        <div class="stats">
+            <div class="stat"><p class="stat-value" id="statTotal">-</p><p class="stat-title">Log Dimuat</p></div>
+            <div class="stat"><p class="stat-value" id="statToday" style="color: var(--primary);">-</p><p class="stat-title">Aktivitas Hari Ini</p></div>
+            <div class="stat"><p class="stat-value" id="statUsers" style="color: var(--success);">-</p><p class="stat-title">Entitas Unik</p></div>
+            <div class="stat"><p class="stat-value" id="statDanger" style="color: var(--danger);">-</p><p class="stat-title">Aksi Destruktif</p></div>
         </div>
-        <div id="logList"><div class="empty-state"><div class="core-spinner"></div>Memuat log aktivitas...</div></div>
-        <button class="btn-more" id="btnMore" hidden onclick="muatLebih()">Muat Lebih Banyak</button>
-    </div>
 
-    <script src="config.js?v=76"></script>
-    <script src="ui-confirm.js?v=76"></script>
-    <script src="db-bridge.js?v=76"></script>
+        <div class="box">
+            <div class="toolbar">
+                <input type="text" id="searchInput" aria-label="Cari username atau aktivitas" placeholder="Cari username atau aktivitas..." autocomplete="off">
+                <select id="roleFilter" aria-label="Filter role"><option value="">Semua Role</option></select>
+                <button type="button" class="btn-clear-all" id="btnHapusSemuaLog" hidden onclick="hapusSemuaLog()">Hapus Semua Log</button>
+            </div>
+            <div id="logList"><div class="empty-state"><div class="core-spinner" aria-hidden="true"></div>Memuat log aktivitas...</div></div>
+            <button type="button" class="btn-more" id="btnMore" hidden onclick="muatLebih()">Muat Lebih Banyak</button>
+        </div>
+    </main>
+
+    <footer class="page-foot">ZeroixDark Control Center · Build by konoha</footer>
+
+    <script src="config.js?v=78"></script>
+    <script src="ui-confirm.js?v=78"></script>
+    <script src="db-bridge.js?v=78"></script>
     <script>
-        if(localStorage.getItem('lite_mode') === 'true') {
+        if (localStorage.getItem('lite_mode') === 'true') {
             document.body.classList.add('lite-mode');
         }
 
-        // Validasi Akses: menu ini hanya tampil untuk Pemilik & Demo di dashboard
         const currentUserId = localStorage.getItem('panel_user_id') || localStorage.getItem('user_id') || localStorage.getItem('user_id_ptero');
         const role = String(localStorage.getItem('role') || localStorage.getItem('panel_role') || '').trim().toLowerCase();
         let aksesDitolak = false;
@@ -110,7 +108,6 @@
                 .then(() => window.location.replace('dashboard.html'));
         }
 
-        // Hanya pemilik yang boleh menghapus log. Demo hanya melihat.
         const isOwner = role === 'pemilik';
         const username = localStorage.getItem('username') || localStorage.getItem('panel_username') || 'Admin';
         if (isOwner) document.getElementById('btnHapusSemuaLog').hidden = false;
@@ -122,11 +119,11 @@
         let logs = [];
         let logRef = null;
 
-        function getRoleLabel(roleKey){ return ROLE_LABELS[roleKey] || String(roleKey || '-').replace(/_/g,' ').toUpperCase(); }
-        function escapeHtml(value){ return String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
-        function roleTone(r){ r = String(r || ''); if (r === 'pemilik') return 'tone-owner'; if (r.startsWith('partner')) return 'tone-partner'; if (r.startsWith('reseller')) return 'tone-reseller'; return 'tone-other'; }
-        function dayKey(ts){ const d = new Date(ts); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
-        function dayLabel(ts){
+        function getRoleLabel(roleKey) { return ROLE_LABELS[roleKey] || String(roleKey || '-').replace(/_/g, ' ').toUpperCase(); }
+        function escapeHtml(value) { return String(value ?? '').replace(/[&<>'"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[c])); }
+        function roleTone(r) { r = String(r || ''); if (r === 'pemilik') return 'tone-owner'; if (r.startsWith('partner')) return 'tone-partner'; if (r.startsWith('reseller')) return 'tone-reseller'; return 'tone-other'; }
+        function dayKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+        function dayLabel(ts) {
             const today = new Date(); const yesterday = new Date(Date.now() - 86400000);
             if (dayKey(ts) === dayKey(today)) return 'Hari Ini';
             if (dayKey(ts) === dayKey(yesterday)) return 'Kemarin';
@@ -164,7 +161,7 @@
                             <span class="log-user">${escapeHtml(l.username || 'Unknown')}</span>
                             <span class="badge ${tone}">${escapeHtml(getRoleLabel(l.role))}</span>
                             <span class="log-time">${time}</span>
-                            ${isOwner ? `<button class="log-del" title="Hapus log ini" onclick="hapusLog('${escapeHtml(l.id)}')">✕</button>` : ''}
+                            ${isOwner ? `<button type="button" class="log-del" aria-label="Hapus log ini" title="Hapus log ini" onclick="hapusLog('${escapeHtml(l.id)}')"><i class="ri-close-line" aria-hidden="true"></i></button>` : ''}
                         </div>
                         <p class="log-action${isDanger ? ' tone-danger' : ''}">${escapeHtml(l.action || '-')}</p>
                     </div>
@@ -198,7 +195,7 @@
                 logs = Object.entries(data).map(([id, l]) => ({ id, ...(l || {}), timestamp: Number((l || {}).timestamp || 0) }))
                     .sort((a, b) => b.timestamp - a.timestamp);
                 document.getElementById('btnMore').hidden = logs.length < limit;
-                setLive(true, `Pemantauan real-time aktif — menampilkan ${logs.length} aktivitas terbaru.`);
+                setLive(true, `Pemantauan aktif · menampilkan ${logs.length} aktivitas terbaru.`);
                 refreshRoleFilter();
                 render();
             }, err => {
@@ -209,9 +206,6 @@
 
         function muatLebih() { limit += PAGE_SIZE; subscribe(); }
 
-        // ==========================================
-        // HAPUS LOG (pemilik saja). Setiap penghapusan dicatat sebagai log baru.
-        // ==========================================
         function catatAudit(action) {
             return database.ref('activity_logs').push({ uid: currentUserId, username, role, action, timestamp: Date.now() });
         }
@@ -238,7 +232,6 @@
             if (!isOwner) return;
             const btn = document.getElementById('btnHapusSemuaLog');
             try {
-                // Ambil seluruh log (bukan hanya yang tampil) untuk cadangan
                 const snap = await database.ref('activity_logs').once('value');
                 const data = snap.val() || {};
                 const jumlah = Object.keys(data).length;
@@ -251,7 +244,6 @@
                 });
                 if (!ya) return;
 
-                // Cadangan dulu, baru hapus
                 const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -273,7 +265,7 @@
 
         document.getElementById('searchInput').addEventListener('input', render);
         document.getElementById('roleFilter').addEventListener('change', render);
-        if (!aksesDitolak) subscribe(); // jangan baca data kalau akses ditolak
+        if (!aksesDitolak) subscribe();
     </script>
 </body>
 </html>

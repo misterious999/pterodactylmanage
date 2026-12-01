@@ -1,17 +1,8 @@
+/* global GlobalConfig */
 /* db-bridge.js (v7.2)
    Pengganti Firebase SDK. Semua akses data melewati Cloudflare Worker:
      - Auth : /auth/login, /auth/verify, /auth/logout, /auth/change-password
      - Data : /db/<node> (token sesi per role, baca anonim hanya untuk toko)
-
-   Sejarah: rules firebase terbuka ".read: true, .write: true" membuat situs
-   di-deface ("HACK BY RANDALUXEVA") dan semua password terbaca. Mulai
-   versi ini database dikunci total dan hanya Worker (dengan secret) yang
-   boleh menyentuhnya.
-
-   Login: AuthBridge.login(username, password)
-   API databasenya sama seperti firebase.database().ref(...) supaya kode
-   halaman tidak perlu diubah: once, on, off, set, update, push, remove,
-   child, transaction, limitToLast, orderByChild, onDisconnect.
 */
 (function () {
     'use strict';
@@ -20,8 +11,6 @@
     var WORKER = (typeof GlobalConfig !== 'undefined' && GlobalConfig.getWorkerUrl) ? GlobalConfig.getWorkerUrl() : '';
     if (!WORKER) console.warn('[db-bridge] GlobalConfig.getWorkerUrl() tidak ditemukan.');
 
-    // Pengirim request: memakai workerFetch milik GlobalConfig supaya otomatis
-    // pindah ke domain cadangan bila domain utama diblokir DNS ISP.
     function request(path, opts) {
         if (typeof GlobalConfig !== 'undefined' && GlobalConfig.workerFetch) {
             return GlobalConfig.workerFetch(path, opts);
@@ -30,13 +19,19 @@
     }
 
     function readToken() {
-        try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+        try {
+            return localStorage.getItem(TOKEN_KEY) || '';
+        } catch {
+            return '';
+        }
     }
     function saveToken(token) {
         try {
             if (token) localStorage.setItem(TOKEN_KEY, token);
             else localStorage.removeItem(TOKEN_KEY);
-        } catch (e) {}
+        } catch {
+            // Storage diblokir di mode privat
+        }
     }
     function sessionInfo() {
         var t = readToken().split('.');
@@ -44,7 +39,9 @@
         try {
             var s = JSON.parse(decodeURIComponent(escape(atob(t[1].replace(/-/g, '+').replace(/_/g, '/')))));
             return (s && s.e > Date.now()) ? s : null;
-        } catch (e) { return null; }
+        } catch {
+            return null;
+        }
     }
 
     function api(path, opts, withAuth) {
@@ -60,21 +57,22 @@
             method: opts.method || 'GET',
             headers: headers,
             body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-            signal: ctrl ? ctrl.signal : undefined,
+            signal: ctrl ? ctrl.signal : undefined
         }).then(function (res) {
             clearTimeout(timer);
             return res.text().then(function (text) {
                 var data = null;
-                try { data = text ? JSON.parse(text) : null; } catch (e) {}
+                try {
+                    data = text ? JSON.parse(text) : null;
+                } catch {
+                    data = null;
+                }
                 if (!res.ok) {
                     var msg = (data && data.error) ? data.error : 'Koneksi ke server gagal (' + res.status + ')';
-                    // 401 di /auth/login = kredensial salah (bukan sesi batal) —
-                    // tampilkan pesan asli server se-apa adanya.
-                    if (res.status === 401) {
-                        if (path !== '/auth/login') {
-                            saveToken(null);
-                            msg = 'Sesi berakhir, silakan login kembali.';
-                        }
+                    // 401 di /auth/login berarti kredensial salah, tampilkan pesan asli server.
+                    if (res.status === 401 && path !== '/auth/login') {
+                        saveToken(null);
+                        msg = 'Sesi berakhir, silakan login kembali.';
                     }
                     var err = new Error(msg);
                     err.status = res.status;
@@ -89,9 +87,6 @@
         });
     }
 
-    // ==========================================================
-    // API otentikasi
-    // ==========================================================
     window.AuthBridge = {
         login: function (username, password) {
             return api('/auth/login', { method: 'POST', body: { username: username, password: password } }, false).then(function (r) {
@@ -100,7 +95,9 @@
                     localStorage.setItem('zeroix_last_active', String(Date.now()));
                     sessionStorage.removeItem('zeroix_kick_reason');
                     localStorage.removeItem('zeroix_kick_reason');
-                } catch (e) {}
+                } catch {
+                    // Abaikan kegagalan storage
+                }
                 return r.user;
             });
         },
@@ -108,13 +105,15 @@
             return api('/auth/verify').then(function (r) { return r.user; });
         },
         logout: function () {
-            return api('/auth/logout', { method: 'POST' }).catch(function () {}).then(function () {
+            return api('/auth/logout', { method: 'POST' }).catch(function () { return null; }).then(function () {
                 saveToken(null);
                 try {
                     localStorage.removeItem('zeroix_last_active');
                     sessionStorage.removeItem('zeroix_kick_reason');
                     localStorage.removeItem('zeroix_kick_reason');
-                } catch (e) {}
+                } catch {
+                    // Abaikan kegagalan storage
+                }
             });
         },
         changePassword: function (current, next) {
@@ -122,12 +121,9 @@
             if (current) body.current = current;
             return api('/auth/change-password', { method: 'POST', body: body });
         },
-        session: sessionInfo,
+        session: sessionInfo
     };
 
-    // ==========================================================
-    // Shim Firebase kompatibel untuk halaman-halaman lama
-    // ==========================================================
     function Snapshot(path, value) {
         this._path = path;
         this._value = value;
@@ -154,7 +150,7 @@
         return { orderBy: o ? o.orderBy : null, limitToLast: o ? o.limitToLast : null };
     }
 
-    var listeners = []; // { ref, timer, cb }
+    var listeners = [];
 
     var Ref = function (path, opts) { this._init(path, opts); };
     Ref.prototype._init = function (path, opts) {
@@ -165,18 +161,22 @@
         get: function () {
             var parts = this._path.split('/');
             return parts[parts.length - 1] || null;
-        },
+        }
     });
     Ref.prototype.child = function (k) { return new Ref(this._path + '/' + k, this._opts); };
     Ref.prototype.getKey = function () { return new Snapshot(this._path, null).key; };
     Ref.prototype.orderByChild = function (field) {
-        var r = new Ref(this._path, this._opts); r._opts.orderBy = field; return r;
+        var r = new Ref(this._path, this._opts);
+        r._opts.orderBy = field;
+        return r;
     };
     Ref.prototype.orderByKey = function () { return this; };
     Ref.prototype.limitToLast = function (n) {
-        var r = new Ref(this._path, this._opts); r._opts.limitToLast = parseInt(n, 10); return r;
+        var r = new Ref(this._path, this._opts);
+        r._opts.limitToLast = parseInt(n, 10);
+        return r;
     };
-    Ref.prototype.limitToFirst = function (n) { return this; };
+    Ref.prototype.limitToFirst = function () { return this; };
 
     function relUrl(path, opts) {
         if (!opts || (!opts.orderBy && !opts.limitToLast)) return '/db/' + path;
@@ -192,21 +192,23 @@
     }
 
     Ref.prototype.once = function (eventType, cb) {
-        var self = this;
-        var p = fetchValue(this._path, this._opts).then(function (snap) { if (cb) cb(snap); return snap; });
-        return p;
+        void eventType;
+        return fetchValue(this._path, this._opts).then(function (snap) {
+            if (cb) cb(snap);
+            return snap;
+        });
     };
     Ref.prototype.on = function (eventType, cb, cancel) {
+        void eventType;
         var self = this;
-        // Polling tiap 6 detik, supaya halaman lama tetap "realtime" tanpa SDK.
+        // Polling tiap 6 detik supaya halaman manajemen tetap sinkron tanpa SDK.
         var id = setInterval(function () {
             fetchValue(self._path, self._opts).then(cb).catch(function (e) {
                 if (cancel) cancel(e);
-                else cb(new Snapshot(self._path, null)); // nilai kosong memicu guard redirect ke login
+                else cb(new Snapshot(self._path, null));
             });
         }, 6000);
         listeners.push({ ref: self, timer: id });
-        // Nilai pertama dikirim langsung.
         fetchValue(self._path, self._opts).then(cb, function (e) {
             if (cancel) cancel(e);
             else cb(new Snapshot(self._path, null));
@@ -216,7 +218,10 @@
     Ref.prototype.off = function () {
         var self = this;
         listeners = listeners.filter(function (l) {
-            if (!self._path || l.ref._path === self._path) { clearInterval(l.timer); return false; }
+            if (!self._path || l.ref._path === self._path) {
+                clearInterval(l.timer);
+                return false;
+            }
             return true;
         });
     };
@@ -227,8 +232,12 @@
 
     var PUSH_CHARS = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
     function generateKey() {
-        var now = Date.now(), out = [];
-        for (var i = 7; i >= 0; i--) { out.push(PUSH_CHARS.charAt((now % 64))); now = Math.floor(now / 64); }
+        var now = Date.now();
+        var out = [];
+        for (var i = 7; i >= 0; i--) {
+            out.push(PUSH_CHARS.charAt(now % 64));
+            now = Math.floor(now / 64);
+        }
         for (var j = 0; j < 4; j++) out.push(PUSH_CHARS.charAt(Math.floor(Math.random() * 64)));
         return out.join('');
     }
@@ -252,15 +261,12 @@
             });
         }
         if (value !== undefined) return new PushThenable(child, postPush(value));
-        // bentuk push() lalu .set(...)
         child.set = function (v) { return postPush(v); };
         return child;
     };
 
     Ref.prototype.transaction = function (fn, done) {
         var self = this;
-        // Implementasi sederhana: baca -> hitung -> tulis (Worker memastikan
-        // perubahan statistik toko maksimal ±1 supaya tidak bisa di-spam).
         return fetchValue(self._path, self._opts).then(function (snap) {
             var next = fn(snap.val());
             return api('/db/' + self._path, { method: 'PUT', body: next }).then(function () {
@@ -277,29 +283,26 @@
     };
 
     Ref.prototype.onDisconnect = function () {
-        var self = this;
         return {
-            set: function () { return Promise.resolve(); }, // tidak ada koneksi persisten; dilepas tanpa efek
-            cancel: function () { return Promise.resolve(); },
+            set: function () { return Promise.resolve(); },
+            cancel: function () { return Promise.resolve(); }
         };
     };
 
     window.firebase = {
-        apps: [/* placeholder: apps.length != 0 */],
-        initializeApp: function () {},
+        apps: ['worker-bridge'],
+        initializeApp: function () { return window.firebase; },
         database: function () {
             return {
-                ref: function (p) { return new Ref(p); },
+                ref: function (p) { return new Ref(p); }
             };
-        },
+        }
     };
 
-    // ==========================================================
-    // Watchdog Sesi 5 Jam (Auto-Logout saat keluar tab/browser & idle)
-    // ==========================================================
+    // Watchdog sesi 5 jam untuk auto-logout saat tab idle atau ditinggalkan
     (function () {
-        var TIMEOUT_5H_MS = 5 * 60 * 60 * 1000; // 5 jam = 18.000.000 ms
-        var THROTTLE_MS = 15 * 1000; // Simpan update aktivitas ke storage maks tiap 15 detik
+        var TIMEOUT_5H_MS = 5 * 60 * 60 * 1000;
+        var THROTTLE_MS = 15 * 1000;
         var lastSaved = 0;
         var authKeys = [
             'fzb_token', 'panel_user_id', 'user_id', 'user_id_ptero',
@@ -310,12 +313,18 @@
         function hasSession() {
             try {
                 return !!(localStorage.getItem('panel_user_id') || localStorage.getItem('user_id') || localStorage.getItem('fzb_token'));
-            } catch (e) { return false; }
+            } catch {
+                return false;
+            }
         }
 
         function clearAuthSession() {
             for (var i = 0; i < authKeys.length; i++) {
-                try { localStorage.removeItem(authKeys[i]); } catch (e) {}
+                try {
+                    localStorage.removeItem(authKeys[i]);
+                } catch {
+                    // Abaikan kegagalan hapus storage
+                }
             }
         }
 
@@ -324,14 +333,22 @@
             var now = Date.now();
             if (force || (now - lastSaved >= THROTTLE_MS)) {
                 lastSaved = now;
-                try { localStorage.setItem('zeroix_last_active', String(now)); } catch (e) {}
+                try {
+                    localStorage.setItem('zeroix_last_active', String(now));
+                } catch {
+                    // Abaikan kegagalan storage
+                }
             }
         }
 
         function checkSessionTimeout() {
             if (!hasSession()) return false;
             var raw = null;
-            try { raw = localStorage.getItem('zeroix_last_active'); } catch (e) {}
+            try {
+                raw = localStorage.getItem('zeroix_last_active');
+            } catch {
+                raw = null;
+            }
             var now = Date.now();
             if (!raw) {
                 recordActivity(true);
@@ -340,8 +357,12 @@
             var last = parseInt(raw, 10);
             if (!isNaN(last) && (now - last) >= TIMEOUT_5H_MS) {
                 clearAuthSession();
-                try { sessionStorage.setItem('zeroix_kick_reason', 'timeout_5h'); } catch (e) {}
-                try { localStorage.setItem('zeroix_kick_reason', 'timeout_5h'); } catch (e) {}
+                try {
+                    sessionStorage.setItem('zeroix_kick_reason', 'timeout_5h');
+                    localStorage.setItem('zeroix_kick_reason', 'timeout_5h');
+                } catch {
+                    // Abaikan kegagalan tulis kick reason
+                }
 
                 var path = (window.location.pathname || '').toLowerCase();
                 var isLogin = path.endsWith('/login.html') || path.endsWith('/login') || path === 'login.html';
@@ -363,36 +384,26 @@
             return false;
         }
 
-        // Pengecekan saat script dimuat
         if (hasSession()) {
-            if (!checkSessionTimeout()) {
-                recordActivity(false);
-            }
+            if (!checkSessionTimeout()) recordActivity(false);
         }
 
-        // Event interaksi pengguna (touch/mouse/keyboard) mereset waktu sesi
         var userEvents = ['mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
         for (var j = 0; j < userEvents.length; j++) {
             window.addEventListener(userEvents[j], function () { recordActivity(false); }, { passive: true });
         }
 
-        // Saat keluar tab / browser / beralih aplikasi / minimize:
-        // Simpan timestamp tepat saat ditinggalkan
         document.addEventListener('visibilitychange', function () {
             if (document.visibilityState === 'hidden') {
                 recordActivity(true);
             } else if (document.visibilityState === 'visible') {
-                // Saat tab dibuka kembali, cek apakah sudah melebihi 5 jam
-                if (!checkSessionTimeout()) {
-                    recordActivity(true);
-                }
+                if (!checkSessionTimeout()) recordActivity(true);
             }
         });
 
         window.addEventListener('pagehide', function () { recordActivity(true); });
         window.addEventListener('beforeunload', function () { recordActivity(true); });
 
-        // Saat tab kembali dibuka / dipulihkan dari cache browser
         window.addEventListener('pageshow', function () {
             if (!checkSessionTimeout()) recordActivity(false);
         });
@@ -400,7 +411,6 @@
             if (!checkSessionTimeout()) recordActivity(false);
         });
 
-        // Background guard tiap 30 detik (jika tab dibiarkan terbuka terus tanpa aktivitas)
         setInterval(function () {
             checkSessionTimeout();
         }, 30000);

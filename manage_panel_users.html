@@ -4,414 +4,318 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Kelola Akses Web — ZeroixDark</title>
+    <meta name="generator" content="Build by konoha">
+    <title>Kelola Akses Web | ZeroixDark</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9.4">
     <style>
-        :root { 
-            --bg-dark: #070b14; 
-            --card-bg: rgba(15, 23, 42, 0.6); 
-            --card-solid: #1e293b;
-            --primary: #0d9488; --primary-glow: rgba(13, 148, 136, 0.2);
-            --success: #10b981; --danger: #ef4444; --warning: #f59e0b; 
-            --text-main: #f8fafc; --text-sub: #94a3b8; 
-            --input-bg: rgba(0, 0, 0, 0.25); --border-color: rgba(255,255,255,0.08); 
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #162036;
+            --card-solid: #162036;
+            --primary: #2dd4bf;
+            --primary-glow: rgba(45, 212, 191, 0.14);
+            --success: #4ade80;
+            --danger: #dc2626;
+            --warning: #fbbf24;
+            --text-main: #eef2f9;
+            --text-sub: #9fb0ca;
+            --input-bg: #0f172a;
+            --border-color: rgba(255, 255, 255, 0.1);
         }
-        
-        /* --- LITE MODE (ANTI-LAG) --- */
-        body.lite-mode .ambient-blob-1, body.lite-mode .ambient-blob-2 { display: none !important; }
-        body.lite-mode * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; }
-        body.lite-mode .box, body.lite-mode .system-modal-popup, body.lite-mode .custom-options { background: var(--card-solid) !important; border: 1px solid rgba(255,255,255,0.1) !important; }
 
-        body { font-family: 'Inter', sans-serif; background-color: var(--bg-dark); color: var(--text-main); margin: 0 auto; padding: 25px 5%; max-width: 1200px; position: relative; overflow-x: hidden;}
-        
-        /* Ambient Blobs */
-        .ambient-blob-1 { position: fixed; width: 500px; height: 500px; background: rgba(13, 148, 136, 0.15); border-radius: 50%; top: -10%; left: -10%; filter: blur(120px); animation: floatBlob 15s infinite alternate ease-in-out; z-index: -1; pointer-events: none; }
-        .ambient-blob-2 { position: fixed; width: 400px; height: 400px; background: rgba(5, 150, 105, 0.1); border-radius: 50%; bottom: -10%; right: -10%; filter: blur(100px); animation: floatBlob 18s infinite alternate-reverse ease-in-out; z-index: -1; pointer-events: none; }
-        @keyframes floatBlob { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(50px, 60px) scale(1.1); } }
+        body {
+            font-family: 'Sora', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0 auto;
+            padding: 24px 5%;
+            max-width: 1200px;
+            overflow-x: hidden;
+        }
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
 
-        .expiry-timer { font-size: 11px; font-weight: 700; color: var(--text-main); background: var(--primary-glow); padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(13, 148, 136, 0.3); margin-left: 15px; white-space: nowrap; }
-        .expiry-timer.expired { color: var(--danger); background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); }
+        .expiry-timer {
+            font-size: 12px; font-weight: 700; color: var(--text-main);
+            background: var(--primary-glow); padding: 8px 12px; border-radius: 8px;
+            border: 1px solid rgba(45, 212, 191, 0.3); white-space: nowrap;
+        }
+        .expiry-timer.expired { color: #f87171; background: rgba(220, 38, 38, 0.14); border-color: rgba(248, 113, 113, 0.35); }
 
-        .btn-back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 25px; padding: 10px 18px; background: rgba(255,255,255,0.05); color: var(--text-main); text-decoration: none; border-radius: 12px; font-size: 13px; font-weight: 700; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; text-transform: uppercase; letter-spacing: 0.5px; backdrop-filter: blur(10px);}
-        .btn-back svg { width: 16px; height: 16px; fill: currentColor; transition: transform 0.3s; }
-        .btn-back:hover { background: var(--primary-glow); color: white; border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 5px 15px var(--primary-glow);}
-        .btn-back:hover svg { transform: translateX(-4px); }
-        
-        h2 { font-weight: 800; margin-bottom: 5px; color: var(--text-main); display: flex; align-items: center; gap: 10px; font-size: 22px; text-transform: uppercase; letter-spacing: 1px; }
-        h2 svg { width: 26px; height: 26px; fill: var(--primary); filter: drop-shadow(0 0 5px var(--primary));}
-        .sub-title { color: var(--text-sub); margin-bottom: 35px; font-size: 13px; line-height: 1.5; }
-        
-        .box { background: var(--card-bg); backdrop-filter: blur(20px); padding: 30px; border-radius: 20px; border: 1px solid var(--border-color); margin-bottom: 30px; box-shadow: 0 15px 35px rgba(0,0,0,0.3); }
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; min-height: 44px; box-sizing: border-box;
+            background: var(--card-bg); color: var(--text-main); text-decoration: none;
+            border-radius: 12px; font-size: 13px; font-weight: 700;
+            border: 1px solid var(--border-color); transition: border-color 0.2s, background-color 0.2s;
+        }
+        .btn-back:hover { background: var(--primary-glow); color: #ffffff; border-color: var(--primary); }
+
+        h1 { font-weight: 800; margin: 0 0 6px; color: var(--text-main); display: flex; align-items: center; gap: 10px; font-size: 22px; }
+        h1 svg { width: 24px; height: 24px; fill: var(--primary); flex-shrink: 0; }
+        .sub-title { color: var(--text-sub); margin: 0 0 28px; font-size: 13px; line-height: 1.5; }
+
+        .box { background: var(--card-bg); padding: 26px; border-radius: 18px; border: 1px solid var(--border-color); margin-bottom: 24px; }
         .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        .box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; }
-        .box-header h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 10px; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 800; }
-        .box-header h3 svg { width: 20px; height: 20px; fill: var(--primary); }
-        
-        label { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px; }
-        input { width: 100%; padding: 14px 16px; margin-bottom: 20px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-main); font-size: 14px; box-sizing: border-box; outline: none; transition: 0.3s; font-family: 'Inter', sans-serif;}
-        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); background: rgba(15, 23, 42, 0.8); }
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 20px; }
-        
-        .custom-select-wrapper { position: relative; user-select: none; margin-bottom: 25px; }
-        .custom-select-trigger { width: 100%; padding: 14px 16px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-main); font-size: 14px; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: 0.3s; font-weight: 600; }
-        .custom-select-trigger svg { width: 16px; height: 16px; fill: var(--text-sub); transition: transform 0.3s ease; }
+        .box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px; }
+        .box-header h2, .box-header h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 10px; color: var(--text-main); font-weight: 800; }
+        .box-header h2 svg, .box-header h3 svg { width: 20px; height: 20px; fill: var(--primary); }
+
+        label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.4px; }
+        input {
+            width: 100%; padding: 12px 14px; min-height: 44px; margin-bottom: 18px;
+            background: var(--input-bg); border: 1px solid var(--border-color);
+            border-radius: 12px; color: var(--text-main); font-size: 14px; box-sizing: border-box;
+            transition: border-color 0.2s; font-family: inherit;
+        }
+        input:focus { border-color: var(--primary); }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 18px; }
+
+        .custom-select-wrapper { position: relative; user-select: none; margin-bottom: 22px; }
+        .custom-select-trigger {
+            width: 100%; padding: 12px 16px; min-height: 44px;
+            background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px;
+            color: var(--text-main); font-size: 14px; box-sizing: border-box; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; transition: border-color 0.2s;
+            font-weight: 600; font-family: inherit; text-align: left;
+        }
+        .custom-select-trigger svg { width: 16px; height: 16px; fill: var(--text-sub); transition: transform 0.25s ease; flex-shrink: 0; }
         .custom-select-trigger.active svg { transform: rotate(180deg); fill: var(--primary); }
         .custom-select-trigger:focus, .custom-select-trigger:hover { border-color: var(--primary); }
-        
-        .custom-options { position: absolute; display: none; top: calc(100% + 8px); left: 0; right: 0; background: var(--card-bg); backdrop-filter: blur(20px); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); z-index: 99; max-height: 300px; overflow-y: auto; animation: fadeInModal 0.2s ease; }
+
+        .custom-options {
+            position: absolute; display: none; top: calc(100% + 8px); left: 0; right: 0;
+            background: var(--card-solid); border: 1px solid var(--border-color);
+            border-radius: 12px; z-index: 99; max-height: min(420px, 60vh); overflow-y: auto;
+        }
         .custom-options.open { display: block; }
-        /* Dropdown role menjulur keluar kartu form: angkat kartu itu di atas kartu tabel, dan pakai latar solid agar opsi tidak tertutup */
         .box:has(.custom-select-wrapper) { position: relative; z-index: 20; }
-        .custom-options { background: var(--card-solid); max-height: min(420px, 60vh); }
-        .custom-option { padding: 14px 16px; font-size: 13px; color: var(--text-main); cursor: pointer; transition: 0.2s; border-bottom: 1px dashed rgba(255,255,255,0.05); display: flex; align-items: center; gap: 10px; }
-        .custom-option svg { width: 18px; height: 18px; fill: var(--text-sub); }
-        .custom-option:hover { background: rgba(255,255,255,0.05); color: var(--primary); padding-left: 22px; font-weight: 700; }
-        .custom-option:hover svg { fill: var(--primary); }
+        .custom-option {
+            padding: 13px 16px; font-size: 13px; color: var(--text-main); cursor: pointer;
+            transition: background-color 0.2s, color 0.2s; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .custom-option:hover { background: rgba(255, 255, 255, 0.05); color: var(--primary); font-weight: 700; }
 
-        .btn-tambah { width: 100%; background: linear-gradient(135deg, var(--primary), #059669); color: white; border: none; cursor: pointer; border-radius: 12px; padding: 16px; font-weight: 800; transition: 0.3s; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 5px 15px var(--primary-glow); }
-        .btn-tambah svg { width: 20px; height: 20px; fill: currentColor; }
-        .btn-tambah:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(13, 148, 136, 0.4); }
+        .btn-tambah {
+            width: 100%; background: var(--primary); color: #051314; border: none; cursor: pointer;
+            border-radius: 12px; padding: 14px; min-height: 46px; font-weight: 800; transition: background-color 0.2s;
+            font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 8px; font-family: inherit;
+        }
+        .btn-tambah svg { width: 18px; height: 18px; fill: currentColor; }
+        .btn-tambah:hover { background: #5eead4; }
 
-        table { width: 100%; border-collapse: collapse; min-width: 600px; margin-top: 10px; }
-        th, td { padding: 16px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 13px; vertical-align: middle; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; margin-top: 8px; }
+        th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 13px; vertical-align: middle; }
         td { overflow-wrap: anywhere; }
-        th { background: rgba(0,0,0,0.3); color: var(--text-sub); font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
-        tr:hover { background: rgba(255,255,255,0.02); }
-        
-        .role-badge { display: inline-block; padding: 6px 12px; border-radius: 8px; font-size: 10px; font-weight: 800; background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); text-transform: uppercase; letter-spacing: 0.5px;}
-        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 50px; font-size: 10px; font-weight: 800; text-transform: uppercase; border: 1px solid transparent; white-space: nowrap; letter-spacing: 0.5px; }
-        .badge-active { color: var(--success); background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); }
-        .badge-suspended { color: var(--danger); background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); }
-        .status-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 50px; text-transform: uppercase; letter-spacing: 0.5px;}
-        .status-online { background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
-        .status-offline { background: rgba(148, 163, 184, 0.1); color: var(--text-sub); border: 1px solid rgba(148, 163, 184, 0.2);}
-        .dot-online { width: 6px; height: 6px; background: var(--success); border-radius: 50%; display: inline-block; box-shadow: 0 0 8px var(--success); }
-        
-        .btn-hapus { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); cursor: pointer; border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: 12px; transition: 0.3s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.5px;}
+        th { background: #0f172a; color: var(--text-sub); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.6px; white-space: nowrap; }
+        tr:hover { background: rgba(255, 255, 255, 0.03); }
+
+        .role-badge { display: inline-block; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; background: rgba(251, 191, 36, 0.14); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.35); text-transform: uppercase; }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; border: 1px solid transparent; white-space: nowrap; }
+        .badge-active { color: var(--success); background: rgba(74, 222, 128, 0.12); border-color: rgba(74, 222, 128, 0.35); }
+        .badge-suspended { color: #f87171; background: rgba(220, 38, 38, 0.14); border-color: rgba(248, 113, 113, 0.35); }
+        .status-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 8px; text-transform: uppercase; }
+        .status-online { background: rgba(74, 222, 128, 0.12); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.35); }
+        .status-offline { background: rgba(159, 176, 202, 0.1); color: var(--text-sub); border: 1px solid rgba(159, 176, 202, 0.25); }
+        .dot-online { width: 6px; height: 6px; background: var(--success); border-radius: 50%; display: inline-block; }
+
+        .btn-hapus {
+            background: rgba(220, 38, 38, 0.14); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35);
+            cursor: pointer; border-radius: 10px; padding: 10px 14px; min-height: 40px; font-weight: 700; font-size: 12px;
+            transition: background-color 0.2s, color 0.2s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+        }
         .btn-hapus svg { width: 14px; height: 14px; fill: currentColor; }
-        .btn-hapus:hover { background: var(--danger); color: white; box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3); transform: scale(1.05);}
+        .btn-hapus:hover { background: var(--danger); color: #ffffff; }
 
         .action-cell { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .btn-ganti-pass { background: rgba(13, 148, 136, 0.12); color: #2dd4bf; border: 1px solid rgba(13, 148, 136, 0.35); cursor: pointer; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 12px; transition: 0.3s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .btn-ganti-pass {
+            background: var(--primary-glow); color: var(--primary); border: 1px solid rgba(45, 212, 191, 0.35);
+            cursor: pointer; border-radius: 10px; padding: 10px 14px; min-height: 40px; font-weight: 700; font-size: 12px;
+            transition: background-color 0.2s, color 0.2s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+        }
         .btn-ganti-pass svg { width: 14px; height: 14px; fill: currentColor; }
-        .btn-ganti-pass:hover { background: var(--primary); color: white; box-shadow: 0 5px 15px var(--primary-glow); transform: scale(1.05); }
+        .btn-ganti-pass:hover { background: var(--primary); color: #051314; }
 
         .pass-input-wrapper { position: relative; margin-bottom: 16px; }
-        .pass-input-wrapper input { margin-bottom: 0; padding-right: 44px; text-align: left; }
-        .btn-toggle-eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-sub); padding: 6px; display: flex; align-items: center; justify-content: center; transition: 0.2s; border-radius: 6px; }
-        .btn-toggle-eye:hover { color: var(--primary); background: rgba(255,255,255,0.08); }
+        .pass-input-wrapper input { margin-bottom: 0; padding-right: 48px; text-align: left; }
+        .btn-toggle-eye {
+            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; cursor: pointer; color: var(--text-sub);
+            min-width: 36px; min-height: 36px; padding: 6px; display: flex; align-items: center; justify-content: center; border-radius: 6px;
+        }
+        .btn-toggle-eye:hover { color: var(--primary); background: rgba(255, 255, 255, 0.08); }
         .btn-toggle-eye svg { width: 18px; height: 18px; fill: currentColor; }
-        .btn-tool-pass { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: var(--text-main); font-size: 11px; font-weight: 700; padding: 8px 12px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; text-transform: uppercase; letter-spacing: 0.5px; }
-        .btn-tool-pass:hover { background: var(--primary-glow); border-color: var(--primary); color: white; }
+        .btn-tool-pass {
+            background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-color); color: var(--text-main);
+            font-size: 12px; font-weight: 700; padding: 8px 12px; min-height: 40px; border-radius: 8px;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+        }
+        .btn-tool-pass:hover { background: var(--primary-glow); border-color: var(--primary); color: #ffffff; }
         .btn-tool-pass svg { width: 14px; height: 14px; fill: currentColor; }
 
-        /* ENTERPRISE POPUP / MODAL SYSTEM */
-        .system-modal-overlay { 
-            display: none; 
-            position: fixed; 
-            top: 0; 
-            left: 0; 
-            width: 100%; 
-            height: 100%; 
-            background: rgba(7, 11, 20, 0.82); 
-            backdrop-filter: blur(12px); 
-            -webkit-backdrop-filter: blur(12px); 
-            z-index: 99999; 
-            justify-content: center; 
-            align-items: center; 
-            padding: 20px; 
-            box-sizing: border-box; 
-            animation: fadeInModal 0.25s ease; 
+        .system-modal-overlay {
+            display: none; position: fixed; inset: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.86); z-index: 99999;
+            justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;
         }
-        
-        .system-modal-popup { 
-            background: rgba(15, 23, 42, 0.94); 
-            border-radius: 24px; 
-            width: 100%; 
-            max-width: 420px; 
-            padding: 32px 28px; 
-            text-align: center; 
-            color: var(--text-main); 
-            position: relative; 
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 1px 1px rgba(255, 255, 255, 0.08); 
-            border: 1px solid rgba(255, 255, 255, 0.1); 
-            backdrop-filter: blur(25px); 
-            -webkit-backdrop-filter: blur(25px); 
-            animation: scaleUpModal 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
-            box-sizing: border-box;
-            max-height: calc(100vh - 40px);
-            overflow-y: auto;
+        .system-modal-popup {
+            background: var(--card-solid); border-radius: 20px; width: 100%; max-width: 420px;
+            padding: 28px 24px; text-align: center; color: var(--text-main); position: relative;
+            border: 1px solid var(--border-color); box-sizing: border-box; max-height: calc(100vh - 40px); overflow-y: auto;
         }
 
-        .modal-icon-top { 
-            width: 56px; 
-            height: 56px; 
-            margin: 0 auto 18px auto; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            border-radius: 50%; 
-        }
-        .modal-icon-top svg { width: 26px; height: 26px; }
+        .modal-icon-top { width: 54px; height: 54px; margin: 0 auto 16px auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+        .modal-icon-top svg { width: 24px; height: 24px; }
 
-        .mode-danger .modal-icon-top { 
-            background: rgba(239, 68, 68, 0.12); 
-            border: 1px solid rgba(239, 68, 68, 0.35); 
-            box-shadow: 0 0 25px rgba(239, 68, 68, 0.2); 
-        }
-        .mode-danger .modal-icon-top svg { fill: var(--danger); }
-        .mode-danger .system-modal-header { color: var(--danger); text-align: center; }
+        .mode-danger .modal-icon-top { background: rgba(220, 38, 38, 0.14); border: 1px solid rgba(248, 113, 113, 0.35); }
+        .mode-danger .modal-icon-top svg { fill: #f87171; }
+        .mode-danger .system-modal-header { color: #f87171; text-align: center; }
 
-        .mode-success .modal-icon-top { 
-            background: rgba(16, 185, 129, 0.12); 
-            border: 1px solid rgba(16, 185, 129, 0.35); 
-            box-shadow: 0 0 25px rgba(16, 185, 129, 0.2); 
-        }
+        .mode-success .modal-icon-top { background: rgba(74, 222, 128, 0.14); border: 1px solid rgba(74, 222, 128, 0.35); }
         .mode-success .modal-icon-top svg { fill: var(--success); }
         .mode-success .system-modal-header { color: var(--success); text-align: center; }
 
-        .mode-warning .modal-icon-top { 
-            background: rgba(245, 158, 11, 0.12); 
-            border: 1px solid rgba(245, 158, 11, 0.35); 
-            box-shadow: 0 0 25px rgba(245, 158, 11, 0.2); 
-        }
+        .mode-warning .modal-icon-top { background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.35); }
         .mode-warning .modal-icon-top svg { fill: var(--warning); }
         .mode-warning .system-modal-header { color: var(--warning); text-align: center; }
 
-        .mode-info .modal-icon-top { 
-            background: var(--primary-glow); 
-            border: 1px solid rgba(13, 148, 136, 0.35); 
-            box-shadow: 0 0 25px var(--primary-glow); 
-        }
+        .mode-info .modal-icon-top { background: var(--primary-glow); border: 1px solid rgba(45, 212, 191, 0.35); }
         .mode-info .modal-icon-top svg { fill: var(--primary); }
         .mode-info .system-modal-header { color: var(--primary); text-align: center; }
 
-        .system-modal-header { 
-            font-size: 18px; 
-            font-weight: 800; 
-            margin-bottom: 10px; 
-            text-transform: uppercase; 
-            letter-spacing: 0.8px; 
-            text-align: center; 
-        }
-        .system-modal-body { 
-            font-size: 13px; 
-            color: var(--text-sub); 
-            line-height: 1.6; 
-            margin-bottom: 24px; 
-            text-align: center; 
-            word-break: break-word; 
-            white-space: pre-wrap; 
-        }
+        .system-modal-header { font-size: 17px; font-weight: 800; margin-bottom: 10px; text-align: center; }
+        .system-modal-body { font-size: 13px; color: var(--text-sub); line-height: 1.6; margin-bottom: 22px; text-align: center; word-break: break-word; white-space: pre-wrap; }
 
-        .info-detail-ai, .info-detail-system { 
-            background: rgba(0, 0, 0, 0.25); 
-            border: 1px solid rgba(255, 255, 255, 0.08); 
-            border-radius: 16px; 
-            padding: 18px; 
-            text-align: left; 
-            margin-bottom: 22px; 
-        }
-        .detail-row { 
-            margin-bottom: 12px; 
-            padding-bottom: 12px; 
-            border-bottom: 1px dashed rgba(255, 255, 255, 0.06); 
-        }
+        .info-detail-ai, .info-detail-system { background: #0f172a; border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; text-align: left; margin-bottom: 20px; }
+        .detail-row { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
         .detail-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
-        .detail-label { 
-            font-size: 10px; 
-            color: var(--text-sub); 
-            text-transform: uppercase; 
-            font-weight: 800; 
-            letter-spacing: 0.8px; 
-            margin-bottom: 5px; 
-            display: flex; 
-            align-items: center; 
-            gap: 6px; 
-        }
+        .detail-label { font-size: 11px; color: var(--text-sub); text-transform: uppercase; font-weight: 700; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
         .detail-label svg { width: 14px; height: 14px; fill: var(--text-sub); }
         .detail-value { font-size: 14px; font-weight: 700; color: var(--text-main); word-break: break-all; }
         .value-highlight { color: var(--primary); }
 
         .modal-input {
-            width: 100%;
-            padding: 13px 16px;
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px;
-            color: var(--text-main);
-            font-size: 14px;
-            box-sizing: border-box;
-            outline: none;
-            transition: 0.3s;
-            font-family: 'Inter', sans-serif;
-            text-align: center;
-            font-weight: 600;
-            margin-bottom: 20px;
+            width: 100%; padding: 12px 14px; min-height: 44px; background: #0f172a; border: 1px solid var(--border-color);
+            border-radius: 12px; color: var(--text-main); font-size: 14px; box-sizing: border-box;
+            font-family: inherit; text-align: center; font-weight: 600; margin-bottom: 18px;
         }
-        .modal-input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px var(--primary-glow);
-            background: rgba(15, 23, 42, 0.9);
-        }
+        .modal-input:focus { border-color: var(--primary); }
 
-        .system-btn-group { display: flex; gap: 12px; justify-content: center; }
-        .system-btn { 
-            flex: 1; 
-            border: none; 
-            padding: 13px 16px; 
-            font-weight: 700; 
-            font-size: 12px; 
-            border-radius: 12px; 
-            cursor: pointer; 
-            transition: 0.25s ease; 
-            text-transform: uppercase; 
-            letter-spacing: 0.5px; 
-            display: inline-flex; 
-            justify-content: center; 
-            align-items: center; 
-            gap: 6px; 
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); 
-            text-decoration: none; 
-            box-sizing: border-box;
+        .system-btn-group { display: flex; gap: 10px; justify-content: center; }
+        .system-btn {
+            flex: 1; border: none; padding: 12px 16px; min-height: 44px; font-weight: 700; font-size: 12px;
+            border-radius: 12px; cursor: pointer; transition: background-color 0.2s;
+            display: inline-flex; justify-content: center; align-items: center; gap: 6px;
+            text-decoration: none; box-sizing: border-box; font-family: inherit;
         }
-        .btn-primary-action { 
-            background: linear-gradient(135deg, var(--primary), #059669); 
-            color: white; 
-            box-shadow: 0 4px 15px var(--primary-glow); 
-        } 
-        .btn-primary-action:hover { 
-            transform: translateY(-2px); 
-            box-shadow: 0 8px 25px rgba(13, 148, 136, 0.45); 
-        }
-        .btn-danger-action { 
-            background: linear-gradient(135deg, #ef4444, #dc2626); 
-            color: white; 
-            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.25); 
-        } 
-        .btn-danger-action:hover { 
-            transform: translateY(-2px); 
-            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.45); 
-        }
-        .btn-warning-action { 
-            background: linear-gradient(135deg, #f59e0b, #d97706); 
-            color: white; 
-            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25); 
-        } 
-        .btn-warning-action:hover { 
-            transform: translateY(-2px); 
-            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.45); 
-        }
-        .btn-success-action { 
-            background: linear-gradient(135deg, #10b981, #059669); 
-            color: white; 
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25); 
-        } 
-        .btn-success-action:hover { 
-            transform: translateY(-2px); 
-            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.45); 
-        }
-        .btn-outline-action { 
-            background: rgba(255, 255, 255, 0.05); 
-            border: 1px solid rgba(255, 255, 255, 0.1); 
-            color: var(--text-main); 
-            box-shadow: none; 
-        } 
-        .btn-outline-action:hover { 
-            background: rgba(255, 255, 255, 0.1); 
-            border-color: rgba(255, 255, 255, 0.2); 
-            transform: translateY(-2px); 
-        }
+        .btn-primary-action { background: var(--primary); color: #051314; }
+        .btn-primary-action:hover { background: #5eead4; }
+        .btn-danger-action { background: var(--danger); color: #ffffff; }
+        .btn-danger-action:hover { background: #b91c1c; }
+        .btn-warning-action { background: var(--warning); color: #051314; }
+        .btn-warning-action:hover { background: #fcd34d; }
+        .btn-success-action { background: var(--success); color: #051314; }
+        .btn-success-action:hover { background: #86efac; }
+        .btn-outline-action { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+        .btn-outline-action:hover { background: rgba(255, 255, 255, 0.08); }
 
-        select option {
-            background: #1e293b;
-            color: #f8fafc;
-            padding: 8px;
+        select option { background: #162036; color: #eef2f9; padding: 8px; }
+
+        .page-foot {
+            margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+            font-size: 12px; color: var(--text-sub);
         }
 
         @media (max-width: 600px) {
+            body { padding: 16px; }
             .box { padding: 20px 16px; }
-            .system-modal-popup { padding: 26px 20px; }
+            .system-modal-popup { padding: 24px 18px; }
             th, td { padding: 12px; }
         }
-
-        @keyframes fadeInModal { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes scaleUpModal { from { opacity: 0; transform: scale(0.92) translateY(12px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; animation: none !important; }
+        }
         @keyframes spin { 100% { transform: rotate(360deg); } }
     </style>
-    <link rel="stylesheet" href="ptero-ui.css?v=9.4">
+    <link rel="stylesheet" href="ptero-ui.css?v=9.5">
 </head>
 <body>
-    <script src="page-loader.js?v=76"></script>
-    <!-- Ambient Aurora Background Elements (contoh.html) -->
-    <div class="aurora"><span></span><span></span><span></span></div>
-    <div class="grain"></div>
-    
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 25px; position: relative; z-index: 1;">
-        <a href="dashboard.html" class="btn-back" style="margin-bottom: 0;">
-            <i class="ri-arrow-left-line"></i>
-            Kembali ke Dashboard
-        </a>
-        <span id="expiryTimerNav" class="expiry-timer" style="display:none;"></span>
-    </div>
-    
-    <div style="position: relative; z-index: 1;">
-        <h2>
-            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
-            Kelola Akses Web Panel
-        </h2>
-        <p class="sub-title">Registrasi otorisasi Partner atau Reseller untuk mengelola infrastruktur server di Control Center.</p>
-    </div>
-    
-    <div class="box">
-        <div class="box-header">
-            <h3><svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> Registrasi Akses Baru</h3>
-        </div>
-        <div class="grid-2">
-            <div>
-                <label>Identitas Pengguna Baru</label>
-                <input type="text" id="webUsername" placeholder="Contoh: reseller_budi" autocomplete="off">
-            </div>
-            <div>
-                <label>Kata Sandi Akses</label>
-                <input type="text" id="webPassword" placeholder="Tentukan kata sandi kuat..." autocomplete="off">
-            </div>
-        </div>
-        <div>
-            <label>Klasifikasi Otorisasi (Role)</label>
-            <div class="custom-select-wrapper">
-                <div class="custom-select-trigger" onclick="toggleRoleSelect()">
-                    <span id="customSelectText">Memvalidasi Otorisasi...</span>
-                    <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
-                </div>
-                <div class="custom-options" id="customRoleOptions"></div>
-            </div>
-            <input type="hidden" id="webRole" value="">
-        </div>
-        <p style="font-size: 11px; color: var(--warning); margin-top: -10px; margin-bottom: 20px; font-weight: 600;">
-            <svg viewBox="0 0 24 24" style="width: 14px; fill: currentColor; vertical-align: middle; margin-right: 4px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-            Catatan: Sistem akan otomatis mengalokasikan masa berlaku lisensi selama 30 Hari sejak akun diterbitkan.
-        </p>
-        <button class="btn-tambah" onclick="buatAkunWeb()">
-            Terbitkan Otorisasi
-            <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-        </button>
-    </div>
+    <script src="page-loader.js?v=78"></script>
 
-    <div class="box">
-        <div class="box-header">
-            <h3><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg> Direktori Pengelola Jaringan</h3>
+    <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 24px;">
+        <nav aria-label="Navigasi kembali">
+            <a href="dashboard.html" class="btn-back">
+                <i class="ri-arrow-left-line" aria-hidden="true"></i>
+                Kembali ke Dashboard
+            </a>
+        </nav>
+        <span id="expiryTimerNav" class="expiry-timer" style="display:none;"></span>
+    </header>
+
+    <main>
+        <div>
+            <h1>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                Kelola Akses Web Panel
+            </h1>
+            <p class="sub-title">Registrasi otorisasi Partner atau Reseller untuk mengelola infrastruktur server di Control Center.</p>
         </div>
-        <div class="table-wrap">
-        <table id="tabelWebUsers">
-            <tr><th>Kredensial Entitas</th><th>Klasifikasi Sistem</th><th>Masa Berlaku</th><th>Integritas Sesi</th><th>Tindakan</th></tr>
-            <tr><td colspan="5" style="text-align: center; color: var(--text-sub); padding: 30px;">
-                <svg viewBox="0 0 24 24" style="width: 24px; height: 24px; fill: var(--text-sub); animation: spin 1s linear infinite; margin-bottom: 10px;"><path d="M12 4V2C6.48 2 2 6.48 2 12h2c0-4.41 3.59-8 8-8zm0 16c-4.41 0-8-3.59-8-8H2c0 5.52 4.48 10 10 10v-2zM22 12c0-5.52-4.48-10-10-10v2c4.41 0 8 3.59 8 8h-2l3 3 3-3h-2z"/></svg>
-                <br>Sinkronisasi data dari server...
-            </td></tr>
-        </table>
-        </div>
-    </div>
+
+        <section class="box" aria-labelledby="titleRegistrasiAkses">
+            <div class="box-header">
+                <h2 id="titleRegistrasiAkses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> Registrasi Akses Baru</h2>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <label for="webUsername">Identitas Pengguna Baru</label>
+                    <input type="text" id="webUsername" placeholder="Contoh: reseller_budi" autocomplete="off">
+                </div>
+                <div>
+                    <label for="webPassword">Kata Sandi Akses</label>
+                    <input type="text" id="webPassword" placeholder="Tentukan kata sandi kuat..." autocomplete="off">
+                </div>
+            </div>
+            <div>
+                <label id="labelRoleWeb">Klasifikasi Otorisasi (Role)</label>
+                <div class="custom-select-wrapper">
+                    <button type="button" class="custom-select-trigger" aria-labelledby="labelRoleWeb customSelectText" onclick="toggleRoleSelect()">
+                        <span id="customSelectText">Memvalidasi Otorisasi...</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+                    </button>
+                    <div class="custom-options" id="customRoleOptions"></div>
+                </div>
+                <input type="hidden" id="webRole" value="">
+            </div>
+            <p style="font-size: 12px; color: var(--warning); margin-top: -10px; margin-bottom: 18px; font-weight: 600;">
+                <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; fill: currentColor; vertical-align: middle; margin-right: 4px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                Catatan: Sistem otomatis mengalokasikan masa berlaku lisensi selama 30 Hari sejak akun diterbitkan.
+            </p>
+            <button type="button" class="btn-tambah" onclick="buatAkunWeb()">
+                Terbitkan Otorisasi
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+        </section>
+
+        <section class="box" aria-labelledby="titleDirektoriJaringan">
+            <div class="box-header">
+                <h2 id="titleDirektoriJaringan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg> Direktori Pengelola Jaringan</h2>
+            </div>
+            <div class="table-wrap">
+            <table id="tabelWebUsers">
+                <tr><th>Kredensial Entitas</th><th>Klasifikasi Sistem</th><th>Masa Berlaku</th><th>Integritas Sesi</th><th>Tindakan</th></tr>
+                <tr><td colspan="5" style="text-align: center; color: var(--text-sub); padding: 30px;">Sinkronisasi data dari server...</td></tr>
+            </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="page-foot">
+        <span>Kelola Akses Web ZeroixDark</span>
+        <span>Build by konoha</span>
+    </footer>
 
     <!-- MODALS SYSTEM -->
     <div id="modalAksesDitolak" class="system-modal-overlay" style="z-index: 999999;">
@@ -550,8 +454,8 @@
         </div>
     </div>
     
-    <script src="config.js?v=76"></script>
-    <script src="db-bridge.js?v=76"></script>
+    <script src="config.js?v=78"></script>
+    <script src="db-bridge.js?v=78"></script>
 
     <script>
         // Cek Lite Mode (Anti-Lag)
@@ -1046,7 +950,7 @@
             const u = document.getElementById('resCpUser').innerText;
             const p = document.getElementById('resCpPass').innerText;
             const loginUrl = window.location.origin + window.location.pathname.replace(/[^\/]+$/, 'login.html');
-            const text = `🔐 *DATA PEMBARUAN KATA SANDI*\n\nUsername: ${u}\nPassword Baru: ${p}\nLogin URL: ${loginUrl}\n\n_Catatan: Kata sandi lama telah dinonaktifkan. Semua sesi aktif sebelumnya telah dicabut demi keamanan._`;
+            const text = `*DATA PEMBARUAN KATA SANDI*\n\nUsername: ${u}\nPassword Baru: ${p}\nLogin URL: ${loginUrl}\n\n_Catatan: Kata sandi lama telah dinonaktifkan. Semua sesi aktif sebelumnya telah dicabut demi keamanan._`;
             navigator.clipboard.writeText(text).then(() => {
                 let btn = document.getElementById('btnSalinHasilCp');
                 let orig = btn.innerText;

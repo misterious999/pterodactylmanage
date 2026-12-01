@@ -4,23 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="generator" content="Build by konoha">
     <link rel="canonical" href="https://zeroixdarkmarket.web.id/login">
-    <meta name="theme-color" content="#060b1a">
-    <title>Login Panel &amp; Control Center — ZeroixDark</title>
+    <meta name="theme-color" content="#080d18">
+    <title>Login Panel &amp; Control Center | ZeroixDark</title>
     <meta name="description" content="Masuk ke ZeroixDark Control Center untuk mengelola server Pterodactyl, lisensi panel, dan jaringan reseller Anda.">
 
-    <!-- Open Graph / Twitter Preview -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ZeroixDark">
     <meta property="og:locale" content="id_ID">
-    <meta property="og:title" content="Login Panel &amp; Control Center — ZeroixDark">
+    <meta property="og:title" content="Login Panel &amp; Control Center | ZeroixDark">
     <meta property="og:description" content="Portal otorisasi ZeroixDark Control Center untuk manajemen panel Pterodactyl dan akun reseller.">
     <meta property="og:url" content="https://zeroixdarkmarket.web.id/login">
     <meta property="og:image" content="https://zeroixdarkmarket.web.id/og-cover.png?v=9.4">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Login Panel &amp; Control Center — ZeroixDark">
+    <meta name="twitter:title" content="Login Panel &amp; Control Center | ZeroixDark">
     <meta name="twitter:description" content="Portal otorisasi ZeroixDark Control Center untuk manajemen panel Pterodactyl dan akun reseller.">
     <meta name="twitter:image" content="https://zeroixdarkmarket.web.id/og-cover.png?v=9.4">
 
@@ -30,541 +30,269 @@
     <link rel="apple-touch-icon" href="/favicon-512.png?v=9.4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css" rel="stylesheet">
     <style>
-        :root { 
-            --bg: #060b1a;
-            --card: rgba(255, 255, 255, 0.04); 
-            --card-hover: rgba(255, 255, 255, 0.07);
-            --card-solid: #0d1527;
-            --line: rgba(255, 255, 255, 0.09);
-            --line-hover: rgba(94, 234, 212, 0.4);
-            --ink: #e9eeff;
-            --muted: #8d97b8;
-            --a1: #5eead4;
-            --a2: #818cf8;
-            --a3: #f472b6;
-            --primary: #5eead4;
-            --primary-glow: rgba(94, 234, 212, 0.35);
-            --danger: #ef4444;
-            --success: #10b981;
-            --warning: #f59e0b;
+        :root {
+            --bg: #080d18;
+            --surface: #0f172a;
+            --surface-2: #162036;
+            --line: #22304a;
+            --line-strong: #365173;
+            --ink: #eef2f9;
+            --muted: #9fb0ca;
+            --accent: #2dd4bf;
+            --danger: #f87171;
+            --warning: #fbbf24;
         }
-
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        body { 
-            font-family: 'Sora', sans-serif;
+        body {
+            font-family: 'Sora', system-ui, sans-serif;
             background: var(--bg);
             color: var(--ink);
-            min-height: 100vh;
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 72px 16px 28px;
-            overflow-x: hidden;
-            position: relative;
+            padding: 74px 16px 28px;
             -webkit-font-smoothing: antialiased;
         }
-
-        /* --- AURORA FLOATING AMBIENCE --- */
-        .aurora {
-            position: fixed; inset: -20%; z-index: -2;
-            filter: blur(80px) saturate(140%);
-            opacity: .55; pointer-events: none;
-        }
-        .aurora span {
-            position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%;
-            mix-blend-mode: screen; animation: drift 22s ease-in-out infinite alternate;
-        }
-        .aurora span:nth-child(1) { background: radial-gradient(circle, var(--a1), transparent 60%); top: 0; left: 10%; }
-        .aurora span:nth-child(2) { background: radial-gradient(circle, var(--a2), transparent 60%); top: 20%; right: 0; animation-delay: -8s; }
-        .aurora span:nth-child(3) { background: radial-gradient(circle, var(--a3), transparent 60%); bottom: 0; left: 30%; animation-delay: -14s; opacity: .6; }
-        @keyframes drift { to { transform: translate(12vmax, -8vmax) rotate(40deg) scale(1.2); } }
-
-        /* --- GRID GRAIN BACKGROUND --- */
-        .grain {
-            position: fixed; inset: 0; z-index: -1;
-            background-image:
-                linear-gradient(var(--line) 1px, transparent 1px),
-                linear-gradient(90deg, var(--line) 1px, transparent 1px);
-            background-size: 64px 64px;
-            mask-image: radial-gradient(circle at 50% 30%, #000, transparent 75%);
-            pointer-events: none;
+        a:focus-visible, button:focus-visible, input:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
         }
 
-        /* --- TOMBOL NAVIGASI ATAS --- */
-        .btn-back-home, .btn-lite-toggle {
-            position: fixed;
-            top: 20px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 9px 15px;
-            border-radius: 12px;
-            background: var(--card);
-            border: 1px solid var(--line);
-            color: var(--muted);
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            transition: all 0.25s ease;
-            z-index: 10;
+        .top-nav {
+            position: fixed; top: 16px; left: 16px; right: 16px;
+            display: flex; justify-content: space-between; align-items: center;
+            pointer-events: none; z-index: 10;
         }
-        .btn-back-home { left: 20px; }
-        .btn-lite-toggle { right: 20px; }
-        .btn-back-home:hover, .btn-lite-toggle:hover {
-            color: var(--a1);
-            border-color: rgba(94, 234, 212, 0.4);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(94, 234, 212, 0.15);
+        .btn-top {
+            pointer-events: auto;
+            display: inline-flex; align-items: center; gap: 7px;
+            min-height: 44px; padding: 9px 14px; border-radius: 8px;
+            background: var(--surface); border: 1px solid var(--line);
+            color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 600;
+            text-decoration: none; cursor: pointer;
+            transition: border-color 150ms ease, color 150ms ease;
         }
-        .btn-lite-toggle.active {
-            color: var(--warning);
-            border-color: rgba(245, 158, 11, 0.4);
-            background: rgba(245, 158, 11, 0.08);
-        }
+        .btn-top:hover { color: var(--accent); border-color: var(--accent); }
+        .btn-top.active { color: var(--warning); border-color: rgba(251, 191, 36, 0.5); }
 
-        /* --- PREMIUM GLASS CARD --- */
         main.login-box {
-            background: var(--card); 
-            backdrop-filter: blur(25px); 
-            -webkit-backdrop-filter: blur(25px);
-            padding: 36px 32px 30px;
-            border-radius: 26px; 
+            background: var(--surface);
+            padding: 32px 28px 26px;
+            border-radius: 14px;
             border: 1px solid var(--line);
-            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), 0 0 35px rgba(94, 234, 212, 0.08); 
             width: 100%;
             max-width: 420px;
             text-align: center;
-            z-index: 1;
-            animation: fadeIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-            position: relative;
         }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px) scale(0.97); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
         .brand-logo {
-            width: 68px;
-            height: 68px;
+            width: 56px; height: 56px;
             margin: 0 auto 14px auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            filter: drop-shadow(0 10px 25px rgba(94, 234, 212, 0.35));
-            transition: transform 0.3s ease;
+            display: flex; align-items: center; justify-content: center;
         }
-        .brand-logo:hover { transform: rotate(6deg) scale(1.05); }
-        .brand-logo svg { width: 68px; height: 68px; }
-
+        .brand-logo svg { width: 56px; height: 56px; }
         .brand-title {
-            font-size: 1.55rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            margin: 0 0 6px 0;
-            color: var(--ink);
+            font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em;
+            margin-bottom: 4px; color: var(--ink);
         }
-        .brand-title b { color: var(--a1); }
-
-        .login-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 14px;
-            border-radius: 30px;
-            background: rgba(94, 234, 212, 0.1);
-            border: 1px solid rgba(94, 234, 212, 0.25);
-            color: var(--a1);
-            font-size: 11.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 18px;
-        }
-
-        .login-desc {
-            color: var(--muted);
-            font-size: 13px;
-            margin-bottom: 24px;
-            line-height: 1.6;
-        }
-        
-        .input-group {
-            text-align: left;
-            margin-bottom: 18px;
-            position: relative;
-        }
-        .label-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        .brand-title b { color: var(--accent); }
+        .login-subtitle {
+            color: var(--accent);
+            font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
             margin-bottom: 8px;
-            gap: 8px;
+        }
+        .login-desc {
+            color: var(--muted); font-size: 13.5px; margin-bottom: 22px; line-height: 1.55;
+        }
+
+        .input-group { text-align: left; margin-bottom: 16px; }
+        .label-row {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 6px; gap: 8px;
         }
         .input-group label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer;
         }
-        .input-group label i { color: var(--a1); font-size: 14px; }
-
+        .input-group label i { color: var(--accent); font-size: 14px; }
         .forgot-link {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--a1);
-            background: none;
-            border: none;
-            padding: 0;
-            cursor: pointer;
-            font-family: inherit;
-            text-decoration: none;
+            font-size: 12px; font-weight: 600; color: var(--accent);
+            background: none; border: none; padding: 4px 2px; cursor: pointer; font-family: inherit;
         }
         .forgot-link:hover { text-decoration: underline; }
-        
-        .input-group input { 
-            width: 100%;
-            padding: 13px 16px; 
-            background: rgba(0, 0, 0, 0.35); 
-            border: 1px solid var(--line); 
-            border-radius: 12px;
-            color: var(--ink);
-            font-family: 'Sora', sans-serif;
-            font-size: 14px; 
-            box-sizing: border-box;
-            outline: none;
-            transition: all 0.25s ease; 
+
+        .input-group input {
+            width: 100%; min-height: 44px; padding: 11px 14px;
+            background: #0b1120; border: 1px solid var(--line); border-radius: 8px;
+            color: var(--ink); font-family: inherit; font-size: 14px;
+            transition: border-color 150ms ease;
         }
-        .input-group input:focus { 
-            border-color: var(--a1); 
-            box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.15); 
-            background: rgba(13, 21, 39, 0.8); 
-        }
+        .input-group input::placeholder { color: #7c8da8; }
+        .input-group input:focus { border-color: var(--accent); }
 
         .password-wrapper { position: relative; display: flex; align-items: center; }
-        .password-wrapper input { padding-right: 48px; } 
+        .password-wrapper input { padding-right: 48px; }
         .btn-eye {
-            position: absolute;
-            right: 10px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: var(--muted);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 6px;
-            border-radius: 8px;
-            transition: 0.2s;
+            position: absolute; right: 4px;
+            min-width: 38px; min-height: 38px;
+            background: none; border: none; border-radius: 6px;
+            cursor: pointer; color: var(--muted);
+            display: flex; align-items: center; justify-content: center;
             font-size: 18px;
         }
-        .btn-eye:hover, .btn-eye:focus-visible { color: var(--a1); background: rgba(255, 255, 255, 0.06); outline: none; }
+        .btn-eye:hover { color: var(--accent); background: var(--surface-2); }
 
         .caps-warn {
-            display: none;
-            align-items: center;
-            gap: 6px;
-            margin-top: 7px;
-            font-size: 11.5px;
-            font-weight: 600;
-            color: var(--warning);
+            display: none; align-items: center; gap: 6px;
+            margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--warning);
         }
         .caps-warn.show { display: flex; }
 
-        /* --- PREMIUM BUTTON DENGAN EFEK SHIMMER --- */
-        .btn-submit { 
-            position: relative;
-            overflow: hidden;
-            width: 100%;
-            padding: 14px 20px; 
-            background: linear-gradient(135deg, var(--a1) 0%, var(--a2) 100%); 
-            color: #060b1a;
-            border: none;
-            border-radius: 12px;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 800; 
-            cursor: pointer;
-            transition: all 0.25s ease;
-            margin-top: 6px;
-            display: flex; 
-            justify-content: center;
-            align-items: center;
-            gap: 9px;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            box-shadow: 0 10px 30px rgba(94, 234, 212, 0.32);
+        .btn-submit {
+            width: 100%; min-height: 46px; padding: 12px 18px;
+            background: var(--accent); color: #051314;
+            border: 1px solid var(--accent); border-radius: 8px;
+            font-family: inherit; font-size: 14px; font-weight: 700;
+            cursor: pointer; margin-top: 6px;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            transition: background-color 150ms ease;
         }
-        .btn-submit:disabled {
-            opacity: 0.7;
-            cursor: wait;
-            transform: none;
-        }
-        .btn-submit::after {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%; width: 50%; height: 100%;
-            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0) 100%);
-            transform: skewX(-25deg);
-            transition: 0.5s ease;
-        }
-        .btn-submit:hover:not(:disabled) { 
-            transform: translateY(-2px); 
-            box-shadow: 0 14px 40px rgba(94, 234, 212, 0.45); 
-            filter: brightness(1.06);
-        }
-        .btn-submit:active:not(:disabled) { transform: translateY(0); }
-        .btn-submit:hover:not(:disabled)::after { left: 150%; }
-        .btn-submit i { font-size: 18px; transition: transform 0.25s ease; }
-        .btn-submit:hover:not(:disabled) i { transform: translateX(3px); }
+        .btn-submit:hover:not(:disabled) { background: #5eead4; border-color: #5eead4; }
+        .btn-submit:disabled { opacity: 0.7; cursor: wait; }
 
         .session-banner {
-            display: none;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 18px;
-            padding: 10px 14px;
-            border-radius: 12px;
-            background: rgba(94, 234, 212, 0.08);
-            border: 1px solid rgba(94, 234, 212, 0.25);
-            color: var(--a1);
-            font-size: 12.5px;
-            font-weight: 600;
+            display: none; align-items: center; justify-content: center; gap: 8px;
+            margin-bottom: 16px; padding: 10px 12px; border-radius: 8px;
+            background: rgba(45, 212, 191, 0.1); border: 1px solid rgba(45, 212, 191, 0.3);
+            color: var(--accent); font-size: 12.5px; font-weight: 600;
         }
         .session-banner.show { display: flex; }
 
         .login-footer-info {
-            margin-top: 22px;
-            padding-top: 16px;
-            border-top: 1px solid var(--line);
-            font-size: 12px;
-            color: var(--muted);
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+            margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line);
+            font-size: 12.5px; color: var(--muted);
+            display: flex; flex-direction: column; gap: 8px;
         }
-        .login-footer-info a { color: var(--a1); text-decoration: none; font-weight: 600; }
+        .login-footer-info a { color: var(--accent); text-decoration: none; font-weight: 600; }
         .login-footer-info a:hover { text-decoration: underline; }
-        .footer-sub-links {
-            display: flex;
-            justify-content: center;
-            gap: 14px;
-            flex-wrap: wrap;
-            font-size: 11.5px;
-        }
+        .footer-sub-links { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 12px; }
         .footer-sub-links a { color: var(--muted); font-weight: 500; }
-        .footer-sub-links a:hover { color: var(--a1); }
+        .footer-sub-links a:hover { color: var(--accent); }
 
-        /* --- System Modal --- */
         .system-modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(4, 7, 18, 0.85);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            box-sizing: border-box;
-            animation: fadeInPop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: none; position: fixed; inset: 0;
+            background: rgba(8, 13, 24, 0.86); z-index: 9999;
+            justify-content: center; align-items: center; padding: 20px;
         }
         .system-modal-popup {
-            background: rgba(13, 21, 39, 0.96);
-            border-radius: 24px;
-            width: 100%;
-            max-width: 380px;
-            max-height: calc(100vh - 40px);
-            overflow-y: auto;
-            box-sizing: border-box;
-            padding: 32px 26px;
-            text-align: center;
-            color: var(--ink);
-            border: 1px solid var(--line);
-            box-shadow: 0 25px 60px rgba(0,0,0,0.7), 0 0 35px rgba(239, 68, 68, 0.15);
+            background: var(--surface); border-radius: 14px;
+            width: 100%; max-width: 380px; max-height: calc(100dvh - 40px); overflow-y: auto;
+            padding: 28px 24px; text-align: center; color: var(--ink);
+            border: 1px solid var(--line); box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
         }
-        .system-modal-popup.mode-info {
-            box-shadow: 0 25px 60px rgba(0,0,0,0.7), 0 0 35px rgba(94, 234, 212, 0.14);
-        }
-        
         .modal-icon-top {
-            width: 58px; height: 58px;
-            margin: 0 auto 18px auto;
+            width: 48px; height: 48px; margin: 0 auto 14px;
             display: flex; align-items: center; justify-content: center;
-            border-radius: 50%;
-            background: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
-            font-size: 26px;
-            color: var(--danger);
+            border-radius: 10px; background: rgba(248, 113, 113, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            font-size: 24px; color: var(--danger);
         }
         .mode-info .modal-icon-top {
-            background: rgba(94, 234, 212, 0.12);
-            border-color: rgba(94, 234, 212, 0.35);
-            box-shadow: 0 0 20px rgba(94, 234, 212, 0.18);
-            color: var(--a1);
+            background: rgba(45, 212, 191, 0.12);
+            border-color: rgba(45, 212, 191, 0.35);
+            color: var(--accent);
         }
-        
-        .system-modal-header {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--danger);
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-        }
-        .mode-info .system-modal-header { color: var(--a1); }
-        .system-modal-body {
-            font-size: 13px;
-            color: var(--muted);
-            line-height: 1.65;
-            margin-bottom: 24px;
-            white-space: pre-wrap;
-        }
-        
+        .system-modal-header { font-size: 16px; font-weight: 700; color: var(--danger); margin-bottom: 8px; }
+        .mode-info .system-modal-header { color: var(--accent); }
+        .system-modal-body { font-size: 13.5px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; white-space: pre-wrap; }
         .modal-btn-col { display: flex; flex-direction: column; gap: 10px; }
         .btn-close-modal, .btn-wa-reset {
-            width: 100%;
-            border: none;
-            padding: 13px;
-            border-radius: 12px;
-            font-family: inherit;
-            font-weight: 700;
-            font-size: 13px;
-            cursor: pointer;
-            transition: 0.25s;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            text-decoration: none;
+            width: 100%; min-height: 44px; padding: 11px 16px; border-radius: 8px;
+            font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
         }
-        .btn-close-modal {
-            background: linear-gradient(135deg, #ef4444, #dc2626);
-            color: white;
-            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
-        }
-        .mode-info .btn-close-modal {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--line);
-            color: var(--ink);
-            box-shadow: none;
-        }
-        .btn-wa-reset {
-            background: linear-gradient(135deg, var(--a1), var(--a2));
-            color: #060b1a;
-            font-weight: 800;
-            box-shadow: 0 10px 25px rgba(94, 234, 212, 0.28);
-        }
-        .btn-close-modal:hover, .btn-wa-reset:hover { filter: brightness(1.08); transform: translateY(-2px); }
+        .btn-close-modal { background: #dc2626; color: #ffffff; border: 1px solid #dc2626; }
+        .btn-close-modal:hover { background: #b91c1c; }
+        .mode-info .btn-close-modal { background: var(--surface-2); border-color: var(--line); color: var(--ink); }
+        .mode-info .btn-close-modal:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-wa-reset { background: var(--accent); color: #051314; border: 1px solid var(--accent); }
+        .btn-wa-reset:hover { background: #5eead4; }
 
-        body.lite-mode .aurora, body.lite-mode .grain { display: none !important; }
-        body.lite-mode * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-        body.lite-mode main.login-box, body.lite-mode .system-modal-popup { background: var(--card-solid) !important; }
+        .page-foot { margin-top: 18px; font-size: 12px; color: var(--muted); text-align: center; }
 
         @media (max-width: 480px) {
-            .btn-back-home { top: 14px; left: 14px; padding: 7px 12px; font-size: 12px; }
-            .btn-lite-toggle { top: 14px; right: 14px; padding: 7px 12px; font-size: 12px; }
-            main.login-box { padding: 30px 20px 24px; border-radius: 22px; }
+            main.login-box { padding: 26px 20px 22px; }
         }
-
-        @keyframes fadeInPop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition-duration: 0.01ms !important; }
+        }
     </style>
 </head>
 <body>
-    <script>try { if (localStorage.getItem('lite_mode') === 'true') document.body.classList.add('lite-mode'); } catch (e) {}</script>
+    <script>try { if (localStorage.getItem('lite_mode') === 'true') document.body.classList.add('lite-mode'); } catch {}</script>
+    <script src="page-loader.js?v=78"></script>
 
-    <!-- Ambient Aurora Background Elements -->
-    <div class="aurora"><span></span><span></span><span></span></div>
-    <div class="grain"></div>
-
-    <script src="page-loader.js?v=76"></script>
-
-    <!-- Tombol Navigasi Atas -->
-    <a href="/" class="btn-back-home" title="Kembali ke Beranda">
-        <i class="ri-arrow-left-line"></i>
-        <span>Beranda</span>
-    </a>
-
-    <button type="button" class="btn-lite-toggle" id="btnLiteToggle" onclick="toggleLiteModeLogin()" title="Aktifkan/Matikan Mode Ringan (Anti-Lag)">
-        <i class="ri-flashlight-line" id="liteToggleIcon"></i>
-        <span id="liteToggleText">Lite Mode</span>
-    </button>
+    <nav class="top-nav" aria-label="Navigasi Login">
+        <a href="/" class="btn-top">
+            <i class="ri-arrow-left-line" aria-hidden="true"></i>
+            <span>Beranda</span>
+        </a>
+        <button type="button" class="btn-top" id="btnLiteToggle" onclick="toggleLiteModeLogin()" title="Aktifkan atau matikan mode ringan">
+            <i class="ri-speed-up-line" id="liteToggleIcon" aria-hidden="true"></i>
+            <span id="liteToggleText">Lite Mode</span>
+        </button>
+    </nav>
 
     <main class="login-box">
         <div class="brand-logo">
             <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <defs>
-                    <linearGradient id="zxLogBg" x1="0" y1="0" x2="64" y2="64"><stop offset="0%" stop-color="#0c152c"/><stop offset="100%" stop-color="#050a16"/></linearGradient>
-                    <linearGradient id="zxLogBrd" x1="0" y1="0" x2="64" y2="64"><stop offset="0%" stop-color="#5eead4"/><stop offset="50%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient>
-                    <linearGradient id="zxLogTop" x1="16" y1="17" x2="47" y2="38"><stop offset="0%" stop-color="#5eead4"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
-                    <linearGradient id="zxLogBot" x1="17" y1="26" x2="48" y2="47"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient>
-                </defs>
-                <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#zxLogBg)" stroke="url(#zxLogBrd)" stroke-width="1.6"/>
-                <path d="M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z" fill="url(#zxLogTop)"/>
-                <path d="M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z" fill="url(#zxLogBot)"/>
-                <circle cx="32" cy="32" r="2.2" fill="#fff"/>
+                <rect x="2" y="2" width="60" height="60" rx="14" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/>
+                <path d="M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z" fill="#2dd4bf"/>
+                <path d="M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z" fill="#eef2f9"/>
             </svg>
         </div>
-        
+
         <h1 class="brand-title">Zeroix<b>Dark</b></h1>
-        <div class="login-pill"><i class="ri-shield-keyhole-line"></i> Control Center</div>
-        <p class="login-desc">Autentikasi identitas untuk akses manajemen panel dan server</p>
+        <div class="login-subtitle">Control Center</div>
+        <p class="login-desc">Autentikasi akun untuk mengelola panel Pterodactyl, server aktif, dan jaringan reseller.</p>
 
         <div id="sessionRedirectBanner" class="session-banner" role="status">
-            <i class="ri-loader-4-line ri-spin"></i>
+            <i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>
             <span>Sesi aktif terdeteksi, mengarahkan ke Dashboard...</span>
         </div>
 
         <form id="loginForm" onsubmit="event.preventDefault(); prosesLogin();">
             <div class="input-group">
                 <div class="label-row">
-                    <label for="username"><i class="ri-user-3-line"></i> Identitas Pengguna</label>
+                    <label for="username"><i class="ri-user-3-line" aria-hidden="true"></i> Identitas Pengguna</label>
                 </div>
-                <input type="text" id="username" name="username" placeholder="Masukkan username..." autocomplete="username" autocapitalize="none" spellcheck="false" required>
+                <input type="text" id="username" name="username" placeholder="Username akun panel..." autocomplete="username" autocapitalize="none" spellcheck="false" required>
             </div>
-            
+
             <div class="input-group">
                 <div class="label-row">
-                    <label for="password"><i class="ri-lock-password-line"></i> Kata Sandi</label>
+                    <label for="password"><i class="ri-lock-password-line" aria-hidden="true"></i> Kata Sandi</label>
                     <button type="button" class="forgot-link" onclick="bukaModalLupaSandi()">Lupa kata sandi?</button>
                 </div>
                 <div class="password-wrapper">
-                    <input type="password" id="password" name="password" placeholder="Masukkan kata sandi..." autocomplete="current-password" required>
-                    <button type="button" class="btn-eye" id="togglePassword" aria-label="Lihat atau sembunyikan kata sandi" aria-pressed="false" title="Lihat/Sembunyikan password">
-                        <i class="ri-eye-off-line" id="eyeIcon"></i>
+                    <input type="password" id="password" name="password" placeholder="Kata sandi akun..." autocomplete="current-password" required>
+                    <button type="button" class="btn-eye" id="togglePassword" aria-label="Lihat atau sembunyikan kata sandi" aria-pressed="false">
+                        <i class="ri-eye-off-line" id="eyeIcon" aria-hidden="true"></i>
                     </button>
                 </div>
                 <div class="caps-warn" id="capsLockWarn">
-                    <i class="ri-alert-line"></i>
+                    <i class="ri-alert-line" aria-hidden="true"></i>
                     <span>Caps Lock sedang aktif</span>
                 </div>
             </div>
-            
+
             <button type="submit" id="btnLogin" class="btn-submit">
+                <i class="ri-shield-keyhole-line" aria-hidden="true"></i>
                 <span>Otorisasi Akses</span>
-                <i class="ri-arrow-right-line"></i>
             </button>
         </form>
 
@@ -578,10 +306,11 @@
         </div>
     </main>
 
-    <!-- Modal Error Sistem -->
+    <footer class="page-foot">ZeroixDark Control Center · Build by konoha</footer>
+
     <div id="modalLoginError" class="system-modal-overlay" role="alertdialog" aria-modal="true" aria-labelledby="errorModalTitle">
         <div class="system-modal-popup">
-            <div class="modal-icon-top">
+            <div class="modal-icon-top" aria-hidden="true">
                 <i class="ri-error-warning-line"></i>
             </div>
             <div class="system-modal-header" id="errorModalTitle">Otorisasi Ditolak</div>
@@ -590,26 +319,25 @@
         </div>
     </div>
 
-    <!-- Modal Lupa Kata Sandi -->
     <div id="modalLupaSandi" class="system-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle">
         <div class="system-modal-popup mode-info">
-            <div class="modal-icon-top">
+            <div class="modal-icon-top" aria-hidden="true">
                 <i class="ri-key-2-line"></i>
             </div>
             <div class="system-modal-header" id="forgotModalTitle">Reset Kata Sandi</div>
-            <div class="system-modal-body" id="forgotMsgText">Demi keamanan (enkripsi PBKDF2 &amp; pencabutan sesi otomatis), reset kata sandi akun Control Center dilakukan melalui verifikasi Admin / Partner pembuat akun Anda.</div>
+            <div class="system-modal-body" id="forgotMsgText">Demi keamanan (hashing PBKDF2-SHA256 dan pencabutan sesi otomatis), reset kata sandi Control Center dilakukan melalui verifikasi Admin atau Partner pembuat akun Anda.</div>
             <div class="modal-btn-col">
                 <a id="btnWaLupaSandi" href="#" target="_blank" rel="noopener" class="btn-wa-reset">
-                    <i class="ri-whatsapp-line" style="font-size:18px;"></i>
+                    <i class="ri-whatsapp-line" aria-hidden="true" style="font-size:18px;"></i>
                     <span>Minta Reset ke Admin</span>
                 </a>
                 <button type="button" class="btn-close-modal" onclick="tutupModalLupaSandi()">Tutup</button>
             </div>
         </div>
     </div>
-    
-    <script src="config.js?v=76"></script>
-    <script src="db-bridge.js?v=76"></script>
+
+    <script src="config.js?v=78"></script>
+    <script src="db-bridge.js?v=78"></script>
     <script>
         const DEFAULT_WA_ADMIN = (typeof GlobalConfig !== 'undefined' && GlobalConfig.getDefaultWhatsapp)
             ? GlobalConfig.getDefaultWhatsapp()
@@ -625,7 +353,7 @@
                         : String(nomor == null ? '' : nomor).replace(/\D/g, '').replace(/^0/, '62');
                     if (bersih) adminWaNumber = bersih;
                 })
-                .catch(() => {});
+                .catch(() => null);
         }
 
         function syncLiteToggleUI() {
@@ -635,12 +363,12 @@
             const txt = document.getElementById('liteToggleText');
             if (!btn) return;
             btn.classList.toggle('active', isLite);
-            if (icon) icon.className = isLite ? 'ri-fire-line' : 'ri-flashlight-line';
+            if (icon) icon.className = isLite ? 'ri-check-line' : 'ri-speed-up-line';
             if (txt) txt.textContent = isLite ? 'Lite: ON' : 'Lite Mode';
         }
         function toggleLiteModeLogin() {
             const isLite = document.body.classList.toggle('lite-mode');
-            try { localStorage.setItem('lite_mode', isLite ? 'true' : 'false'); } catch (e) {}
+            try { localStorage.setItem('lite_mode', isLite ? 'true' : 'false'); } catch {}
             syncLiteToggleUI();
         }
         syncLiteToggleUI();
@@ -649,7 +377,7 @@
         const togglePassword = document.getElementById('togglePassword');
         const eyeIcon = document.getElementById('eyeIcon');
         const capsWarn = document.getElementById('capsLockWarn');
-        
+
         togglePassword.addEventListener('click', function () {
             const isPassword = passwordInput.getAttribute('type') === 'password';
             const newType = isPassword ? 'text' : 'password';
@@ -669,20 +397,20 @@
         function tampilkanError(pesan, judul) {
             document.getElementById('errorMsgText').innerText = pesan;
             const headerEl = document.getElementById('errorModalTitle');
-            if (headerEl) headerEl.innerText = judul || "Otorisasi Ditolak";
+            if (headerEl) headerEl.innerText = judul || 'Otorisasi Ditolak';
             document.getElementById('modalLoginError').style.display = 'flex';
         }
         function tutupError() {
             document.getElementById('modalLoginError').style.display = 'none';
             const headerEl = document.getElementById('errorModalTitle');
-            if (headerEl) headerEl.innerText = "Otorisasi Ditolak";
+            if (headerEl) headerEl.innerText = 'Otorisasi Ditolak';
         }
 
         function bukaModalLupaSandi() {
             const uVal = (document.getElementById('username').value || '').trim();
             const msg = uVal
                 ? `Halo Admin ZeroixDark, saya lupa kata sandi untuk akun Control Center *${uVal}*. Mohon bantu reset sandi saya.`
-                : `Halo Admin ZeroixDark, saya lupa kata sandi akun Control Center saya. Mohon bantu reset sandi saya.`;
+                : 'Halo Admin ZeroixDark, saya lupa kata sandi akun Control Center saya. Mohon bantu reset sandi saya.';
             document.getElementById('btnWaLupaSandi').href = `https://wa.me/${adminWaNumber}?text=${encodeURIComponent(msg)}`;
             document.getElementById('modalLupaSandi').style.display = 'flex';
         }
@@ -703,20 +431,19 @@
             }
         });
 
-        // Cek apakah user terpental karena sesi berakhir (keluar browser/tab >= 5 jam)
         function checkZeroixKickReason() {
             try {
                 const reason = sessionStorage.getItem('zeroix_kick_reason') || localStorage.getItem('zeroix_kick_reason');
                 if (reason === 'timeout_5h') {
-                    try { sessionStorage.removeItem('zeroix_kick_reason'); } catch (e) {}
-                    try { localStorage.removeItem('zeroix_kick_reason'); } catch (e) {}
+                    try { sessionStorage.removeItem('zeroix_kick_reason'); } catch {}
+                    try { localStorage.removeItem('zeroix_kick_reason'); } catch {}
                     tampilkanError(
-                        "Waktu sesi berakhir: Anda telah keluar dari browser/tab atau tidak ada aktivitas selama lebih dari 5 jam.\n\nDemi keamanan akun, silakan masuk (login) kembali.",
-                        "SESI KEDALUWARSA (5 JAM)"
+                        'Waktu sesi berakhir: Anda telah keluar dari browser/tab atau tidak ada aktivitas selama lebih dari 5 jam.\n\nDemi keamanan akun, silakan masuk kembali.',
+                        'SESI KEDALUWARSA (5 JAM)'
                     );
                     return true;
                 }
-            } catch (e) {}
+            } catch {}
             return false;
         }
         window.checkZeroixKickReason = checkZeroixKickReason;
@@ -740,7 +467,7 @@
                 }).catch(() => {
                     if (banner) banner.classList.remove('show');
                 });
-            } catch (e) {}
+            } catch {}
         }
 
         function initLoginPage() {
@@ -758,25 +485,25 @@
             const userIn = document.getElementById('username').value.trim();
             const passIn = document.getElementById('password').value;
             const btn = document.getElementById('btnLogin');
-            const defaultBtn = `<span>Otorisasi Akses</span> <i class="ri-arrow-right-line"></i>`;
+            const defaultBtn = '<i class="ri-shield-keyhole-line" aria-hidden="true"></i> <span>Otorisasi Akses</span>';
 
             if (typeof AuthBridge === 'undefined') {
-                tampilkanError("Sistem sedang diperbarui. Muat ulang halaman (refresh) lalu coba lagi.");
+                tampilkanError('Sistem sedang diperbarui. Muat ulang halaman lalu coba lagi.');
                 return;
             }
 
             if (!userIn || !passIn) {
-                tampilkanError("Validasi gagal: Identitas dan kata sandi wajib diisi.");
+                tampilkanError('Validasi gagal: Identitas dan kata sandi wajib diisi.');
                 return;
             }
 
-            btn.innerHTML = `<span>Memverifikasi...</span> <i class="ri-loader-4-line ri-spin"></i>`;
+            btn.innerHTML = '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i> <span>Memverifikasi...</span>';
             btn.disabled = true;
 
             let loginPromise;
             try { loginPromise = AuthBridge.login(userIn, passIn); }
             catch (e) { loginPromise = Promise.reject(e); }
-            if (!loginPromise) loginPromise = Promise.reject(new Error("Sistem belum siap. Muat ulang halaman."));
+            if (!loginPromise) loginPromise = Promise.reject(new Error('Sistem belum siap. Muat ulang halaman.'));
 
             loginPromise.then((user) => {
                 const nama = String(user.username || userIn);
@@ -793,10 +520,10 @@
                     localStorage.setItem('zeroix_last_active', String(Date.now()));
                     sessionStorage.removeItem('zeroix_kick_reason');
                     localStorage.removeItem('zeroix_kick_reason');
-                } catch (e) {}
-                window.location.replace("dashboard.html");
+                } catch {}
+                window.location.replace('dashboard.html');
             }).catch((error) => {
-                tampilkanError(error.message || "Otorisasi ditolak: Kredensial yang dimasukkan tidak valid.");
+                tampilkanError(error.message || 'Otorisasi ditolak: Kredensial yang dimasukkan tidak valid.');
                 btn.innerHTML = defaultBtn;
                 btn.disabled = false;
             });

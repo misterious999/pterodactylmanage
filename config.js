@@ -1,8 +1,6 @@
 // config.js - Konfigurasi Terpusat Enterprise (Bebas Cache)
 const GlobalConfig = {
-    // ============================================================
-    // URL Cloudflare Worker (API) — ditanam statis
-    // ============================================================
+    // URL Cloudflare Worker (API), ditanam statis
     // INSIDEN 25 Okt 2026: banyak ISP Indonesia (terbukti XL/Axis) memblokir
     // *.workers.dev di level DNS dengan mengarahkannya ke
     // "blockpage.xlaxiata.id". Karena yang diblokir lewat DNS, TLS-nya juga
@@ -11,12 +9,11 @@ const GlobalConfig = {
     //   curl: SSL: no alternative certificate subject name matches target hostname
     //   browser: TypeError: Failed to fetch     (bukan HTTP error!)
     //
-    // Akibatnya dashboard berhenti di "⏳"/"Err" dan login gagal, padahal
+    // Akibatnya dashboard tertahan di loading atau error dan login gagal, padahal
     // Worker sendiri sehat. Situs tetap terbuka karena halaman statis ada di
     // domain sendiri; yang hilang cuma semua panggilan API.
     //
-    // SOLUSI PERMANEN: pasang Custom Domain untuk Worker — domain sendiri
-    // tidak kena blokir DNS ISP.
+    // SOLUSI PERMANEN: pasang Custom Domain untuk Worker agar tidak kena blokir DNS ISP.
     //   Cloudflare Dashboard -> Workers & Pages -> zeroix-gatekeeper
     //   -> Settings -> Domains & Routes -> Add -> Custom domain
     //   -> isi: api.zeroixdarkmarket.web.id  (tunggu status Active)
@@ -25,7 +22,7 @@ const GlobalConfig = {
     // Domain workers.dev LAMA sengaja dipertahankan sebagai cadangan otomatis
     // (lihat workerFetch di bawah). Jadi kalau custom domain belum dipasang,
     // belum aktif, atau suatu saat gagal, permintaan otomatis dialihkan ke
-    // sana — situs tidak pernah jadi "mati total" hanya karena satu domain.
+    // fallback ini agar situs tidak mati total hanya karena satu domain.
     // Di jaringan yang tidak memblokir (WiFi/kampus/VPN), cadangan ini tetap
     // berfungsi penuh.
     WORKER_URL_FALLBACK: 'https://zeroix-gatekeeper.benak211.workers.dev',
@@ -36,8 +33,8 @@ const GlobalConfig = {
     getWorkerUrl: () => {
         try {
             const override = localStorage.getItem('zeroix_worker_url');
-            if (override && override.trim()) return override.trim().replace(/[\/?]+$/, '');
-        } catch (e) { /* localStorage bisa diblokir di mode privat */ }
+            if (override && override.trim()) return override.trim().replace(/[/?]+$/, '');
+        } catch { /* localStorage bisa diblokir di mode privat */ }
         return GlobalConfig.WORKER_URL_PRIMARY;
     },
     getWorkerFallbackUrl: () => GlobalConfig.WORKER_URL_FALLBACK,
@@ -46,17 +43,15 @@ const GlobalConfig = {
     // di-reset tiap reload supaya tidak menyimpan keadaan yang basi).
     _workerActive: null,
 
-    // --------------------------------------------------------
-    // workerFetch(path, opts) — pengirim request ke Worker dengan
+    // workerFetch(path, opts): pengirim request ke Worker dengan
     // auto-fallback antar domain. Dipakai SEMUA halaman lewat GlobalConfig,
     // supaya perilakunya seragam.
     //
-    // ATURAN PENTING: hanya GAGAL JARINGAN (TypeError dari fetch — DNS diblokir,
+    // ATURAN PENTING: hanya GAGAL JARINGAN (TypeError dari fetch: DNS diblokir,
     // TLS gagal, offline) yang dicoba ulang ke domain cadangan.
     // Respons HTTP apa pun (401/403/500) TIDAK diulang, karena itu jawaban
     // asli dari server. Kalau diulang, endpoint /pay/* bisa membuat
-    // tagihan QRIS dobel — jadi aturan ini wajib dipatuhi.
-    // --------------------------------------------------------
+    // tagihan QRIS dobel, jadi aturan ini wajib dipatuhi.
     workerFetch: (path, opts) => {
         const urls = [];
         const push = (u) => { if (u && urls.indexOf(u) < 0) urls.push(u); };

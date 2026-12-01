@@ -1,15 +1,15 @@
 /* ZeroixDark PWA Service Worker */
-const CACHE_NAME = 'zeroixdark-v85';
+const CACHE_NAME = 'zeroixdark-v86';
 
 const PRECACHE_ASSETS = [
     '/manifest.json',
     '/favicon.svg?v=9.4',
     '/favicon-512.png?v=9.4',
     '/default-product.svg',
-    '/config.js?v=77',
-    '/ui-confirm.js?v=76',
-    '/page-loader.js?v=76',
-    '/ptero-ui.css?v=9.4',
+    '/config.js?v=78',
+    '/ui-confirm.js?v=78',
+    '/page-loader.js?v=78',
+    '/ptero-ui.css?v=9.5',
     '/404.html'
 ];
 
@@ -35,40 +35,39 @@ const OFFLINE_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sedang Offline — ZeroixDark</title>
-  <meta name="theme-color" content="#060b1a">
+  <meta name="generator" content="Build by konoha">
+  <title>Sedang Offline | ZeroixDark</title>
+  <meta name="theme-color" content="#080d18">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      padding: 24px; background: #060b1a; color: #e9eeff;
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+      padding: 24px; background: #080d18; color: #eef2f9;
       font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; text-align: center;
     }
     .card {
-      max-width: 420px; width: 100%; padding: 34px 26px; border-radius: 22px;
-      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+      max-width: 420px; width: 100%; padding: 28px 24px; border-radius: 12px;
+      background: #0f172a; border: 1px solid #22304a;
     }
-    h1 { font-size: 1.5rem; margin-bottom: 10px; color: #5eead4; }
-    p { font-size: 0.94rem; color: #8d97b8; line-height: 1.6; margin-bottom: 22px; }
+    h1 { font-size: 1.4rem; margin-bottom: 10px; color: #2dd4bf; }
+    p { font-size: 0.94rem; color: #9fb0ca; line-height: 1.6; margin-bottom: 22px; }
     .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     button, a {
-      padding: 11px 20px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
-      cursor: pointer; text-decoration: none; border: none;
+      min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; text-decoration: none; border: 1px solid transparent;
     }
-    button {
-      background: linear-gradient(135deg, #5eead4, #818cf8); color: #060b1a;
-    }
-    a {
-      background: rgba(255,255,255,0.06); color: #e9eeff;
-      border: 1px solid rgba(255,255,255,0.12);
-    }
+    button { background: #2dd4bf; color: #051314; }
+    button:hover { background: #5eead4; }
+    a { background: #162036; color: #eef2f9; border-color: #22304a; }
+    a:hover { border-color: #2dd4bf; color: #2dd4bf; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
   </style>
 </head>
 <body>
   <main class="card">
     <h1>Koneksi Terputus</h1>
-    <p>Sepertinya perangkat Anda sedang offline. Periksa koneksi internet Anda lalu muat ulang halaman ini.</p>
+    <p>Perangkat Anda sedang offline. Periksa koneksi internet lalu muat ulang halaman ini.</p>
     <div class="actions">
       <button type="button" onclick="location.reload()">Coba Lagi</button>
       <a href="/store">Buka Toko</a>
@@ -82,7 +81,7 @@ self.addEventListener('install', (event) => {
         caches.open(CACHE_NAME).then((cache) =>
             Promise.allSettled(
                 PRECACHE_ASSETS.map((url) =>
-                    cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+                    cache.add(new Request(url, { cache: 'reload' })).catch(() => null)
                 )
             )
         ).then(() => self.skipWaiting())
@@ -126,7 +125,7 @@ self.addEventListener('fetch', (event) => {
             fetch(req).then((res) => {
                 if (res && res.ok && PUBLIC_NAV_ALLOWLIST.has(p)) {
                     const clone = res.clone();
-                    caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+                    caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => null);
                 }
                 return res;
             }).catch(async () => {
@@ -143,14 +142,14 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Gambar / ikon lokal: Cache-first dengan refresh di latar
+    // Gambar atau ikon lokal: Cache-first dengan refresh di latar
     if (/\.(svg|png|ico|webp)$/i.test(p)) {
         event.respondWith(
             caches.match(req).then((cached) => {
                 const net = fetch(req).then((res) => {
                     if (res && res.ok) {
                         const clone = res.clone();
-                        caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+                        caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => null);
                     }
                     return res;
                 }).catch(() => cached);
@@ -160,13 +159,13 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Asset JS/CSS/JSON lokal: Network-first supaya update selalu langsung masuk
+    // Asset JS/CSS/JSON lokal: Network-first supaya update langsung masuk
     if (/\.(js|css|json)$/i.test(p)) {
         event.respondWith(
             fetch(req).then((res) => {
                 if (res && res.ok) {
                     const clone = res.clone();
-                    caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+                    caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => null);
                 }
                 return res;
             }).catch(() => caches.match(req))
