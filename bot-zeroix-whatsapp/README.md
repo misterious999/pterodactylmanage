@@ -15,12 +15,12 @@ Bot WhatsApp ringan memakai `@whiskeysockets/baileys` (`github:RahmadTenpoles/ba
 
 ## Cara Pasang di Panel Pterodactyl (Node.js Egg)
 1. Upload isi folder `bot-zeroix-whatsapp/` ke container server Pterodactyl kamu (atau `git pull` repo ini dan set working/startup ke `bot-zeroix-whatsapp`).
-2. Pastikan menggunakan **Node.js 18 / 20** (Pterodactyl Egg Node.js).
+2. Pastikan menggunakan **Node.js 18 / 20+** (Pterodactyl Egg Node.js).
 3. Atur **Startup Command**:
    ```bash
    npm start
    ```
-   *(Bot punya `src/ensureDeps.js` yang otomatis menjalankan `npm install --omit=dev` jika `node_modules` belum terinstal.)*
+   *(Bot punya `src/ensureDeps.js` yang otomatis memeriksa seluruh modul utama & transitif Baileys lalu menjalankan `npm install --omit=dev --ignore-scripts --no-bin-links` bila ada modul yang kurang, tanpa perlu `git` CLI dan tanpa menimpa `.env` kamu.)*
 4. Isi Environment Variables (bisa langsung di file `.env` atau tab **Startup** Pterodactyl):
    - `WA_PAIRING_NUMBER` = Nomor WhatsApp yang dipakai jadi bot (awalan `62`, mis. `62851xxx`).
    - `WA_PAIRING_CODE` = Kode pairing 8 karakter huruf besar/angka (default `ZEROIXWA`).
