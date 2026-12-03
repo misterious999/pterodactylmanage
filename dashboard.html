@@ -147,8 +147,11 @@
         .live-chip { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 6px; background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.35); color: var(--success); font-size: 11px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
         .live-chip i { width: 7px; height: 7px; border-radius: 2px; background: var(--success); }
 
-        .stats-grid { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 30px; }
-        .stat-card { flex: 1 1 180px; min-width: 0; background: var(--glossy-surface); padding: 20px 16px; border-radius: 14px; border: 1px solid var(--border-color); border-top-color: rgba(125, 211, 252, 0.16); box-shadow: var(--glossy-sheen); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; transition: border-color 150ms ease; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; margin-bottom: 30px; }
+        .stat-card { min-width: 0; background: var(--glossy-surface); padding: 20px 16px; border-radius: 14px; border: 1px solid var(--border-color); border-top-color: rgba(125, 211, 252, 0.16); box-shadow: var(--glossy-sheen); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; transition: border-color 180ms ease, transform 180ms ease; }
+        @media (hover: hover) {
+            .stat-card:hover, .menu-card:hover { transform: translateY(-2px); }
+        }
         .stat-card:hover { border-color: var(--line-strong); }
         .stat-icon-wrapper { width: 42px; height: 42px; flex-shrink: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--surface-2); border: 1px solid var(--line); }
         .stat-icon-wrapper svg { width: 22px; height: 22px; }
@@ -163,12 +166,12 @@
         .stat-vps b { color: var(--primary); }
 
         @media (max-width: 768px) {
-            .stats-grid { gap: 12px; margin-bottom: 24px; }
-            .stat-card { flex: 1 1 calc(50% - 6px); padding: 16px 12px; }
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+            .stat-card { padding: 16px 12px; }
             .stat-value { font-size: 21px; }
             .live-chip { display: none; }
         }
-        @media (max-width: 480px) { .stat-card.stat-duo { flex: 1 1 100%; } }
+        @media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
 
         .menu-section { background: var(--glossy-surface); border: 1px solid var(--border-color); border-top-color: rgba(125, 211, 252, 0.16); box-shadow: var(--glossy-sheen); border-radius: 14px; padding: 24px; margin-bottom: 24px; }
         .section-title { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text-main); margin: 0 0 18px 0; font-weight: 700; display: flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: .04em; }
@@ -306,6 +309,7 @@
         </div>
 
         <div class="header-controls">
+            <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i><kbd>Ctrl+K</kbd></button>
             <button type="button" class="btn-menu" id="btnLiteMode" onclick="toggleLiteMode()" aria-label="Mode ringan" title="Mode Ringan" style="display: flex;">
                 <svg viewBox="0 0 24 24" id="iconLiteMode" aria-hidden="true"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
             </button>
@@ -364,7 +368,7 @@
         <div class="page-header">
             <div>
                 <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg> Tinjauan Infrastruktur</h1>
-                <p class="page-sub">Ringkasan jumlah server, user, serta beban RAM dan CPU tiap node sesuai cakupan akun Anda.</p>
+                <p class="page-sub" id="dashGreeting">Ringkasan jumlah server, user, serta beban RAM dan CPU tiap node sesuai cakupan akun Anda.</p>
             </div>
             <span class="live-chip"><i></i>TELEMETRI LIVE</span>
         </div>
@@ -519,6 +523,10 @@
         document.getElementById('sidebarName').innerText = username;
         let formatRole = role.replace(/_/g, ' ').toUpperCase();
         document.getElementById('roleUser').innerText = formatRole || "UNKNOWN";
+        const greetEl = document.getElementById('dashGreeting');
+        if (greetEl && username) {
+            greetEl.textContent = `Halo, ${username} — ringkasan server, user, serta telemetri RAM dan CPU sesuai cakupan akun Anda.`;
+        }
 
         function tutupModal(id) { document.getElementById(id).style.display = 'none'; }
         function showAiAlert(pesan, judul = "PERINGATAN SISTEM") { document.getElementById('alertTitle').innerText = judul; document.getElementById('alertBody').innerHTML = pesan; document.getElementById('modalAlert').style.display = 'flex'; }
@@ -1237,6 +1245,6 @@
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js"></script>
-    <script defer src="motion-fx.js?v=1"></script>
+    <script defer src="motion-fx.js?v=2"></script>
 </body>
 </html>

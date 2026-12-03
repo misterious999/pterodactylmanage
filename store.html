@@ -192,7 +192,7 @@
         .specs-section { max-width: 1200px; margin: 0 auto 38px auto; padding: 0 5%; }
         .specs-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 16px;
         }
         .spec-card {
@@ -201,9 +201,12 @@
             box-shadow: var(--glossy-sheen);
             padding: 20px; border-radius: 14px;
             display: flex; align-items: flex-start; gap: 14px;
-            transition: border-color 150ms ease; min-width: 0;
+            transition: border-color 180ms ease, transform 180ms ease; min-width: 0;
         }
         .spec-card:hover { border-color: var(--line-strong); }
+        @media (hover: hover) {
+            .spec-card:hover, .product-card:hover { transform: translateY(-3px); }
+        }
         .spec-card.featured-node { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(180deg, rgba(14, 165, 233, 0.11) 0%, #0c1526 48%, #0a1220 100%); }
         .spec-icon {
             width: 44px; height: 44px; border-radius: 10px;
@@ -244,6 +247,16 @@
         }
         .spec-live-item .sli-vals b { color: var(--ink); }
 
+        .section-head-row {
+            max-width: 1200px; margin: 0 auto 18px; padding: 0 5%;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        }
+        .section-head-row .section-title { max-width: none; margin: 0; padding: 0; }
+        .catalog-count-pill {
+            font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700;
+            padding: 5px 10px; border-radius: 8px; background: var(--surface-2);
+            border: 1px solid var(--line); color: var(--a1);
+        }
         .section-title {
             max-width: 1200px; margin: 0 auto 18px; padding: 0 5%;
             font-size: 1.18rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink);
@@ -254,10 +267,11 @@
             max-width: 1200px; margin: 0 auto 24px; padding: 0 5%;
             display: flex; flex-wrap: wrap; gap: 10px;
         }
+        .category-filter::-webkit-scrollbar { display: none; }
         .btn-category {
             background: var(--glossy-surface); color: var(--muted); border: 1px solid var(--line);
             min-height: 44px; padding: 9px 16px; border-radius: 10px;
-            font-size: 13px; font-weight: 600; cursor: pointer;
+            font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;
             box-shadow: var(--glossy-sheen);
             transition: border-color 150ms ease, color 150ms ease, filter 150ms ease;
         }
@@ -271,15 +285,21 @@
         .container { max-width: 1200px; margin: 0 auto; padding: 0 5% 72px 5%; }
         .product-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 20px;
         }
+        .product-grid.is-compact {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .product-grid.is-compact .img-container { height: 112px; }
+        .product-grid.is-compact .product-card { padding: 14px; }
         .product-card {
             background: var(--glossy-surface); border: 1px solid var(--line);
             border-top-color: rgba(125, 211, 252, 0.16);
             box-shadow: var(--glossy-sheen);
             border-radius: 14px; padding: 18px;
-            transition: border-color 150ms ease;
+            transition: border-color 180ms ease, transform 180ms ease;
             display: flex; flex-direction: column; position: relative; min-width: 0;
         }
         .product-card:hover { border-color: var(--line-strong); }
@@ -534,12 +554,27 @@
         /* Search, Sort, Lookup & Renew Controls */
         .store-toolbar { max-width: 1200px; margin: 0 auto 18px auto; padding: 0 5%; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
         .store-search-wrap { flex: 1 1 260px; position: relative; }
-        .store-search-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; pointer-events: none; }
+        .store-search-wrap > i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; pointer-events: none; }
         .store-search-wrap input {
-            width: 100%; min-height: 44px; padding: 10px 14px 10px 40px; border-radius: 10px;
+            width: 100%; min-height: 44px; padding: 10px 38px 10px 40px; border-radius: 10px;
             background: var(--input-bg); border: 1px solid var(--line-strong); color: var(--ink);
             font-family: inherit; font-size: 13.5px; transition: border-color 150ms ease;
         }
+        .store-search-clear {
+            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+            width: 32px; height: 32px; border-radius: 8px; border: none;
+            background: var(--surface-2); color: var(--muted); cursor: pointer;
+            display: none; align-items: center; justify-content: center; font-size: 16px;
+        }
+        .store-search-clear.show { display: inline-flex; }
+        .store-search-clear:hover { color: var(--a1); }
+        .btn-view-toggle {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            min-width: 44px; min-height: 44px; padding: 10px 12px; border-radius: 10px;
+            background: var(--glossy-surface); border: 1px solid var(--line-strong);
+            color: var(--muted); font-size: 16px; cursor: pointer; box-shadow: var(--glossy-sheen);
+        }
+        .btn-view-toggle:hover, .btn-view-toggle.active { color: var(--a1); border-color: var(--a1); }
         .store-search-wrap input:focus { border-color: var(--a1); }
         .store-sort-select {
             flex: 0 1 200px; min-height: 44px; padding: 10px 14px; border-radius: 10px;
@@ -569,6 +604,9 @@
         .lookup-msg { font-size: 12px; color: var(--a3); margin-top: 6px; }
         .lookup-msg:empty { display: none; }
 
+        @media (max-width: 1024px) {
+            .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        }
         @media (max-width: 860px) {
             .store-burger { display: inline-flex; }
             .store-nav-drawer {
@@ -585,12 +623,27 @@
             .store-nav-drawer .btn-nav-home,
             .store-nav-drawer .btn-login { width: 100%; justify-content: center; }
         }
+        @media (max-width: 720px) {
+            .specs-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .category-filter {
+                flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+                scroll-snap-type: x proximity; padding-bottom: 4px;
+            }
+            .btn-category { scroll-snap-align: start; }
+            .product-grid, .product-grid.is-compact { grid-template-columns: 1fr; gap: 14px; }
+            .store-toolbar { gap: 8px; }
+            .store-search-wrap { flex: 1 1 100%; }
+            .store-sort-select { flex: 1 1 140px; min-width: 0; }
+            .btn-renew-quick { flex: 1 1 auto; justify-content: center; }
+        }
         @media (max-width: 540px) {
             .navbar { padding: 12px 4%; }
-            .nav-actions { gap: 10px; }
+            .nav-actions { gap: 8px; }
             .brand { font-size: 1.08rem; gap: 8px; }
             .btn-nav-orders { padding: 8px 12px; font-size: 12.5px; }
-            .hero { padding: 28px 4% 20px; }
+            .hero { padding: 26px 4% 20px; }
             .btn-category { padding: 9px 14px; font-size: 12.5px; }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -611,6 +664,7 @@
             <span>Zeroix<b>Dark</b></span>
         </a>
         <nav class="nav-actions" aria-label="Navigasi Toko">
+            <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i><kbd>Ctrl+K</kbd></button>
             <button type="button" class="btn-nav-orders" onclick="bukaModalRiwayat()" title="Lihat riwayat transaksi dan data panel saya">
                 <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
                 <span class="nav-text">Pesanan</span>
@@ -721,12 +775,16 @@
             </div>
         </section>
 
-        <h2 class="section-title">Katalog Layanan</h2>
+        <div class="section-head-row">
+            <h2 class="section-title">Katalog Layanan</h2>
+            <span class="catalog-count-pill" id="catalogResultCount">Memuat katalog...</span>
+        </div>
 
         <div class="store-toolbar">
             <div class="store-search-wrap">
                 <i class="ri-search-line" aria-hidden="true"></i>
-                <input type="text" id="storeSearch" aria-label="Cari layanan di katalog" placeholder="Cari paket RAM, Private, Public V2, Reseller..." oninput="renderDenganFilterAktif()" autocomplete="off">
+                <input type="text" id="storeSearch" aria-label="Cari layanan di katalog" placeholder="Cari paket RAM, Private, Public V2, Reseller..." oninput="onStoreSearchInput()" autocomplete="off">
+                <button type="button" class="store-search-clear" id="storeSearchClear" aria-label="Hapus pencarian" onclick="clearStoreSearch()"><i class="ri-close-line" aria-hidden="true"></i></button>
             </div>
             <select id="storeSort" class="store-sort-select" onchange="renderDenganFilterAktif()" aria-label="Urutkan produk">
                 <option value="default">Urutan: Default</option>
@@ -735,6 +793,9 @@
             </select>
             <button type="button" class="btn-renew-quick" onclick="bukaModalPerpanjang()">
                 <i class="ri-refresh-line" aria-hidden="true"></i> Perpanjang Panel
+            </button>
+            <button type="button" class="btn-view-toggle" id="storeViewToggle" onclick="toggleStoreView()" aria-label="Ubah tampilan grid atau ringkas" title="Ubah Tampilan Katalog">
+                <i class="ri-layout-grid-line" aria-hidden="true"></i>
             </button>
         </div>
 
@@ -1178,6 +1239,44 @@
             return activeBtn ? (activeBtn.dataset.cat || 'Semua') : 'Semua';
         }
 
+        function onStoreSearchInput() {
+            const inp = document.getElementById('storeSearch');
+            const clr = document.getElementById('storeSearchClear');
+            if (clr && inp) clr.classList.toggle('show', !!inp.value.trim());
+            renderDenganFilterAktif();
+        }
+        function clearStoreSearch() {
+            const inp = document.getElementById('storeSearch');
+            const clr = document.getElementById('storeSearchClear');
+            if (inp) { inp.value = ''; inp.focus(); }
+            if (clr) clr.classList.remove('show');
+            renderDenganFilterAktif();
+        }
+        function toggleStoreView() {
+            const grid = document.getElementById('katalogProduk');
+            const btn = document.getElementById('storeViewToggle');
+            if (!grid || !btn) return;
+            const compact = grid.classList.toggle('is-compact');
+            btn.classList.toggle('active', compact);
+            const icon = btn.querySelector('i');
+            if (icon) icon.className = compact ? 'ri-list-check-2' : 'ri-layout-grid-line';
+            try { localStorage.setItem('zeroix_store_compact', compact ? '1' : '0'); } catch {}
+        }
+        (function restoreStoreView() {
+            try {
+                if (localStorage.getItem('zeroix_store_compact') === '1') {
+                    const grid = document.getElementById('katalogProduk');
+                    const btn = document.getElementById('storeViewToggle');
+                    if (grid) grid.classList.add('is-compact');
+                    if (btn) {
+                        btn.classList.add('active');
+                        const icon = btn.querySelector('i');
+                        if (icon) icon.className = 'ri-list-check-2';
+                    }
+                }
+            } catch {}
+        })();
+
         function renderDenganFilterAktif() {
             renderProducts(getActiveKategori());
         }
@@ -1185,6 +1284,7 @@
         // --- RENDER PRODUK ---
         function renderProducts(kategoriFilter) {
             const wadahKatalog = document.getElementById('katalogProduk');
+            const countBadge = document.getElementById('catalogResultCount');
             let filteredProducts = globalProducts.slice();
 
             if (kategoriFilter !== 'Semua') {
@@ -1210,6 +1310,9 @@
                 filteredProducts.sort((a, b) => Number(b.harga || 0) - Number(a.harga || 0));
             }
 
+            if (countBadge) {
+                countBadge.textContent = `${filteredProducts.length} layanan`;
+            }
             if (filteredProducts.length === 0) {
                 wadahKatalog.innerHTML = `
                     <div class="loading-state" style="color: var(--warning);">
@@ -2673,6 +2776,7 @@
             if (hasLiked) {
                 likeBtnEl.classList.add('active');
                 localStorage.setItem('hasLikedZeroixDark', 'true');
+                if (window.ZeroixToast) ZeroixToast('Terima kasih atas apresiasi Anda!', 'success');
             } else {
                 likeBtnEl.classList.remove('active');
                 localStorage.setItem('hasLikedZeroixDark', 'false');
@@ -2708,6 +2812,6 @@
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js"></script>
-    <script defer src="motion-fx.js?v=1"></script>
+    <script defer src="motion-fx.js?v=2"></script>
 </body>
 </html>

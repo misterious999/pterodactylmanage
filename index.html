@@ -145,7 +145,7 @@
         }
         .burger:hover { border-color: var(--accent); color: var(--accent); }
 
-        @media (max-width: 960px) {
+        @media (max-width: 1040px) {
             .nav-links {
                 position: absolute; top: 100%; left: 0; right: 0;
                 flex-direction: column; align-items: stretch; gap: 0;
@@ -178,16 +178,27 @@
         /* Hero */
         .hero {
             display: grid; grid-template-columns: 1.2fr .95fr;
-            gap: 36px; align-items: center; padding: 56px 0 64px;
+            gap: 36px; align-items: center; padding: 52px 0 64px;
+        }
+        .hero-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 12px; border-radius: 999px; margin-bottom: 16px;
+            background: rgba(14, 165, 233, 0.1); border: 1px solid rgba(56, 189, 248, 0.32);
+            color: var(--accent-hi); font-family: 'JetBrains Mono', monospace;
+            font-size: .74rem; font-weight: 700; letter-spacing: .02em;
+        }
+        .hero-pill-dot {
+            width: 7px; height: 7px; border-radius: 50%; background: var(--success);
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
         }
         h1 {
-            font-size: clamp(2rem, 4.4vw, 3.25rem);
+            font-size: clamp(1.95rem, 4.4vw, 3.25rem);
             font-weight: 800; line-height: 1.12;
             letter-spacing: -.03em; margin-bottom: 16px;
         }
         .hl-accent { color: var(--accent); }
         .typer { color: var(--accent-hi); font-weight: 600; }
-        .hero p.lead { color: var(--muted); font-size: 1rem; max-width: 560px; line-height: 1.65; }
+        .hero p.lead { color: var(--muted); font-size: clamp(.94rem, 1.5vw, 1.02rem); max-width: 560px; line-height: 1.65; }
         .ctas { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
         .spec-strip {
             display: flex; flex-wrap: wrap; gap: 18px;
@@ -237,7 +248,10 @@
             background: var(--glossy-surface); border: 1px solid var(--line);
             border-top-color: rgba(125, 211, 252, 0.16);
             box-shadow: var(--glossy-sheen);
-            border-radius: 14px; padding: 22px; transition: border-color 150ms ease;
+            border-radius: 14px; padding: 22px; transition: border-color 180ms ease, transform 180ms ease;
+        }
+        @media (hover: hover) {
+            .card:hover, .prod:hover, .service-card:hover, .stack-item:hover { transform: translateY(-2px); }
         }
         .card:hover { border-color: var(--line-strong); }
         .card .k { font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; display: block; font-family: 'JetBrains Mono', monospace; }
@@ -365,20 +379,34 @@
         .wa-toggle.wa-on { display: inline-flex !important; }
         #waFoot.wa-on { display: inline-flex !important; }
 
-        @media (max-width: 960px) {
-            .hero, .services-split, .cards, .prod-grid, .stack-grid, .foot-grid { grid-template-columns: 1fr; }
+        .spec-chip-inline {
+            display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+            margin-top: 12px; padding: 7px 10px; border-radius: 8px;
+            background: #08101e; border: 1px solid var(--line);
+            font-family: 'JetBrains Mono', monospace; font-size: .74rem; color: var(--accent-hi);
+        }
+        @media (max-width: 1024px) {
+            .hero, .services-split { grid-template-columns: 1fr; gap: 28px; }
+            .cards, .prod-grid, .stack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cards .card:last-child { grid-column: 1 / -1; }
+            .foot-grid { grid-template-columns: 1.6fr 1fr 1fr; gap: 22px; }
             .flow-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .flow-step:nth-child(2) { border-right: none; }
             .flow-step:nth-child(1), .flow-step:nth-child(2) { border-bottom: 1px solid var(--line); }
         }
-        @media (max-width: 600px) {
+        @media (max-width: 640px) {
             .wrap { padding: 0 16px; }
-            section { padding: 48px 0; }
-            .hero { padding: 32px 0 44px; }
+            section { padding: 44px 0; }
+            .hero { padding: 28px 0 40px; gap: 22px; }
+            .cards, .prod-grid, .stack-grid, .foot-grid { grid-template-columns: 1fr; }
+            .cards .card:last-child { grid-column: auto; }
             .flow-list { grid-template-columns: 1fr; }
             .flow-step { border-right: none; border-bottom: 1px solid var(--line); }
             .flow-step:last-child { border-bottom: none; }
-            .ctas .btn { width: 100%; }
+            .ctas .btn { flex: 1 1 calc(50% - 5px); }
+        }
+        @media (max-width: 440px) {
+            .ctas .btn { flex: 1 1 100%; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
@@ -530,6 +558,7 @@
             <a class="nav-a" href="#faq">FAQ</a>
             <a class="nav-a" href="/status">Status Node</a>
             <div class="nav-actions">
+                <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i><span>Menu Cepat</span><kbd>Ctrl+K</kbd></button>
                 <button type="button" class="btn" onclick="openPromoIntro()"><i class="ri-slideshow-3-line" aria-hidden="true"></i> Ringkasan</button>
                 <a class="btn" href="/login"><i class="ri-shield-keyhole-line" aria-hidden="true"></i> Masuk</a>
                 <a class="btn p" href="/store"><i class="ri-shopping-bag-3-line" aria-hidden="true"></i> Beli Panel</a>
@@ -542,6 +571,7 @@
     <div class="wrap">
         <header class="hero">
             <div>
+                <span class="hero-pill"><span class="hero-pill-dot" aria-hidden="true"></span> Aktivasi QRIS Otomatis · 24/7 Edge Provisioning</span>
                 <h1>Panel Server <span class="hl-accent">Aktif Otomatis</span> Setelah QRIS Lunas.</h1>
                 <p class="lead">Panel Pterodactyl Private, Public, dan Public V2 untuk <span class="typer mono" id="typer">Bot WhatsApp &amp; Telegram</span>. Pembayaran lewat QRIS diproses langsung oleh sistem sehingga akun dan server dibuat tanpa antre konfirmasi manual.</p>
                 <div class="ctas">
@@ -630,7 +660,8 @@
                     <article class="service-card">
                         <span class="service-tag">Node DE &amp; ID · Shared Tier</span>
                         <h3>Panel Public &amp; Public V2</h3>
-                        <p>Opsi ekonomis untuk bot WhatsApp, bot Telegram, atau Discord ringan. Public berjalan di node Germany (AMD EPYC-MILAN-V3 · 26 GB RAM · 6 CPU · 200 GB Disk) dan Public V2 di node Indonesia.</p>
+                        <p>Opsi ekonomis untuk bot WhatsApp, bot Telegram, atau Discord ringan. Public berjalan di node Germany dan Public V2 di node Indonesia.</p>
+                        <div class="spec-chip-inline"><i class="ri-cpu-line" aria-hidden="true"></i> Public DE: AMD EPYC-MILAN-V3 · 26 GB RAM · 6 CPU · 200 GB Disk</div>
                     </article>
                     <article class="service-card">
                         <span class="service-tag">Multi-Tenant Control Center</span>
@@ -1119,6 +1150,6 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js"></script>
-<script defer src="motion-fx.js?v=1"></script>
+<script defer src="motion-fx.js?v=2"></script>
 </body>
 </html>

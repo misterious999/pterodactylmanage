@@ -116,12 +116,17 @@
         .summary-title { font-weight: 700; font-size: 1.02rem; }
         .summary-sub { color: var(--muted); font-size: .84rem; margin-top: 2px; }
 
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 16px; }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .summary-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .btn.is-active { border-color: var(--accent); color: var(--accent); }
         .node-card {
             background: var(--glossy-surface); border: 1px solid var(--line);
             border-top-color: rgba(125, 211, 252, 0.16); box-shadow: var(--glossy-sheen);
             border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px;
-            transition: border-color 150ms ease;
+            transition: border-color 180ms ease, transform 180ms ease;
+        }
+        @media (hover: hover) {
+            .node-card:hover { transform: translateY(-2px); }
         }
         .node-card:hover { border-color: var(--line-strong); }
         .node-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -192,12 +197,17 @@
         }
         footer .links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; }
         footer a:hover { color: var(--accent); text-decoration: underline; }
+        @media (max-width: 760px) {
+            .grid { grid-template-columns: 1fr; }
+        }
         @media (max-width: 600px) {
             .nav-inner { padding: 12px 16px; }
             .nav-actions { gap: 10px; width: 100%; }
             .nav-actions .btn { flex: 1 1 auto; }
             .wrap { padding: 24px 16px 48px; }
             .summary-banner { padding: 16px; }
+            .summary-actions { width: 100%; }
+            .summary-actions .btn { flex: 1 1 auto; }
         }
         @media (max-width: 390px) {
             .vps-triple { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -221,6 +231,7 @@
                 <span>Zeroix<b>Dark</b></span>
             </a>
             <div class="nav-actions">
+                <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i><kbd>Ctrl+K</kbd></button>
                 <a class="btn" href="/"><i class="ri-home-5-line" aria-hidden="true"></i> Beranda</a>
                 <a class="btn p" href="/store"><i class="ri-shopping-bag-3-line" aria-hidden="true"></i> Toko</a>
                 <a class="btn" href="/login"><i class="ri-shield-keyhole-line" aria-hidden="true"></i> Login</a>
@@ -242,7 +253,11 @@
                     <div class="summary-sub" id="sumSub">Menghubungi Cloudflare Worker &amp; database toko <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
                 </div>
             </div>
-            <button type="button" class="btn" id="btnRefresh" onclick="cekSemuaStatus()"><i class="ri-refresh-line" aria-hidden="true"></i> Muat Ulang</button>
+            <div class="summary-actions">
+                <button type="button" class="btn" id="btnAutoRefresh" onclick="toggleAutoRefresh()" aria-pressed="false"><i class="ri-timer-line" aria-hidden="true"></i> <span id="autoRefreshLabel">Auto 30d</span></button>
+                <button type="button" class="btn" onclick="salinRingkasanStatus()"><i class="ri-file-copy-line" aria-hidden="true"></i> Salin Ringkasan</button>
+                <button type="button" class="btn" id="btnRefresh" onclick="cekSemuaStatus()"><i class="ri-refresh-line" aria-hidden="true"></i> Muat Ulang</button>
+            </div>
         </section>
 
         <section class="grid" id="statusGrid" aria-label="Daftar Node Infrastruktur">
@@ -661,12 +676,60 @@
             btn.innerHTML = '<i class="ri-refresh-line" aria-hidden="true"></i> Muat Ulang';
         }
 
+        let autoTimer = null;
+        let autoCountdown = 30;
+        let autoEnabled = false;
+        function toggleAutoRefresh() {
+            autoEnabled = !autoEnabled;
+            const btn = document.getElementById('btnAutoRefresh');
+            const lbl = document.getElementById('autoRefreshLabel');
+            if (btn) {
+                btn.classList.toggle('is-active', autoEnabled);
+                btn.setAttribute('aria-pressed', autoEnabled ? 'true' : 'false');
+            }
+            clearInterval(autoTimer);
+            if (!autoEnabled) {
+                if (lbl) lbl.textContent = 'Auto 30d';
+                return;
+            }
+            autoCountdown = 30;
+            if (lbl) lbl.textContent = `Auto ${autoCountdown}d`;
+            autoTimer = setInterval(() => {
+                autoCountdown--;
+                if (autoCountdown <= 0) {
+                    autoCountdown = 30;
+                    cekSemuaStatus();
+                }
+                if (lbl) lbl.textContent = `Auto ${autoCountdown}d`;
+            }, 1000);
+        }
+
+        function salinRingkasanStatus() {
+            const title = document.getElementById('sumTitle')?.textContent || 'Status ZeroixDark';
+            const sub = document.getElementById('sumSub')?.textContent || '';
+            const lines = [
+                `*${title}*`,
+                sub,
+                `• Panel Private: ${document.getElementById('badgePrivate')?.textContent?.trim() || '-'} (${document.getElementById('portPrivate')?.textContent || '-'})`,
+                `• Panel Public: ${document.getElementById('badgePublic')?.textContent?.trim() || '-'} (${document.getElementById('portPublic')?.textContent || '-'})`,
+                `• Panel Public V2: ${document.getElementById('badgePublicV2')?.textContent?.trim() || '-'} (${document.getElementById('portPublicV2')?.textContent || '-'})`,
+                'https://zeroixdarkmarket.web.id/status'
+            ].join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(lines).then(() => {
+                    if (window.ZeroixToast) ZeroixToast('Ringkasan status disalin ke clipboard.', 'success');
+                }).catch(() => {
+                    if (window.ZeroixToast) ZeroixToast('Gagal menyalin ke clipboard.', 'error');
+                });
+            }
+        }
+
         cekSemuaStatus();
     </script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js"></script>
-    <script defer src="motion-fx.js?v=1"></script>
+    <script defer src="motion-fx.js?v=2"></script>
 </body>
 </html>
