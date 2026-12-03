@@ -109,12 +109,12 @@ Module._load = function (request, parent, isMain) {
 process.env.FIREBASE_SECRET = 'test_secret_value';
 process.env.WA_OWNER_NUMBERS = '62895416479539';
 
-const { parseIncomingMessage } = require(path.join(ROOT, 'src/waUi'));
+const { parseIncomingMessage, trackOutgoingId } = require(path.join(ROOT, 'src/waUi'));
 const { dispatchMessage, formatCredentialsText } = require(path.join(ROOT, 'src/handlers'));
 
 async function run() {
     const mockSock = {
-        user: { id: '628111111111:1@s.whatsapp.net' },
+        user: { id: '628111111111:1@s.whatsapp.net', lid: '999888777666@lid' },
         waUploadToServer: async () => ({}),
         relayMessage: async (jid, message) => {
             sentMessages.push({ type: 'interactive', jid, message });
@@ -165,6 +165,41 @@ async function run() {
     // 5. Uji format kredensial panel
     const credsTxt = formatCredentialsText(mockOrder);
     assert.ok(credsTxt.includes('tester01') && credsTxt.includes('INV-TEST123'));
+
+    // 6. Uji pesan WhatsApp Web (3EB0 22 karakter) & nested container deviceSentMessage -> ephemeralMessage tidak terblokir
+    const webMenuMsg = parseIncomingMessage(mockSock, {
+        key: { id: '3EB01234567890ABCDEF12', remoteJid: '62895416479539@s.whatsapp.net', fromMe: false },
+        message: {
+            deviceSentMessage: {
+                destinationJid: '628111111111@s.whatsapp.net',
+                message: {
+                    ephemeralMessage: {
+                        message: { extendedTextMessage: { text: '\u200Bmenu' } },
+                    },
+                },
+            },
+        },
+    });
+    assert.strictEqual(webMenuMsg.isBaileys, false, 'Pesan WhatsApp Web 3EB0 harus tetap diproses');
+    assert.strictEqual(webMenuMsg.text, 'menu');
+    const beforeMenuCount = sentMessages.length;
+    await dispatchMessage(mockSock, webMenuMsg);
+    assert.ok(sentMessages.length > beforeMenuCount, 'Bot harus membalas command menu dari WhatsApp Web');
+
+    // 7. Uji self-chat manusia (fromMe=true bukan ID bot) vs ID keluar bot sendiri (trackOutgoingId)
+    const humanSelfMsg = parseIncomingMessage(mockSock, {
+        key: { id: '3EB0AAAABBBBCCCCDDDDEE', remoteJid: '999888777666@lid', fromMe: true },
+        message: { conversation: 'menu' },
+    });
+    assert.strictEqual(humanSelfMsg.isBaileys, false);
+    assert.strictEqual(humanSelfMsg.isOwner, true);
+
+    trackOutgoingId('MSG_SENT_BY_BOT_01');
+    const botEchoMsg = parseIncomingMessage(mockSock, {
+        key: { id: 'MSG_SENT_BY_BOT_01', remoteJid: '62895416479539@s.whatsapp.net', fromMe: true },
+        message: { conversation: 'echo' },
+    });
+    assert.strictEqual(botEchoMsg.isBaileys, true, 'ID keluar milik bot sendiri harus difilter agar tidak looping');
 
     console.log('ALL_WA_BOT_SMOKE_TESTS_OK');
 }

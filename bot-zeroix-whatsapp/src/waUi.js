@@ -11,6 +11,51 @@ const {
 } = require('./baileysLoader');
 const config = require('./config');
 
+const MAX_TRACKED_SENT_IDS = 2000;
+const sentMessageIds = new Set();
+const CONTAINER_WRAPPERS = [
+    'viewOnceMessage',
+    'viewOnceMessageV2',
+    'viewOnceMessageV2Extension',
+    'ephemeralMessage',
+    'documentWithCaptionMessage',
+    'editedMessage',
+    'deviceSentMessage',
+    'botInvokeMessage',
+    'associatedChildMessage',
+];
+
+function trackOutgoingId(id) {
+    if (!id) return;
+    const key = String(id);
+    if (sentMessageIds.size >= MAX_TRACKED_SENT_IDS) {
+        const first = sentMessageIds.values().next().value;
+        if (first) sentMessageIds.delete(first);
+    }
+    sentMessageIds.add(key);
+}
+
+function unwrapMessageContainer(rawMessage) {
+    let container = rawMessage;
+    let mtype = getContentType(container) || Object.keys(container || {})[0] || '';
+    for (let i = 0; i < 6 && mtype; i++) {
+        if (mtype === 'protocolMessage' && container?.protocolMessage?.editedMessage) {
+            container = container.protocolMessage.editedMessage;
+            mtype = getContentType(container) || Object.keys(container || {})[0] || '';
+            continue;
+        }
+        if (CONTAINER_WRAPPERS.includes(mtype) && container?.[mtype]?.message) {
+            container = container[mtype].message;
+            mtype = getContentType(container) || Object.keys(container || {})[0] || '';
+            continue;
+        }
+        break;
+    }
+    return { mtype, msg: mtype ? container?.[mtype] : null, container };
+}
+
+const stripZeroWidth = (val) => String(val || '').replace(/[\u200B-\u200F\uFEFF]/g, '').trim();
+
 const formatRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
 const formatWIB = (ms) => {
     if (!ms) return '-';
@@ -67,6 +112,8 @@ async function sendButtons(sock, chatJid, options = {}) {
         quoted = undefined,
     } = options;
 
+    if (!chatJid) return null;
+
     let imageMessage = null;
     if (imageBuffer) {
         try {
@@ -88,6 +135,9 @@ async function sendButtons(sock, chatJid, options = {}) {
     if (Array.isArray(buttons) && buttons.length > 0) {
         flowButtons.push(...buttons.filter(Boolean).slice(0, 6));
     }
+
+    const selfJid = sock.user?.id || sock.authState?.creds?.me?.id || '';
+    const genOpts = quoted ? { quoted, ...(selfJid ? { userJid: selfJid } : {}) } : {};
 
     try {
         const msg = generateWAMessageFromContent(
@@ -112,21 +162,29 @@ async function sendButtons(sock, chatJid, options = {}) {
                     },
                 },
             },
-            quoted ? { quoted } : {}
+            genOpts
         );
+        trackOutgoingId(msg?.key?.id);
+        if (typeof sock.__zeroixCacheSent === 'function') sock.__zeroixCacheSent(msg);
         return await sock.relayMessage(chatJid, msg.message, { messageId: msg.key.id });
-    } catch {
+    } catch (err) {
+        console.warn('[UI FALLBACK]', err?.message || err);
         const fallbackLines = [title ? `*${title}*` : '', body].filter(Boolean);
         if (buttons.length) {
             fallbackLines.push('');
             buttons.forEach((b) => {
                 try {
                     const p = JSON.parse(b.buttonParamsJson || '{}');
-                    if (p.display_text) fallbackLines.push(`• ${p.display_text}`);
+                    if (p.display_text) {
+                        fallbackLines.push(p.url ? `• ${p.display_text}: ${p.url}` : `• ${p.display_text}`);
+                    }
                 } catch {}
             });
         }
-        return sock.sendMessage(chatJid, { text: fallbackLines.join('\n') }, quoted ? { quoted } : {});
+        const sent = await sock.sendMessage(chatJid, { text: fallbackLines.join('\n') }, quoted ? { quoted } : {});
+        trackOutgoingId(sent?.key?.id);
+        if (typeof sock.__zeroixCacheSent === 'function') sock.__zeroixCacheSent(sent);
+        return sent;
     }
 }
 
@@ -135,35 +193,41 @@ async function sendButtons(sock, chatJid, options = {}) {
  */
 function parseIncomingMessage(sock, raw) {
     if (!raw || !raw.message || !raw.key) return null;
-    const chat = raw.key.remoteJid || '';
+    const chat = raw.key.remoteJid || raw.key.remoteJidAlt || '';
     if (!chat || chat === 'status@broadcast' || chat.endsWith('@newsletter')) return null;
 
     const id = raw.key.id || '';
-    const isBaileys = Boolean(
-        id && ((id.startsWith('BAE5') && id.length === 16) || (id.startsWith('3EB0') && id.length === 22))
-    );
     const fromMe = Boolean(raw.key.fromMe);
+    // Hanya anggap pesan bot jika ID berasal dari pesan keluar bot sendiri (jangan blokir 3EB0 WhatsApp Web / owner manusia)
+    const isBaileys = Boolean(
+        id &&
+            (sentMessageIds.has(id) ||
+                (fromMe && (id.startsWith('CLUTCH-') || (id.startsWith('BAE5') && id.length === 16))))
+    );
     const isGroup = chat.endsWith('@g.us');
 
-    const botJid = sock.user?.id ? jidNormalizedUser(sock.user.id).replace(/:\d+/g, '') : '';
-    const rawSender = fromMe ? botJid || chat : raw.key.participant || raw.participant || chat;
+    const rawMeId = sock.user?.id || sock.authState?.creds?.me?.id || '';
+    const rawMeLid = sock.user?.lid || sock.authState?.creds?.me?.lid || '';
+    const botJid = rawMeId ? jidNormalizedUser(rawMeId).replace(/:\d+/g, '') : '';
+    const botLid = rawMeLid ? jidNormalizedUser(rawMeLid).replace(/:\d+/g, '') : '';
+
+    const rawSender = fromMe
+        ? botJid || chat
+        : raw.key.participantAlt || raw.key.participant || raw.participant || raw.key.senderPn || raw.key.remoteJidAlt || chat;
     const sender = jidNormalizedUser(rawSender).replace(/:\d+/g, '');
     const senderDigits = sender.split('@')[0].replace(/\D/g, '');
-    const isOwner = Boolean(sender === botJid || config.whatsapp.ownerJids.includes(sender) || config.whatsapp.ownerNumbers.includes(senderDigits));
+    const altJid = raw.key.senderPn || raw.key.participantAlt || raw.key.remoteJidAlt || '';
+    const altDigits = altJid ? jidNormalizedUser(altJid).split('@')[0].replace(/\D/g, '') : '';
 
-    const mtype = getContentType(raw.message) || Object.keys(raw.message)[0];
-    let msg = raw.message[mtype];
-    if (
-        mtype === 'viewOnceMessage' ||
-        mtype === 'viewOnceMessageV2' ||
-        mtype === 'viewOnceMessageV2Extension' ||
-        mtype === 'ephemeralMessage' ||
-        mtype === 'documentWithCaptionMessage'
-    ) {
-        const inner = msg?.message;
-        const innerType = inner ? getContentType(inner) || Object.keys(inner)[0] : null;
-        if (inner && innerType) msg = inner[innerType];
-    }
+    const isOwner = Boolean(
+        (botJid && sender === botJid) ||
+            (botLid && (sender === botLid || chat === botLid)) ||
+            config.whatsapp.ownerJids.includes(sender) ||
+            config.whatsapp.ownerNumbers.includes(senderDigits) ||
+            (altDigits && config.whatsapp.ownerNumbers.includes(altDigits))
+    );
+
+    const { mtype, msg, container } = unwrapMessageContainer(raw.message);
 
     let interactiveId = '';
     if (mtype === 'interactiveResponseMessage' || msg?.nativeFlowResponseMessage) {
@@ -172,33 +236,48 @@ function parseIncomingMessage(sock, raw) {
         } catch {}
     }
 
-    const buttonId =
+    const buttonId = stripZeroWidth(
         interactiveId ||
-        raw.message?.buttonsResponseMessage?.selectedButtonId ||
-        raw.message?.templateButtonReplyMessage?.selectedId ||
-        raw.message?.listResponseMessage?.singleSelectReply?.selectedRowId ||
-        '';
+            msg?.selectedButtonId ||
+            msg?.selectedId ||
+            msg?.singleSelectReply?.selectedRowId ||
+            container?.buttonsResponseMessage?.selectedButtonId ||
+            container?.templateButtonReplyMessage?.selectedId ||
+            container?.listResponseMessage?.singleSelectReply?.selectedRowId ||
+            raw.message?.buttonsResponseMessage?.selectedButtonId ||
+            raw.message?.templateButtonReplyMessage?.selectedId ||
+            raw.message?.listResponseMessage?.singleSelectReply?.selectedRowId ||
+            ''
+    );
 
-    const text =
-        raw.message?.conversation ||
-        msg?.text ||
-        msg?.caption ||
-        (mtype === 'extendedTextMessage' && msg?.text) ||
-        buttonId ||
-        '';
+    const rawText =
+        typeof msg === 'string'
+            ? msg
+            : msg?.text ||
+              msg?.caption ||
+              msg?.contentText ||
+              msg?.hydratedContentText ||
+              msg?.title ||
+              msg?.name ||
+              container?.conversation ||
+              container?.extendedTextMessage?.text ||
+              raw.message?.conversation ||
+              raw.message?.extendedTextMessage?.text ||
+              buttonId ||
+              '';
 
     return {
         raw,
         id,
         chat,
         sender,
-        senderDigits,
+        senderDigits: altDigits || senderDigits,
         fromMe,
         isBaileys,
         isGroup,
         isOwner,
-        buttonId: String(buttonId || '').trim(),
-        text: String(text || '').trim(),
+        buttonId,
+        text: stripZeroWidth(rawText),
     };
 }
 
@@ -210,4 +289,5 @@ module.exports = {
     btnCopy,
     sendButtons,
     parseIncomingMessage,
+    trackOutgoingId,
 };

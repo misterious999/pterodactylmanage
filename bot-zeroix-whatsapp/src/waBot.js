@@ -24,6 +24,37 @@ let reconnecting = false;
 let watcherTimer = null;
 const knownPaidIds = new Set();
 let watcherBootstrapped = false;
+const sentMessageStore = new Map();
+const processedMessageKeys = new Set();
+
+function rememberSentMessage(msg) {
+    const id = msg?.key?.id;
+    if (!id || !msg?.message) return;
+    if (sentMessageStore.size >= 500) {
+        const first = sentMessageStore.keys().next().value;
+        if (first) sentMessageStore.delete(first);
+    }
+    sentMessageStore.set(id, msg.message);
+}
+
+function markMessageProcessed(keyStr) {
+    if (!keyStr) return false;
+    if (processedMessageKeys.has(keyStr)) return true;
+    if (processedMessageKeys.size >= 2000) {
+        const first = processedMessageKeys.values().next().value;
+        if (first) processedMessageKeys.delete(first);
+    }
+    processedMessageKeys.add(keyStr);
+    return false;
+}
+
+function getMessageTimestampSec(raw) {
+    const ts = raw?.messageTimestamp;
+    if (!ts) return 0;
+    if (typeof ts === 'object' && typeof ts.toNumber === 'function') return ts.toNumber();
+    if (typeof ts === 'object' && typeof ts.low === 'number') return ts.low;
+    return Number(ts) || 0;
+}
 
 function getSocket() {
     return activeSocket;
@@ -121,11 +152,15 @@ async function startWhatsAppBot() {
         printQRInTerminal: false,
         keepAliveIntervalMs: 30000,
         connectTimeoutMs: 60000,
+        defaultQueryTimeoutMs: 0,
         markOnlineOnConnect: true,
         syncFullHistory: false,
-        getMessage: async () => undefined,
+        emitOwnEvents: false,
+        generateHighQualityLinkPreview: false,
+        getMessage: async (key) => (key?.id ? sentMessageStore.get(key.id) : undefined),
     });
 
+    sock.__zeroixCacheSent = rememberSentMessage;
     activeSocket = sock;
     sock.ev.on('creds.update', saveCreds);
 
@@ -196,11 +231,49 @@ async function startWhatsAppBot() {
     });
 
     sock.ev.on('messages.upsert', async (chatUpdate) => {
-        if (chatUpdate.type !== 'notify' || !Array.isArray(chatUpdate.messages)) return;
+        if (!Array.isArray(chatUpdate?.messages)) return;
+        const isAppend = chatUpdate.type === 'append';
+        if (chatUpdate.type !== 'notify' && !isAppend) return;
+
+        const nowSec = Math.floor(Date.now() / 1000);
         for (const raw of chatUpdate.messages) {
             try {
+                if (!raw?.key) continue;
+                const jid = raw.key.remoteJid || raw.key.remoteJidAlt || '';
+                if (!jid || jid === 'status@broadcast' || jid.endsWith('@newsletter')) continue;
+
+                // Pada tipe 'append' (mis. pesan offline saat koneksi baru aktif), proses hanya pesan segar (<= 120 detik)
+                if (isAppend) {
+                    const ts = getMessageTimestampSec(raw);
+                    if (!ts || nowSec - ts > 120) continue;
+                }
+
+                if (!raw.message) {
+                    if (raw.messageStubType) {
+                        console.warn(
+                            chalk.yellow(
+                                `[MSG STUB] Dari: ${jid} | stubType=${raw.messageStubType} | params=${JSON.stringify(raw.messageStubParameters || [])}`
+                            )
+                        );
+                    }
+                    continue;
+                }
+
+                const dedupKey = `${jid}:${raw.key.id || ''}`;
+                if (raw.key.id && markMessageProcessed(dedupKey)) continue;
+
                 const msg = parseIncomingMessage(sock, raw);
-                if (!msg) continue;
+                if (!msg) {
+                    console.log(chalk.gray(`[MSG SKIP] Tidak dapat diparse: remoteJid=${jid} id=${raw.key.id || '-'}`));
+                    continue;
+                }
+                if (msg.isBaileys) continue;
+
+                const preview = (msg.buttonId || msg.text || '').replace(/\s+/g, ' ').slice(0, 60);
+                console.log(
+                    chalk.cyan(`[MSG]`) +
+                        ` Dari: +${msg.senderDigits || msg.sender} (${msg.isOwner ? 'OWNER' : 'USER'}, ${msg.isGroup ? 'Grup' : 'DM'}${msg.fromMe ? ', self' : ''}) | Teks: "${preview}"`
+                );
                 await dispatchMessage(sock, msg);
             } catch (err) {
                 console.error(chalk.red('[HANDLER ERR]'), err.message);
