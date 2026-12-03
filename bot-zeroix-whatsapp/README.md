@@ -20,7 +20,7 @@ Bot WhatsApp ringan memakai `@whiskeysockets/baileys` (`github:RahmadTenpoles/ba
    ```bash
    npm start
    ```
-   *(Bot punya `src/ensureDeps.js` yang otomatis memeriksa seluruh modul utama & transitif Baileys lalu menjalankan `npm install --omit=dev --no-audit --no-fund --no-bin-links` serta ekstraksi streaming runtime Baileys bila ada modul yang kurang, tanpa perlu `git` CLI dan tanpa menimpa `.env` kamu.)*
+   *(Bot cukup membutuhkan 8 paket inti di `package.json`. `src/ensureDeps.js` hanya mengecek 8 modul itu dan menjalankan `npm install --omit=dev --ignore-scripts --no-bin-links` bila belum ada, tanpa script ekstrak berat dan tanpa menyentuh `.env` kamu.)*
 4. Isi Environment Variables (bisa langsung di file `.env` atau tab **Startup** Pterodactyl):
    - `WA_PAIRING_NUMBER` = Nomor WhatsApp yang dipakai jadi bot (awalan `62`, mis. `62851xxx`).
    - `WA_PAIRING_CODE` = Kode pairing 8 karakter huruf besar/angka (default `ZEROIXWA`).
