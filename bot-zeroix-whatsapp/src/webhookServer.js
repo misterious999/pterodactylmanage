@@ -1,9 +1,16 @@
 // src/webhookServer.js - Server HTTP Pterodactyl Healthcheck & Receiver WA_GATEWAY_URL (Opsi 3)
 'use strict';
 
+const crypto = require('crypto');
 const express = require('express');
 const config = require('./config');
 const { btnUrl, btnReply, sendButtons, formatWIB } = require('./waUi');
+
+function safeTokenMatch(given, expected) {
+    const a = crypto.createHash('sha256').update(String(given || '')).digest();
+    const b = crypto.createHash('sha256').update(String(expected || '')).digest();
+    return crypto.timingSafeEqual(a, b);
+}
 
 function createWebhookServer(getSocketFn) {
     const app = express();
@@ -24,7 +31,7 @@ function createWebhookServer(getSocketFn) {
         const token = config.server.gatewayToken;
         if (token) {
             const auth = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
-            if (auth !== token) return res.status(401).json({ ok: false, error: 'Unauthorized' });
+            if (!auth || !safeTokenMatch(auth, token)) return res.status(401).json({ ok: false, error: 'Unauthorized' });
         }
 
         const reminders = Array.isArray(req.body?.reminders) ? req.body.reminders : [];
