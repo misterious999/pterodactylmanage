@@ -183,11 +183,14 @@ const GlobalConfig = {
         }
         if (out.memorySource !== 'vps-agent' && !out.osMemoryMb) {
             out.memoryTotalMb = 26 * 1024;
+            if (out.memoryTotalSource !== 'wings-os') {
+                out.panelMemoryMb = out.memoryTotalMb;
+            }
             const used = Number(out.memoryUsedMb ?? out.memoryAllocatedMb ?? 0);
             out.memoryFreeMb = Math.max(0, out.memoryTotalMb - used);
             out.memoryPercent = Math.min(999, Math.round((used / out.memoryTotalMb) * 100));
         }
-        if (out.diskSource !== 'vps-agent' && out.diskSource !== 'wings-live') {
+        if (out.diskSource !== 'vps-agent') {
             out.diskTotalMb = 200 * 1024;
             const dUsed = Number(out.diskUsedMb ?? out.diskAllocatedMb ?? 0);
             out.diskFreeMb = Math.max(0, out.diskTotalMb - dUsed);

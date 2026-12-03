@@ -1174,7 +1174,7 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
 
     const hasLiveMem = firstWings && firstWings.liveRamUsedMb !== null && firstWings.liveRamUsedMb !== undefined;
     const hasLiveDisk = firstWings && firstWings.liveDiskUsedMb !== null && firstWings.liveDiskUsedMb !== undefined;
-    const memoryUsedMb = hasLiveMem ? Math.min(memoryTotalMb || Infinity, firstWings.liveRamUsedMb) : memoryAllocatedMb;
+    const memoryUsedMb = hasLiveMem ? Math.min(firstWings?.osMemoryMb || Infinity, firstWings.liveRamUsedMb) : memoryAllocatedMb;
     const memoryFreeMb = Math.max(0, memoryTotalMb - memoryUsedMb);
     const memoryPercent = memoryTotalMb > 0 ? Math.min(999, Math.round((memoryUsedMb / memoryTotalMb) * 100)) : 0;
     const diskUsedMb = hasLiveDisk ? Math.min(diskTotalMb || Infinity, firstWings.liveDiskUsedMb) : diskAllocatedMb;
@@ -1299,11 +1299,14 @@ function applyPublicNodeBaseline(info) {
     }
     if (out.memorySource !== 'vps-agent' && !out.osMemoryMb) {
         out.memoryTotalMb = PUBLIC_NODE_BASELINE.memoryTotalMb;
-        const used = Number(out.memoryUsedMb ?? out.memoryAllocatedMb ?? 0);
+        if (out.memoryTotalSource !== 'wings-os') {
+            out.panelMemoryMb = out.memoryTotalMb;
+        }
+        const used = Math.min(out.memoryTotalMb, Number(out.memoryUsedMb ?? out.memoryAllocatedMb ?? 0));
         out.memoryFreeMb = Math.max(0, out.memoryTotalMb - used);
         out.memoryPercent = Math.min(999, Math.round((used / out.memoryTotalMb) * 100));
     }
-    if (out.diskSource !== 'vps-agent' && out.diskSource !== 'wings-live') {
+    if (out.diskSource !== 'vps-agent') {
         out.diskTotalMb = PUBLIC_NODE_BASELINE.diskTotalMb;
         const dUsed = Number(out.diskUsedMb ?? out.diskAllocatedMb ?? 0);
         out.diskFreeMb = Math.max(0, out.diskTotalMb - dUsed);
