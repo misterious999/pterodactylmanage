@@ -1281,6 +1281,12 @@
             });
 
             wadahKatalog.innerHTML = html;
+            if (!window.__zxCatalogAnimated && window.ZeroixMotion) {
+                window.__zxCatalogAnimated = true;
+                window.ZeroixMotion.reveal('#katalogProduk .product-card');
+            } else if (window.ZeroixMotion) {
+                window.ZeroixMotion.refresh();
+            }
         }
 
         // --- FUNGSI KLIK FILTER KATEGORI ---
@@ -1289,6 +1295,7 @@
                 btn.classList.remove('active');
             });
             btnElement.classList.add('active');
+            window.__zxCatalogAnimated = false;
             renderProducts(kategori);
         }
 
@@ -2697,5 +2704,10 @@
             });
         }
     </script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js"></script>
+    <script defer src="motion-fx.js?v=1"></script>
 </body>
 </html>
