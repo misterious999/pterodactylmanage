@@ -1260,6 +1260,7 @@ function mergeVpsTelemetry(base, tel) {
         out.diskUsedMb = Number(tel.diskUsedMb || 0);
         out.diskFreeMb = Number(tel.diskFreeMb ?? Math.max(0, out.diskTotalMb - out.diskUsedMb));
         out.diskPercent = Math.min(100, Math.round((out.diskUsedMb / out.diskTotalMb) * 100));
+        out.diskSource = 'vps-agent';
     }
     if (Number(tel.cpuThreads || 0) > 0 || tel.cpuUsedPercent !== undefined) {
         if (Number(tel.cpuThreads || 0) > 0) {
@@ -1272,6 +1273,42 @@ function mergeVpsTelemetry(base, tel) {
         out.cpuSource = 'vps-agent';
     }
     out.telemetryUpdatedAt = tel.updatedAt;
+    return out;
+}
+
+const PUBLIC_NODE_BASELINE = {
+    processor: 'AMD EPYC-MILAN-V3',
+    cpuThreads: 6,
+    memoryTotalMb: 26 * 1024,
+    diskTotalMb: 200 * 1024,
+};
+
+function applyPublicNodeBaseline(info) {
+    if (!info || !info.online) return info;
+    const out = { ...info };
+    if (!out.processor || /\bvCPU\s*·/i.test(out.processor)) {
+        out.processor = PUBLIC_NODE_BASELINE.processor;
+    }
+    if (!Number(out.cpuThreads || 0)) {
+        out.cpuThreads = PUBLIC_NODE_BASELINE.cpuThreads;
+        out.cpuCapacityPercent = out.cpuThreads * 100;
+        if (out.cpuSource === 'pterodactyl' && out.cpuAllocatedPercent !== undefined) {
+            out.cpuPercent = Math.min(100, Math.round((Number(out.cpuAllocatedPercent || 0) / out.cpuCapacityPercent) * 100));
+            out.cpuFreeCapacityPercent = Math.max(0, out.cpuCapacityPercent - Number(out.cpuAllocatedPercent || 0));
+        }
+    }
+    if (out.memorySource !== 'vps-agent' && !out.osMemoryMb) {
+        out.memoryTotalMb = PUBLIC_NODE_BASELINE.memoryTotalMb;
+        const used = Number(out.memoryUsedMb ?? out.memoryAllocatedMb ?? 0);
+        out.memoryFreeMb = Math.max(0, out.memoryTotalMb - used);
+        out.memoryPercent = Math.min(999, Math.round((used / out.memoryTotalMb) * 100));
+    }
+    if (out.diskSource !== 'vps-agent' && out.diskSource !== 'wings-live') {
+        out.diskTotalMb = PUBLIC_NODE_BASELINE.diskTotalMb;
+        const dUsed = Number(out.diskUsedMb ?? out.diskAllocatedMb ?? 0);
+        out.diskFreeMb = Math.max(0, out.diskTotalMb - dUsed);
+        out.diskPercent = Math.min(999, Math.round((dUsed / out.diskTotalMb) * 100));
+    }
     return out;
 }
 
@@ -1304,6 +1341,9 @@ async function handleNodeStatus(env, cors) {
     for (const [mode] of entries) {
         if (telemetryMap && telemetryMap[mode]) {
             out[mode] = mergeVpsTelemetry(out[mode], telemetryMap[mode]);
+        }
+        if (mode === 'public') {
+            out[mode] = applyPublicNodeBaseline(out[mode]);
         }
     }
     const payload = { ok: true, nodes: out, timestamp: Date.now() };

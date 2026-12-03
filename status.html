@@ -306,12 +306,12 @@
                 <div class="node-top">
                     <div>
                         <div class="node-name">Panel Public</div>
-                        <div class="node-region" id="regPublic">DE · Shared</div>
+                        <div class="node-region" id="regPublic">DE · Shared · 26 GB RAM · 6 CPU · 200 GB Disk</div>
                     </div>
                     <span class="badge zx-badge-checking" id="badgePublic">Memeriksa <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
                 </div>
                 <div class="vps-metrics">
-                    <div class="vps-proc"><i class="ri-cpu-line" aria-hidden="true"></i> <span id="procPublic">Prosesor: Memeriksa...</span></div>
+                    <div class="vps-proc"><i class="ri-cpu-line" aria-hidden="true"></i> <span id="procPublic">Prosesor: AMD EPYC-MILAN-V3</span></div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-ram-line" aria-hidden="true"></i> RAM VPS</span><span class="mono" id="ramPublic">-</span></div>
                         <div class="vps-bar zx-bar-track"><i id="ramBarPublic" class="zx-bar-sweep"></i></div>
@@ -399,7 +399,7 @@
         <div>&copy; <span id="yr">2026</span> ZeroixDark · Zeroix Enterprise · Build by Pstar7</div>
     </footer>
 
-    <script src="config.js?v=78"></script>
+    <script src="config.js?v=79"></script>
     <script>
         document.getElementById('yr').textContent = new Date().getFullYear();
 
@@ -598,7 +598,10 @@
                     const json = await r.json();
                     const nodes = (json && json.nodes) || {};
                     Object.keys(map).forEach((m) => {
-                        const info = nodes[m];
+                        const rawInfo = nodes[m];
+                        const info = (window.GlobalConfig && GlobalConfig.normalizeNodeTelemetry)
+                            ? GlobalConfig.normalizeNodeTelemetry(m, rawInfo)
+                            : rawInfo;
                         const ids = map[m];
                         if (!info) {
                             setBadge(ids.badge, 'warn', 'Tidak Diketahui');

@@ -652,8 +652,8 @@
                     <div class="spec-icon" aria-hidden="true"><i class="ri-global-line"></i></div>
                     <div class="spec-info">
                         <h4>Public Node [DE]</h4>
-                        <p><b>Region:</b> Germany &bull; Shared node untuk bot standar.</p>
-                        <div class="spec-live-proc" id="specProcPublic">Prosesor: Memeriksa langsung <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                        <p><b>Region:</b> Germany &bull; Shared node (26 GB RAM · 6 CPU · 200 GB Disk).</p>
+                        <div class="spec-live-proc" id="specProcPublic">Prosesor: AMD EPYC-MILAN-V3 <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
                         <div class="spec-live-rows" id="specStatsPublic">
                             <div class="spec-live-item">
                                 <div class="sli-top"><span>RAM VPS</span><span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
@@ -894,7 +894,7 @@
         </div>
     </footer>
 
-    <script src="config.js?v=78"></script>
+    <script src="config.js?v=79"></script>
     <script src="ui-confirm.js?v=79"></script>
     <script src="db-bridge.js?v=78"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -932,7 +932,10 @@
                 { key: 'private', label: 'Panel Private' }
             ];
             pills.innerHTML = order.map(({ key, label }) => {
-                const info = nodeStatusMap[key];
+                const rawInfo = nodeStatusMap[key];
+                const info = (window.GlobalConfig && GlobalConfig.normalizeNodeTelemetry)
+                    ? GlobalConfig.normalizeNodeTelemetry(key, rawInfo)
+                    : rawInfo;
                 if (!info) return `<span class="node-pill zx-badge-checking">${label}: Memeriksa <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>`;
                 if (!info.online) {
                     return `<span class="node-pill is-down"><i class="ri-tools-line"></i> ${label}: Maintenance / Offline</span>`;
@@ -980,7 +983,10 @@
             const barCls = (pct) => (pct >= 85 ? 'high' : (pct >= 65 ? 'warn' : ''));
 
             targets.forEach(({ key, procId, statsId }) => {
-                const info = nodeStatusMap[key];
+                const rawInfo = nodeStatusMap[key];
+                const info = (window.GlobalConfig && GlobalConfig.normalizeNodeTelemetry)
+                    ? GlobalConfig.normalizeNodeTelemetry(key, rawInfo)
+                    : rawInfo;
                 const procEl = document.getElementById(procId);
                 const statsEl = document.getElementById(statsId);
                 if (!procEl || !statsEl) return;

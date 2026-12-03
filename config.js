@@ -164,5 +164,35 @@ const GlobalConfig = {
         eggId: "15",
         nodeId: "1",
         nestId: "5"
-    })
+    }),
+
+    // Baseline spesifikasi node Publik saat vps-agent belum melaporkan data OS langsung
+    normalizeNodeTelemetry: (mode, info) => {
+        if (!info || mode !== 'public' || !info.online) return info;
+        const out = { ...info };
+        if (!out.processor || /\bvCPU\s*·/i.test(out.processor)) {
+            out.processor = 'AMD EPYC-MILAN-V3';
+        }
+        if (!Number(out.cpuThreads || 0)) {
+            out.cpuThreads = 6;
+            out.cpuCapacityPercent = 600;
+            if (out.cpuSource === 'pterodactyl' && out.cpuAllocatedPercent !== undefined) {
+                out.cpuPercent = Math.min(100, Math.round((Number(out.cpuAllocatedPercent || 0) / 600) * 100));
+                out.cpuFreeCapacityPercent = Math.max(0, 600 - Number(out.cpuAllocatedPercent || 0));
+            }
+        }
+        if (out.memorySource !== 'vps-agent' && !out.osMemoryMb) {
+            out.memoryTotalMb = 26 * 1024;
+            const used = Number(out.memoryUsedMb ?? out.memoryAllocatedMb ?? 0);
+            out.memoryFreeMb = Math.max(0, out.memoryTotalMb - used);
+            out.memoryPercent = Math.min(999, Math.round((used / out.memoryTotalMb) * 100));
+        }
+        if (out.diskSource !== 'vps-agent' && out.diskSource !== 'wings-live') {
+            out.diskTotalMb = 200 * 1024;
+            const dUsed = Number(out.diskUsedMb ?? out.diskAllocatedMb ?? 0);
+            out.diskFreeMb = Math.max(0, out.diskTotalMb - dUsed);
+            out.diskPercent = Math.min(999, Math.round((dUsed / out.diskTotalMb) * 100));
+        }
+        return out;
+    }
 };
