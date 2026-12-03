@@ -584,11 +584,45 @@
         .store-sort-select option { background: #0c1526; color: var(--ink); }
         .btn-renew-quick {
             display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
-            padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
+            padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
             background: var(--glossy-surface); color: var(--a1); border: 1px solid var(--line-strong);
-            box-shadow: var(--glossy-sheen); cursor: pointer;
+            box-shadow: var(--glossy-sheen); cursor: pointer; white-space: nowrap;
         }
         .btn-renew-quick:hover { border-color: var(--a1); }
+        .btn-upgrade-quick { color: #a7f3d0; }
+        .btn-portal-quick { color: #fde68a; }
+        .ref-banner {
+            max-width: 1200px; margin: 0 auto 14px auto; padding: 0 5%;
+        }
+        .ref-banner-inner {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 10px 14px; border-radius: 10px;
+            background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35);
+            font-size: 12.5px; color: var(--ink);
+        }
+        .ref-banner-inner button {
+            background: transparent; border: none; color: var(--muted); cursor: pointer;
+            min-width: 32px; min-height: 32px; font-size: 16px;
+        }
+        .portal-card-meta {
+            display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+            background: var(--input-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 12px;
+        }
+        .portal-srv-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; max-height: 220px; overflow-y: auto; }
+        .portal-srv-item {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+            background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12.5px;
+        }
+        .portal-quick-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+        .portal-reset-box {
+            background: var(--input-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 8px;
+        }
+        .portal-ord-item {
+            display: flex; justify-content: space-between; gap: 8px; font-size: 12px;
+            padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--muted);
+        }
+        .portal-ord-item:last-child { border-bottom: none; }
+        @media (max-width: 540px) { .portal-quick-btns { grid-template-columns: 1fr; } }
         .lookup-box { background: var(--input-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
         .lookup-title { font-size: 12px; font-weight: 700; color: var(--a1); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; }
         .lookup-row { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -780,6 +814,13 @@
             <span class="catalog-count-pill" id="catalogResultCount">Memuat katalog...</span>
         </div>
 
+        <div id="refActiveBanner" class="ref-banner" hidden>
+            <div class="ref-banner-inner">
+                <span><i class="ri-gift-line" style="color:var(--a1);" aria-hidden="true"></i> Kode Referral Aktif: <b id="refBannerCode">-</b> · Transaksi kamu mendukung partner ini secara otomatis.</span>
+                <button type="button" onclick="hapusReferralAktif()" aria-label="Hapus kode referral">&times;</button>
+            </div>
+        </div>
+
         <div class="store-toolbar">
             <div class="store-search-wrap">
                 <i class="ri-search-line" aria-hidden="true"></i>
@@ -791,6 +832,12 @@
                 <option value="price-asc">Harga: Termurah</option>
                 <option value="price-desc">Harga: Termahal</option>
             </select>
+            <button type="button" class="btn-renew-quick btn-portal-quick" onclick="bukaModalPortal()">
+                <i class="ri-user-settings-line" aria-hidden="true"></i> Panel Saya
+            </button>
+            <button type="button" class="btn-renew-quick btn-upgrade-quick" onclick="bukaModalUpgrade()">
+                <i class="ri-arrow-up-double-line" aria-hidden="true"></i> Upgrade RAM
+            </button>
             <button type="button" class="btn-renew-quick" onclick="bukaModalPerpanjang()">
                 <i class="ri-refresh-line" aria-hidden="true"></i> Perpanjang Panel
             </button>
@@ -875,6 +922,127 @@
             <div class="pay-actions">
                 <button type="button" class="pay-primary" id="btnRenewPay" onclick="prosesPerpanjangQRIS()">Cek Akun &amp; Bayar QRIS</button>
                 <button type="button" onclick="tutupModalPerpanjang()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="pay-overlay" id="modalUpgrade" role="dialog" aria-modal="true" aria-label="Upgrade Paket Server">
+        <div class="pay-box" style="max-width: 450px; text-align: left;">
+            <div class="history-header" style="margin-bottom: 14px; padding-bottom: 12px;">
+                <div>
+                    <h3 style="font-size: 1.15rem;"><i class="ri-arrow-up-double-line" style="color:var(--a1);" aria-hidden="true"></i> Self-Service Upgrade RAM</h3>
+                    <p class="history-subtitle">Naikkan RAM, Disk &amp; CPU tanpa memindahkan file server</p>
+                </div>
+                <button type="button" class="btn-close-circle" onclick="tutupModalUpgrade()" aria-label="Tutup">&times;</button>
+            </div>
+            <div class="pay-form" style="margin-bottom: 10px;">
+                <label>Node Panel
+                    <select id="upgradeModeSelect" onchange="resetHasilUpgrade()">
+                        <option value="private">Private Panel</option>
+                        <option value="public" selected>Public Panel [DE]</option>
+                        <option value="public_v2">Public V2 Panel [ID]</option>
+                    </select>
+                </label>
+                <label>Username Akun Panel
+                    <input type="text" id="upgradeUsername" placeholder="Masukkan username panel..." autocomplete="off" autocapitalize="none" oninput="resetHasilUpgrade()">
+                </label>
+                <div id="upgradeResultBox" hidden>
+                    <label>Pilih Server Anda
+                        <select id="upgradeServerSelect" onchange="renderOpsiTargetUpgrade()"></select>
+                    </label>
+                    <div id="upgradeCurrentSpec" class="pay-spec" style="margin-bottom:10px;"></div>
+                    <label>Pilih Target Paket Upgrade
+                        <select id="upgradeTargetSelect"></select>
+                    </label>
+                </div>
+                <div id="upgradeError" class="pay-form-error"></div>
+            </div>
+            <div class="pay-actions">
+                <button type="button" class="pay-primary" id="btnUpgradeAction" onclick="aksiUpgradeModal()">Cek Server &amp; Harga Upgrade</button>
+                <button type="button" onclick="tutupModalUpgrade()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="pay-overlay" id="modalPortal" role="dialog" aria-modal="true" aria-label="Portal Pelanggan Mandiri">
+        <div class="pay-box" style="max-width: 500px; text-align: left;">
+            <div class="history-header" style="margin-bottom: 14px; padding-bottom: 12px;">
+                <div>
+                    <h3 style="font-size: 1.15rem;"><i class="ri-user-settings-line" style="color:var(--a1);" aria-hidden="true"></i> Portal Pelanggan Mandiri</h3>
+                    <p class="history-subtitle">Cek sisa masa aktif, perpanjang, upgrade, atau reset password akun</p>
+                </div>
+                <button type="button" class="btn-close-circle" onclick="tutupModalPortal()" aria-label="Tutup">&times;</button>
+            </div>
+
+            <div class="pay-form" id="portalLoginBox" style="margin-bottom: 10px;">
+                <label>Tipe Akun
+                    <select id="portalTargetType" onchange="togglePortalModeRow()">
+                        <option value="panel">Akun Panel Pterodactyl</option>
+                        <option value="role">Akun Website (Reseller / Partner)</option>
+                    </select>
+                </label>
+                <label id="portalModeRow">Node Panel
+                    <select id="portalModeSelect">
+                        <option value="private">Private Panel</option>
+                        <option value="public" selected>Public Panel [DE]</option>
+                        <option value="public_v2">Public V2 Panel [ID]</option>
+                    </select>
+                </label>
+                <label>Username Akun
+                    <input type="text" id="portalUsername" placeholder="Masukkan username..." autocomplete="off" autocapitalize="none">
+                </label>
+                <label>Verifikasi Pemilik (No. WhatsApp atau Invoice)
+                    <input type="text" id="portalVerifier" placeholder="Contoh: 08123456789 atau INV-..." autocomplete="off">
+                </label>
+                <div id="portalError" class="pay-form-error"></div>
+                <div class="pay-actions" style="margin-top:6px;">
+                    <button type="button" class="pay-primary" id="btnPortalCheck" onclick="muatPortalPelanggan()">Buka Portal Akun Saya</button>
+                </div>
+            </div>
+
+            <div id="portalDashboard" hidden>
+                <div class="portal-card-meta">
+                    <div>
+                        <div style="font-weight:700; font-size:15px; color:var(--ink);" id="portalHeadUser">-</div>
+                        <div style="font-size:12px; color:var(--muted);" id="portalHeadSub">-</div>
+                    </div>
+                    <span class="history-status-badge status-badge-success" id="portalStatusBadge">Aktif</span>
+                </div>
+
+                <div class="portal-quick-btns">
+                    <button type="button" class="btn-hist-action btn-hist-primary" style="justify-content:center;" onclick="portalLaunchRenew()">
+                        <i class="ri-refresh-line"></i> Perpanjang +30 Hari
+                    </button>
+                    <button type="button" class="btn-hist-action btn-hist-sec" id="portalBtnUpgrade" style="justify-content:center;" onclick="portalLaunchUpgrade()">
+                        <i class="ri-arrow-up-double-line"></i> Upgrade RAM Server
+                    </button>
+                </div>
+
+                <div id="portalServersWrap" style="display:none;">
+                    <div style="font-size:12px; font-weight:700; color:var(--a1); margin-bottom:6px; font-family:'JetBrains Mono', monospace;">DAFTAR SERVER ANDA</div>
+                    <div id="portalServerList" class="portal-srv-list"></div>
+                </div>
+
+                <div class="portal-reset-box">
+                    <div style="font-size:12px; font-weight:700; color:var(--ink); margin-bottom:6px;"><i class="ri-key-2-line" style="color:var(--a1);"></i> Reset Password Mandiri</div>
+                    <div class="lookup-row">
+                        <input type="password" id="portalNewPassword" placeholder="Password baru (min. 8 karakter)" autocomplete="new-password" maxlength="72">
+                        <button type="button" id="btnPortalResetPass" onclick="eksekusiResetPasswordPortal()">Simpan Password</button>
+                    </div>
+                    <div id="portalResetMsg" style="font-size:12px; margin-top:6px;"></div>
+                </div>
+
+                <div id="portalOrdersWrap" style="margin-top:12px; display:none;">
+                    <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px; font-family:'JetBrains Mono', monospace;">RIWAYAT TRANSAKSI TERAKHIR</div>
+                    <div id="portalOrderList" class="pay-spec" style="margin-bottom:0;"></div>
+                </div>
+
+                <div class="pay-actions" style="margin-top:12px;">
+                    <a id="portalOpenPanelLink" href="#" target="_blank" rel="noopener" class="btn-hist-action btn-hist-sec" style="justify-content:center; text-decoration:none;">
+                        <i class="ri-external-link-line"></i> Buka Halaman Login Panel
+                    </a>
+                    <button type="button" onclick="resetFormPortal()">Ganti Akun Lain</button>
+                </div>
             </div>
         </div>
     </div>
@@ -968,6 +1136,7 @@
 
         let globalProducts = [];
         let roleRenewPrices = {};
+        let storeInstantUnlock = false;
         let nomorWhatsApp = (window.GlobalConfig && GlobalConfig.getDefaultWhatsapp) ? GlobalConfig.getDefaultWhatsapp() : "62895416479539";
         database.ref('store_settings/whatsapp').on('value', (snap) => {
             const raw = snap.val();
@@ -980,6 +1149,72 @@
             const val = snap.val();
             roleRenewPrices = (val && typeof val === 'object') ? val : {};
         });
+        database.ref('store_settings/instantUnlock').on('value', (snap) => {
+            storeInstantUnlock = Boolean(snap.val());
+        });
+
+        // --- REFERRAL & DEEP-LINK (?ref=, ?renew=, ?upgrade=, ?portal=) ---
+        const REF_STORE_KEY = 'zeroix_ref';
+        const REF_AT_KEY = 'zeroix_ref_at';
+        const REF_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+        let pendingDeepLink = null;
+        let deepLinkHandled = false;
+
+        function getActiveReferralCode() {
+            try {
+                const code = String(localStorage.getItem(REF_STORE_KEY) || '').trim().toLowerCase();
+                const at = Number(localStorage.getItem(REF_AT_KEY) || 0);
+                if (!code || !/^[a-z0-9][a-z0-9_.-]{2,29}$/.test(code)) return '';
+                if (at && Date.now() - at > REF_TTL_MS) {
+                    localStorage.removeItem(REF_STORE_KEY);
+                    localStorage.removeItem(REF_AT_KEY);
+                    return '';
+                }
+                return code;
+            } catch {
+                return '';
+            }
+        }
+
+        function renderReferralBanner() {
+            const banner = document.getElementById('refActiveBanner');
+            const label = document.getElementById('refBannerCode');
+            const code = getActiveReferralCode();
+            if (!banner || !label) return;
+            if (code) {
+                label.innerText = code;
+                banner.hidden = false;
+            } else {
+                banner.hidden = true;
+            }
+        }
+
+        window.hapusReferralAktif = function() {
+            try {
+                localStorage.removeItem(REF_STORE_KEY);
+                localStorage.removeItem(REF_AT_KEY);
+            } catch {}
+            renderReferralBanner();
+        };
+
+        (function captureUrlQueryParams() {
+            try {
+                const qs = new URLSearchParams(window.location.search);
+                const ref = String(qs.get('ref') || '').trim().toLowerCase();
+                if (/^[a-z0-9][a-z0-9_.-]{2,29}$/.test(ref)) {
+                    localStorage.setItem(REF_STORE_KEY, ref);
+                    localStorage.setItem(REF_AT_KEY, String(Date.now()));
+                }
+                const renewUser = String(qs.get('renew') || '').trim();
+                const upgradeUser = String(qs.get('upgrade') || '').trim();
+                const portalUser = String(qs.get('portal') || '').trim();
+                const mode = String(qs.get('mode') || '').trim().toLowerCase();
+                if (renewUser) pendingDeepLink = { action: 'renew', username: renewUser, mode };
+                else if (upgradeUser) pendingDeepLink = { action: 'upgrade', username: upgradeUser, mode };
+                else if (portalUser) pendingDeepLink = { action: 'portal', username: portalUser, mode };
+            } catch {}
+            renderReferralBanner();
+        })();
 
         let nodeStatusMap = {};
         let nodeStatusLoaded = false;
@@ -1621,9 +1856,9 @@
             try {
                 const found = await payRequest('lookup', { query: q, phone });
                 if (found.panel) {
-                    const isRenew = found.panel.kind === 'renew_role' || found.panel.kind === 'renew_panel';
+                    const isAutoDone = found.panel.kind === 'renew_role' || found.panel.kind === 'renew_panel' || found.panel.kind === 'upgrade_panel';
                     const existing = muatRiwayatPesanan().find(x => x.nexpay_transaction_id === found.nexpay_transaction_id);
-                    if (isRenew || existing?.unlocked) found.unlocked = true;
+                    if (isAutoDone || found.autoUnlocked || storeInstantUnlock || existing?.unlocked) found.unlocked = true;
                     if (existing?.password && !found.password) found.password = existing.password;
                 } else {
                     const existing = muatRiwayatPesanan().find(x => x.nexpay_transaction_id === found.nexpay_transaction_id);
@@ -1644,7 +1879,7 @@
             }
         }
 
-        function bukaModalPerpanjang() {
+        function bukaModalPerpanjang(prefillUsername = '', prefillMode = '') {
             const sel = document.getElementById('renewProductSelect');
             const err = document.getElementById('renewError');
             const info = document.getElementById('renewCheckInfo');
@@ -1659,7 +1894,15 @@
                 const renewHarga = GlobalConfig.getRenewalPrice(p, roleRenewPrices);
                 return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama)} - ${formatRupiah(renewHarga)}</option>`;
             }).join('');
-            document.getElementById('renewUsername').value = '';
+            if (prefillMode) {
+                const matchOpt = autoProducts.find(p => {
+                    const sp = GlobalConfig.jenisProduk(p);
+                    if (prefillMode === 'website' || prefillMode === 'role') return sp?.type === 'role';
+                    return sp?.type === 'panel' && sp?.mode === prefillMode;
+                });
+                if (matchOpt) sel.value = matchOpt.id;
+            }
+            document.getElementById('renewUsername').value = prefillUsername ? String(prefillUsername).trim() : '';
             document.getElementById('modalRenew').classList.add('show');
         }
 
@@ -1696,7 +1939,11 @@
                     : `Akun ditemukan (${check.username}). Masa aktif akan diset +30 hari setelah bayar.`;
 
                 btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '') + ' <span>Membuat QRIS...</span>';
-                const data = await payRequest('renew-create', { productId, targetType, mode, username });
+                const refCode = getActiveReferralCode();
+                const data = await payRequest('renew-create', {
+                    productId, targetType, mode, username,
+                    ...(refCode ? { referralCode: refCode } : {}),
+                });
                 tutupModalPerpanjang();
                 payOrder = { ...data, productId };
                 simpanPesanan();
@@ -1708,6 +1955,299 @@
                 btn.innerText = 'Cek Akun & Bayar QRIS';
             }
         }
+
+        // --- OPSI 1: SELF-SERVICE UPGRADE RAM VIA QRIS ---
+        let upgradeCheckState = null;
+
+        function resetHasilUpgrade() {
+            upgradeCheckState = null;
+            const resBox = document.getElementById('upgradeResultBox');
+            const err = document.getElementById('upgradeError');
+            const btn = document.getElementById('btnUpgradeAction');
+            if (resBox) resBox.hidden = true;
+            if (err) err.innerText = '';
+            if (btn) btn.innerText = 'Cek Server & Harga Upgrade';
+        }
+
+        window.bukaModalUpgrade = function(prefillMode = '', prefillUsername = '') {
+            resetHasilUpgrade();
+            const modeEl = document.getElementById('upgradeModeSelect');
+            const userEl = document.getElementById('upgradeUsername');
+            if (modeEl && ['private', 'public', 'public_v2'].includes(prefillMode)) modeEl.value = prefillMode;
+            if (userEl) userEl.value = prefillUsername ? String(prefillUsername).trim() : '';
+            document.getElementById('modalUpgrade')?.classList.add('show');
+        };
+
+        window.tutupModalUpgrade = function() {
+            document.getElementById('modalUpgrade')?.classList.remove('show');
+        };
+
+        function renderOpsiTargetUpgrade() {
+            if (!upgradeCheckState?.servers?.length) return;
+            const srvSel = document.getElementById('upgradeServerSelect');
+            const tgtSel = document.getElementById('upgradeTargetSelect');
+            const specEl = document.getElementById('upgradeCurrentSpec');
+            const btn = document.getElementById('btnUpgradeAction');
+            const err = document.getElementById('upgradeError');
+            const selectedId = parseInt(srvSel.value, 10);
+            const srv = upgradeCheckState.servers.find(s => s.id === selectedId) || upgradeCheckState.servers[0];
+            if (!srv) return;
+            const fmtLimit = (v) => v === 0 ? 'Unlimited' : `${(Number(v) / 1024).toFixed(1).replace(/\.0$/, '')} GB`;
+            specEl.innerHTML = `Server <b>${escapeHtml(srv.name)}</b> · Spesifikasi saat ini: RAM ${fmtLimit(srv.memory)} · Disk ${fmtLimit(srv.disk)} · CPU ${srv.cpu ? srv.cpu + '%' : 'Unlimited'}`;
+            if (!srv.upgradeOptions || !srv.upgradeOptions.length) {
+                tgtSel.innerHTML = '<option value="">Sudah mencapai paket tertinggi (Unlimited)</option>';
+                err.innerText = 'Server ini sudah pada kapasitas maksimal / Unlimited.';
+                if (btn) btn.disabled = true;
+                return;
+            }
+            err.innerText = '';
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = 'Bayar Upgrade via QRIS';
+            }
+            tgtSel.innerHTML = srv.upgradeOptions.map(opt => {
+                const ramTxt = opt.ram === 0 ? 'Unlimited RAM' : `${Math.round(opt.ram / 1024)} GB RAM`;
+                return `<option value="${escapeHtml(opt.productId)}">${escapeHtml(opt.productName)} (${ramTxt}) — Biaya Upgrade ${formatRupiah(opt.upgradePrice)}</option>`;
+            }).join('');
+        }
+
+        window.aksiUpgradeModal = async function() {
+            const mode = document.getElementById('upgradeModeSelect').value;
+            const username = document.getElementById('upgradeUsername').value.trim().toLowerCase();
+            const err = document.getElementById('upgradeError');
+            const btn = document.getElementById('btnUpgradeAction');
+            err.innerText = '';
+            if (!username) {
+                err.innerText = 'Masukkan username akun panel Anda terlebih dahulu.';
+                return;
+            }
+            if (!upgradeCheckState) {
+                btn.disabled = true;
+                btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '') + ' <span>Memeriksa Server...</span>';
+                try {
+                    const data = await payRequest('upgrade-check', { mode, username });
+                    upgradeCheckState = data;
+                    const srvSel = document.getElementById('upgradeServerSelect');
+                    srvSel.innerHTML = data.servers.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (#${s.id})</option>`).join('');
+                    document.getElementById('upgradeResultBox').hidden = false;
+                    btn.disabled = false;
+                    renderOpsiTargetUpgrade();
+                } catch (e) {
+                    err.innerText = e.message || 'Gagal memeriksa server panel.';
+                    btn.disabled = false;
+                    btn.innerText = 'Cek Server & Harga Upgrade';
+                }
+                return;
+            }
+
+            const serverId = parseInt(document.getElementById('upgradeServerSelect').value, 10);
+            const targetProductId = document.getElementById('upgradeTargetSelect').value;
+            if (!serverId || !targetProductId) {
+                err.innerText = 'Pilih server dan paket target upgrade.';
+                return;
+            }
+            btn.disabled = true;
+            btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '') + ' <span>Membuat Tagihan QRIS...</span>';
+            try {
+                const refCode = getActiveReferralCode();
+                const order = await payRequest('upgrade-create', {
+                    mode, username, serverId, targetProductId,
+                    ...(refCode ? { referralCode: refCode } : {}),
+                });
+                tutupModalUpgrade();
+                payOrder = { ...order, productId: targetProductId };
+                simpanPesanan();
+                bukaPesanan(payOrder);
+            } catch (e) {
+                err.innerText = e.message || 'Gagal membuat tagihan upgrade.';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Bayar Upgrade via QRIS';
+            }
+        };
+
+        // --- OPSI 2: PORTAL PELANGGAN MANDIRI ---
+        let activePortalData = null;
+
+        function togglePortalModeRow() {
+            const type = document.getElementById('portalTargetType')?.value || 'panel';
+            const row = document.getElementById('portalModeRow');
+            if (row) row.hidden = (type === 'role');
+        }
+
+        window.bukaModalPortal = function(prefillUser = '', prefillMode = '') {
+            resetFormPortal();
+            if (prefillMode === 'website' || prefillMode === 'role') {
+                document.getElementById('portalTargetType').value = 'role';
+                togglePortalModeRow();
+            } else if (['private', 'public', 'public_v2'].includes(prefillMode)) {
+                document.getElementById('portalTargetType').value = 'panel';
+                document.getElementById('portalModeSelect').value = prefillMode;
+                togglePortalModeRow();
+            }
+            if (prefillUser) document.getElementById('portalUsername').value = String(prefillUser).trim();
+            document.getElementById('modalPortal')?.classList.add('show');
+        };
+
+        window.tutupModalPortal = function() {
+            document.getElementById('modalPortal')?.classList.remove('show');
+        };
+
+        window.resetFormPortal = function() {
+            activePortalData = null;
+            const loginBox = document.getElementById('portalLoginBox');
+            const dash = document.getElementById('portalDashboard');
+            const err = document.getElementById('portalError');
+            const msg = document.getElementById('portalResetMsg');
+            const pass = document.getElementById('portalNewPassword');
+            if (loginBox) loginBox.hidden = false;
+            if (dash) dash.hidden = true;
+            if (err) err.innerText = '';
+            if (msg) msg.innerText = '';
+            if (pass) pass.value = '';
+        };
+
+        window.muatPortalPelanggan = async function() {
+            const targetType = document.getElementById('portalTargetType').value;
+            const mode = document.getElementById('portalModeSelect').value;
+            const username = document.getElementById('portalUsername').value.trim().toLowerCase();
+            const verifier = document.getElementById('portalVerifier').value.trim();
+            const err = document.getElementById('portalError');
+            const btn = document.getElementById('btnPortalCheck');
+            err.innerText = '';
+            if (!username || !verifier) {
+                err.innerText = 'Isi username dan No. WhatsApp (atau Invoice pembelian) untuk verifikasi.';
+                return;
+            }
+            btn.disabled = true;
+            btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '') + ' <span>Memverifikasi Akun...</span>';
+            try {
+                const data = await payRequest('portal-status', { targetType, mode, username, verifier });
+                activePortalData = { ...data, verifier };
+                document.getElementById('portalLoginBox').hidden = true;
+                document.getElementById('portalDashboard').hidden = false;
+
+                document.getElementById('portalHeadUser').innerText = data.username;
+                const expTxt = data.expiredAt ? `Expired: ${tanggalWIB(data.expiredAt)}` : 'Masa aktif dikelola admin';
+                const modeLbl = data.targetType === 'role'
+                    ? (ROLE_LABEL[data.role] || data.role || 'Akun Website')
+                    : (PANEL_LABEL[data.mode] || data.mode);
+                document.getElementById('portalHeadSub').innerText = `${modeLbl} · ${expTxt}`;
+
+                const badge = document.getElementById('portalStatusBadge');
+                if (data.expiredAt) {
+                    const sisaMs = data.expiredAt - Date.now();
+                    if (data.isGracePeriod) {
+                        badge.className = 'history-status-badge status-badge-failed';
+                        badge.innerText = 'Masa Tenggang';
+                    } else if (data.isExpired) {
+                        badge.className = 'history-status-badge status-badge-failed';
+                        badge.innerText = 'Expired';
+                    } else {
+                        const hari = Math.max(1, Math.ceil(sisaMs / 86400000));
+                        badge.className = `history-status-badge ${hari <= 3 ? 'status-badge-pending' : 'status-badge-success'}`;
+                        badge.innerText = `Aktif · ${hari} hari lagi`;
+                    }
+                } else {
+                    badge.className = 'history-status-badge status-badge-wait';
+                    badge.innerText = 'Terdaftar';
+                }
+
+                const upgBtn = document.getElementById('portalBtnUpgrade');
+                if (upgBtn) upgBtn.style.display = data.targetType === 'panel' ? 'inline-flex' : 'none';
+
+                const srvWrap = document.getElementById('portalServersWrap');
+                const srvList = document.getElementById('portalServerList');
+                if (data.targetType === 'panel' && Array.isArray(data.servers)) {
+                    srvWrap.style.display = 'block';
+                    srvList.innerHTML = data.servers.length
+                        ? data.servers.map(s => {
+                            const fmt = (v) => v === 0 ? 'Unli' : `${Math.round(v / 1024)}GB`;
+                            return `<div class="portal-srv-item">
+                                <div>
+                                    <b style="color:var(--ink);">${escapeHtml(s.name)}</b> <span style="color:var(--muted);">#${s.id}</span>
+                                    <div style="font-size:11.5px; color:var(--muted);">RAM ${fmt(s.memory)} · Disk ${fmt(s.disk)} · CPU ${s.cpu ? s.cpu + '%' : 'Unli'}</div>
+                                </div>
+                                <span class="history-status-badge ${s.suspended ? 'status-badge-failed' : 'status-badge-success'}">${s.suspended ? 'Suspended' : 'Aktif'}</span>
+                            </div>`;
+                        }).join('')
+                        : '<div style="font-size:12px; color:var(--muted);">Belum ada server di akun ini.</div>';
+                } else {
+                    srvWrap.style.display = 'none';
+                }
+
+                const ordWrap = document.getElementById('portalOrdersWrap');
+                const ordList = document.getElementById('portalOrderList');
+                if (Array.isArray(data.recentOrders) && data.recentOrders.length) {
+                    ordWrap.style.display = 'block';
+                    ordList.innerHTML = data.recentOrders.map(ro => `
+                        <div class="portal-ord-item">
+                            <span><b>${escapeHtml(ro.invoice)}</b> · ${escapeHtml(ro.productName)}</span>
+                            <span>${formatRupiah(ro.amount)} (${escapeHtml(ro.status)})</span>
+                        </div>
+                    `).join('');
+                } else {
+                    ordWrap.style.display = 'none';
+                }
+
+                const link = document.getElementById('portalOpenPanelLink');
+                const targetUrl = data.panelUrl || data.loginUrl || '/login';
+                link.href = targetUrl;
+                link.innerHTML = `<i class="ri-external-link-line"></i> ${data.targetType === 'role' ? 'Buka Login Website' : 'Buka Panel Pterodactyl'}`;
+            } catch (e) {
+                err.innerText = e.message || 'Gagal membuka portal pelanggan.';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Buka Portal Akun Saya';
+            }
+        };
+
+        window.eksekusiResetPasswordPortal = async function() {
+            if (!activePortalData) return;
+            const newPassword = document.getElementById('portalNewPassword').value;
+            const msgEl = document.getElementById('portalResetMsg');
+            const btn = document.getElementById('btnPortalResetPass');
+            if (newPassword.length < 8 || newPassword.length > 72) {
+                msgEl.style.color = 'var(--a3)';
+                msgEl.innerText = 'Password baru harus 8–72 karakter.';
+                return;
+            }
+            btn.disabled = true;
+            btn.innerText = 'Menyimpan...';
+            try {
+                await payRequest('portal-reset-password', {
+                    targetType: activePortalData.targetType,
+                    mode: activePortalData.mode,
+                    username: activePortalData.username,
+                    verifier: activePortalData.verifier,
+                    newPassword,
+                });
+                document.getElementById('portalNewPassword').value = '';
+                msgEl.style.color = 'var(--success)';
+                msgEl.innerText = 'Password berhasil diubah! Gunakan password baru saat login.';
+                if (window.ZeroixToast) ZeroixToast('Password akun berhasil diperbarui!', 'success');
+            } catch (e) {
+                msgEl.style.color = 'var(--a3)';
+                msgEl.innerText = e.message || 'Gagal mereset password.';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Simpan Password';
+            }
+        };
+
+        window.portalLaunchRenew = function() {
+            if (!activePortalData) return;
+            const { username, mode } = activePortalData;
+            tutupModalPortal();
+            bukaModalPerpanjang(username, mode);
+        };
+
+        window.portalLaunchUpgrade = function() {
+            if (!activePortalData || activePortalData.targetType !== 'panel') return;
+            const { username, mode } = activePortalData;
+            tutupModalPortal();
+            bukaModalUpgrade(mode, username);
+        };
 
         function renderDaftarRiwayat() {
             const listEl = document.getElementById('historyList');
@@ -1766,6 +2306,14 @@
                     actionButtons = `
                         <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${safeNex}')">
                             <i class="ri-file-text-line"></i> Kirim Bukti &amp; Buka Data
+                        </button>
+                    `;
+                } else if (isLunas && o.orderType === 'upgrade') {
+                    const safeNex = escapeHtml(o.nexpay_transaction_id);
+                    statusBadge = `<span class="history-status-badge status-badge-wait"><i class="ri-arrow-up-double-line"></i> Siap Upgrade</span>`;
+                    actionButtons = `
+                        <button type="button" class="btn-hist-action btn-hist-primary" onclick="bukaPesananDariRiwayat('${safeNex}')">
+                            <i class="ri-check-double-line"></i> Terapkan Upgrade
                         </button>
                     `;
                 } else if (isLunas && o.orderType === 'renew') {
@@ -1900,7 +2448,7 @@
 
         // Pesanan lunas yang masih harus diisi datanya / di-unlock
         const belumSelesai = (order) => order && PAY_LUNAS.includes(order.status) &&
-            (order.panel ? !order.unlocked : !!specPanel(order));
+            (order.panel ? !order.unlocked : (!!specPanel(order) || order.orderType === 'renew' || order.orderType === 'upgrade'));
 
         const PAY_SUBSECTION_IDS = [
             'payForm', 'payProofBox', 'payStruk',
@@ -1975,6 +2523,9 @@
 
         function teksDataPanel(o) {
             const p = o.panel;
+            if (p.kind === 'upgrade_panel') {
+                return `*UPGRADE SERVER BERHASIL*\n\nUsername: ${p.username}\nServer: ${p.serverName || '-'}\nLink Panel: ${p.panelUrl}\nPaket: ${o.productName}\nSpesifikasi Baru: RAM ${ukuran(p.ram)} | Disk ${ukuran(p.disk)} | CPU ${p.cpu ? p.cpu + '%' : 'Unlimited'}\nInvoice: ${o.invoice}`;
+            }
             if (p.kind === 'renew_role' || p.kind === 'renew_panel') {
                 return `*PERPANJANGAN BERHASIL (+30 HARI)*\n\nUsername: ${p.username}\n${p.panelUrl ? 'Link Panel: ' + p.panelUrl : 'Link Login: ' + p.loginUrl}\nPaket: ${o.productName}\nExpired Baru: ${tanggalWIB(p.expiredAt)}\nInvoice: ${o.invoice}`;
             }
@@ -1990,7 +2541,8 @@
             box.innerHTML = '';
             const judul = document.createElement('div');
             judul.className = 'pay-struk-title';
-            if (p.kind === 'renew_role' || p.kind === 'renew_panel') judul.innerText = 'STRUK PERPANJANGAN AKTIF';
+            if (p.kind === 'upgrade_panel') judul.innerText = 'STRUK UPGRADE SERVER';
+            else if (p.kind === 'renew_role' || p.kind === 'renew_panel') judul.innerText = 'STRUK PERPANJANGAN AKTIF';
             else judul.innerText = p.kind === 'role' ? 'DATA LOGIN WEBSITE' : 'DATA LOGIN PANEL';
             box.appendChild(judul);
             const baris = (label, nilai, href) => {
@@ -2004,7 +2556,13 @@
                 row.append(l, v);
                 box.appendChild(row);
             };
-            if (p.kind === 'renew_role' || p.kind === 'renew_panel') {
+            if (p.kind === 'upgrade_panel') {
+                baris('Username', p.username);
+                if (p.serverName) baris('Server', p.serverName);
+                if (p.panelUrl) baris('Link Panel', p.panelUrl, p.panelUrl);
+                baris('Spesifikasi Baru', specLimit(p));
+                baris('Paket', o.productName);
+            } else if (p.kind === 'renew_role' || p.kind === 'renew_panel') {
                 baris('Username', p.username);
                 if (p.panelUrl) baris('Link Panel', p.panelUrl, p.panelUrl);
                 if (p.loginUrl) baris('Link Login', p.loginUrl, p.loginUrl);
@@ -2027,8 +2585,8 @@
             }
             const receiptHref = p.receiptUrl || o.receipt_url || '';
             if (receiptHref) baris('Struk Pembayaran', 'Lihat Struk JagoBayar', receiptHref);
-            baris('Dibuat', tanggalWIB(p.createdAt));
-            baris('Expired', tanggalWIB(p.expiredAt));
+            if (p.createdAt) baris('Diproses', tanggalWIB(p.createdAt));
+            if (p.expiredAt) baris('Expired', tanggalWIB(p.expiredAt));
             baris('Invoice', o.invoice);
             const note = document.createElement('div');
             note.className = 'pay-struk-note';
@@ -2130,23 +2688,26 @@
                     : 'Menunggu pembayaran...\nScan QR di atas dengan e-wallet atau mobile banking sesuai nominal persis.';
                 setPayStatus(preNote);
             } else if (o.panel && o.unlocked) {
+                const isUpgrade = o.panel.kind === 'upgrade_panel';
                 const isRenew = o.panel.kind === 'renew_role' || o.panel.kind === 'renew_panel';
                 const isRole = o.panel.kind === 'role';
-                payEl('payModalTitle').innerText = isRenew ? 'Perpanjangan Aktif' : (isRole ? 'Data Lengkap Login Website' : 'Data Lengkap Login Panel');
+                payEl('payModalTitle').innerText = isUpgrade ? 'Upgrade Server Berhasil' : (isRenew ? 'Perpanjangan Aktif' : (isRole ? 'Data Lengkap Login Website' : 'Data Lengkap Login Panel'));
                 renderStruk(o);
                 payEl('payStruk').hidden = false;
                 const loginTarget = o.panel.panelUrl || o.panel.loginUrl;
-                if (!isRenew && loginTarget) {
+                if (!isRenew && !isUpgrade && loginTarget) {
                     const loginBtn = payEl('payLoginLinkBtn');
                     loginBtn.innerText = isRole ? 'Buka Halaman Login Website' : 'Buka Halaman Login Panel';
                     loginBtn.hidden = false;
                 }
                 const copyBtn = payEl('payCopyBtn');
-                copyBtn.innerText = isRenew ? 'Salin Data Perpanjangan' : (isRole ? 'Salin Data Login Website' : 'Salin Data Login Panel');
+                copyBtn.innerText = isUpgrade ? 'Salin Data Upgrade' : (isRenew ? 'Salin Data Perpanjangan' : (isRole ? 'Salin Data Login Website' : 'Salin Data Login Panel'));
                 copyBtn.hidden = false;
-                const doneMsg = isRenew
-                    ? 'Perpanjangan masa aktif (+30 hari) berhasil diterapkan.'
-                    : `Data lengkap ${isRole ? 'login website (Role Panel)' : 'login panel Pterodactyl'} Anda sudah terbuka di bawah.`;
+                const doneMsg = isUpgrade
+                    ? 'Spesifikasi RAM, Disk & CPU server telah dinaikkan secara otomatis.'
+                    : (isRenew
+                        ? 'Perpanjangan masa aktif (+30 hari) berhasil diterapkan.'
+                        : `Data lengkap ${isRole ? 'login website (Role Panel)' : 'login panel Pterodactyl'} Anda sudah terbuka di bawah.`);
                 setPayStatus(doneMsg, 'success');
             } else if (o.panel) {
                 const isRole = o.panel.kind === 'role';
@@ -2163,6 +2724,10 @@
                 } else {
                     setPayStatus(`Pembayaran lunas dan ${isRole ? 'akun website' : 'panel Pterodactyl'} sudah dibuat otomatis.\n\nLangkah 3 dari 3: Kirim bukti transaksi (salinan teks struk di bawah) ke WhatsApp Owner untuk membuka kunci data lengkap ${isRole ? 'login website' : 'login panel'} Anda.`, 'success');
                 }
+            } else if (PAY_LUNAS.includes(o.status) && o.orderType === 'upgrade') {
+                payEl('payModalTitle').innerText = 'Menerapkan Upgrade Server...';
+                setPayStatus('Pembayaran lunas. Meningkatkan kapasitas server secara otomatis...', 'success');
+                terapkanUpgradeOtomatis(o);
             } else if (PAY_LUNAS.includes(o.status) && o.orderType === 'renew') {
                 payEl('payModalTitle').innerText = 'Memperpanjang Aktif...';
                 setPayStatus('Pembayaran lunas. Memperpanjang masa aktif secara otomatis...', 'success');
@@ -2253,8 +2818,10 @@
                 }
                 if (data.panel && !payOrder.panel) {
                     payOrder.panel = data.panel;
+                    if (data.autoUnlocked || storeInstantUnlock) payOrder.unlocked = true;
                     changed = true;
                 }
+                if (data.instantUnlock !== undefined) storeInstantUnlock = Boolean(data.instantUnlock);
                 if (data.status !== payOrder.status) {
                     payOrder.status = data.status;
                     changed = true;
@@ -2304,6 +2871,7 @@
                 const finalized = {
                     ...order,
                     panel,
+                    ...(panel?.autoUnlocked || storeInstantUnlock ? { unlocked: true } : {}),
                     ...(savedPassword ? { password: savedPassword } : {}),
                 };
                 delete finalized.prefill;
@@ -2354,6 +2922,25 @@
                 payEl('payWaBtn').hidden = false;
             } finally {
                 renewApplyingId = null;
+            }
+        }
+
+        let upgradeApplyingId = null;
+        async function terapkanUpgradeOtomatis(order) {
+            if (!order || upgradeApplyingId === order.nexpay_transaction_id) return;
+            upgradeApplyingId = order.nexpay_transaction_id;
+            try {
+                const res = await payRequest('upgrade-apply', { nexpay_transaction_id: order.nexpay_transaction_id });
+                if (payOrder?.nexpay_transaction_id !== order.nexpay_transaction_id) return;
+                payOrder.panel = res;
+                payOrder.unlocked = true;
+                simpanPesanan();
+                tampilkanPesanan();
+            } catch (e) {
+                setPayStatus('Gagal menerapkan upgrade server: ' + e.message, 'error');
+                payEl('payWaBtn').hidden = false;
+            } finally {
+                upgradeApplyingId = null;
             }
         }
 
@@ -2432,7 +3019,8 @@
             payEl('payModal').classList.add('show');
 
             try {
-                const data = await payRequest('create', { productId });
+                const refCode = getActiveReferralCode();
+                const data = await payRequest('create', { productId, ...(refCode ? { referralCode: refCode } : {}) });
                 if (seq !== paySeq) return; // modal ditutup sebelum tagihan selesai dibuat
                 payOrder = { ...data, productId };
                 simpanPesanan();
@@ -2475,7 +3063,8 @@
                 const draftSpec = payDraft.spec;
                 btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '') + ' <span>Memeriksa data &amp; membuat QRIS...</span>';
                 try {
-                    const data = await payRequest('create', { productId: draftProductId, prefill: input });
+                    const refCode = getActiveReferralCode();
+                    const data = await payRequest('create', { productId: draftProductId, prefill: input, ...(refCode ? { referralCode: refCode } : {}) });
                     if (seq !== paySeq) return;
                     payDraft = null;
                     payOrder = { ...data, productId: draftProductId, spec: draftSpec, prefill: input, password: input.password };
@@ -2501,6 +3090,7 @@
                 const panel = await payRequest('provision', { nexpay_transaction_id: payOrder.nexpay_transaction_id, ...input });
                 if (seq !== paySeq) return;
                 payOrder.panel = panel;
+                if (panel?.autoUnlocked || storeInstantUnlock) payOrder.unlocked = true;
                 payOrder.password = input.password; // hanya disimpan di browser pembeli sendiri
                 delete payOrder.prefill;
                 delete payOrder.provisionNeedsForm;
@@ -2712,9 +3302,15 @@
         bindSafeBackdropClose(histModalOverlay, tutupModalRiwayat);
         const renewModalOverlay = document.getElementById('modalRenew');
         bindSafeBackdropClose(renewModalOverlay, tutupModalPerpanjang);
+        const upgradeModalOverlay = document.getElementById('modalUpgrade');
+        bindSafeBackdropClose(upgradeModalOverlay, tutupModalUpgrade);
+        const portalModalOverlay = document.getElementById('modalPortal');
+        bindSafeBackdropClose(portalModalOverlay, tutupModalPortal);
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
-            if (renewModalOverlay?.classList.contains('show')) tutupModalPerpanjang();
+            if (portalModalOverlay?.classList.contains('show')) tutupModalPortal();
+            else if (upgradeModalOverlay?.classList.contains('show')) tutupModalUpgrade();
+            else if (renewModalOverlay?.classList.contains('show')) tutupModalPerpanjang();
             else if (histModalOverlay?.classList.contains('show')) tutupModalRiwayat();
             else if (payModalOverlay?.classList.contains('show') && payDraft && !payOrder) payEl('payCloseBtn').click();
         });
@@ -2723,6 +3319,23 @@
         let pesananDicek = false;
         function lanjutkanPesananTersimpan() {
             updateBadgeRiwayat();
+            if (!deepLinkHandled && pendingDeepLink && globalProducts.length) {
+                deepLinkHandled = true;
+                const dl = pendingDeepLink;
+                pendingDeepLink = null;
+                if (dl.action === 'renew') {
+                    bukaModalPerpanjang(dl.username, dl.mode);
+                    return;
+                }
+                if (dl.action === 'upgrade') {
+                    bukaModalUpgrade(dl.mode, dl.username);
+                    return;
+                }
+                if (dl.action === 'portal') {
+                    bukaModalPortal(dl.username, dl.mode);
+                    return;
+                }
+            }
             if (pesananDicek) return;
             pesananDicek = true;
             const tersimpan = muatPesanan();

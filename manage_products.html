@@ -200,6 +200,18 @@
                     <input type="text" id="storeCategories" placeholder="Contoh: VPS, Panel Pterodactyl, Script">
                     <p style="font-size: 11px; color: var(--text-sub); margin-top: 6px;">Menjadi tab navigasi otomatis di etalase produk.</p>
                 </div>
+                <div class="form-group">
+                    <label for="storeReferralPercent">Komisi Referral / Afiliasi (%)</label>
+                    <input type="number" id="storeReferralPercent" min="0" max="50" step="1" placeholder="5">
+                    <p style="font-size: 11px; color: var(--text-sub); margin-top: 6px;">Persentase komisi untuk partner dari link <code>?ref=username</code> (0 = nonaktif).</p>
+                </div>
+                <div class="form-group" style="display:flex; flex-direction:column; justify-content:center;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer; color: var(--text-main); text-transform:none; letter-spacing:0; font-size:13px;">
+                        <input type="checkbox" id="storeInstantUnlock" style="width:20px; min-height:20px; height:20px; accent-color: var(--primary); cursor:pointer;">
+                        <span>Aktifkan Mode <b>Instant Auto-Unlock QRIS</b></span>
+                    </label>
+                    <p style="font-size: 11px; color: var(--text-sub); margin-top: 6px;">Jika aktif, data login panel langsung terbuka otomatis begitu QRIS lunas &amp; server selesai dibuat tanpa wajib kirim bukti struk WA.</p>
+                </div>
             </div>
             <button type="button" class="btn-save" style="width: auto; background: var(--warning); color: #051314;" onclick="simpanPengaturanToko()">
                 <svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px; fill:#051314;"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg> Simpan Konfigurasi
@@ -433,7 +445,7 @@
         let lastCategoriesDatalistKey = null;
         let isUploading = false;
         const roleRenewDrafts = new Map();
-        const settingsDirty = { categories: false, whatsapp: false };
+        const settingsDirty = { categories: false, whatsapp: false, referralPercent: false, instantUnlock: false };
 
         document.getElementById('roleRenewList')?.addEventListener('input', (ev) => {
             const inp = ev.target;
@@ -444,6 +456,8 @@
         ['input', 'change'].forEach((evt) => {
             document.getElementById('storeCategories')?.addEventListener(evt, () => { settingsDirty.categories = true; });
             document.getElementById('storeWhatsapp')?.addEventListener(evt, () => { settingsDirty.whatsapp = true; });
+            document.getElementById('storeReferralPercent')?.addEventListener(evt, () => { settingsDirty.referralPercent = true; });
+            document.getElementById('storeInstantUnlock')?.addEventListener(evt, () => { settingsDirty.instantUnlock = true; });
         });
 
         function syncKategoriDatalist(force = false) {
@@ -484,11 +498,20 @@
 
             const catEl = document.getElementById('storeCategories');
             const waEl = document.getElementById('storeWhatsapp');
+            const refEl = document.getElementById('storeReferralPercent');
+            const unlockEl = document.getElementById('storeInstantUnlock');
             if (catEl && !settingsDirty.categories && document.activeElement !== catEl) {
                 catEl.value = catString;
             }
             if (waEl && !settingsDirty.whatsapp && document.activeElement !== waEl) {
                 waEl.value = waNumber;
+            }
+            if (refEl && !settingsDirty.referralPercent && document.activeElement !== refEl) {
+                const rawRef = settings.referralPercent;
+                refEl.value = (rawRef !== undefined && rawRef !== null && rawRef !== '') ? String(rawRef) : '5';
+            }
+            if (unlockEl && !settingsDirty.instantUnlock) {
+                unlockEl.checked = Boolean(settings.instantUnlock);
             }
             const waWarn = document.getElementById('waDbStatusHint');
             if (waWarn) {
@@ -659,11 +682,16 @@
                 wa = (window.GlobalConfig && GlobalConfig.getDefaultWhatsapp) ? GlobalConfig.getDefaultWhatsapp() : "62895416479539";
             }
             document.getElementById('storeWhatsapp').value = wa;
+            const rawPct = parseInt(document.getElementById('storeReferralPercent')?.value, 10);
+            const referralPercent = Number.isFinite(rawPct) ? Math.min(50, Math.max(0, rawPct)) : 5;
+            const instantUnlock = Boolean(document.getElementById('storeInstantUnlock')?.checked);
 
-            database.ref('store_settings').update({ categories: cats, whatsapp: wa }).then(() => {
+            database.ref('store_settings').update({ categories: cats, whatsapp: wa, referralPercent, instantUnlock }).then(() => {
                 settingsDirty.categories = false;
                 settingsDirty.whatsapp = false;
-                openSysModal('success', 'KONFIGURASI TERSIMPAN', 'Data nomor WhatsApp dan arsitektur kategori telah diperbarui pada sistem etalase publik.');
+                settingsDirty.referralPercent = false;
+                settingsDirty.instantUnlock = false;
+                openSysModal('success', 'KONFIGURASI TERSIMPAN', 'Pengaturan WhatsApp, kategori, Instant Auto-Unlock QRIS, dan komisi referral berhasil disinkronkan.');
             }).catch(e => {
                 openSysModal('error', 'KEGAGALAN SISTEM', 'Sinkronisasi gagal: ' + e.message);
             });

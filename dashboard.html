@@ -207,6 +207,14 @@
         .btn-batal { background: var(--surface-2); color: var(--ink, #f1f5f9); border: 1px solid var(--border-color); min-height: 44px; padding: 10px 14px; width: 100%; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 12.5px; font-family: inherit; }
         .btn-batal:hover { border-color: var(--danger); color: var(--danger); }
         .btn-small-submit { background: var(--glossy-btn); color: var(--btn-ink); border-color: #7dd3fc; min-height: 40px; padding: 8px 12px; font-size: 12px; margin: 0; width: 100%; }
+        .ref-dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; margin-bottom: 16px; }
+        .ref-dash-stat { background: #08101e; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+        .ref-dash-stat small { display: block; font-size: 11px; color: var(--text-sub); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+        .ref-dash-stat strong { font-size: 20px; font-weight: 800; color: var(--text-main); font-family: 'JetBrains Mono', monospace; }
+        .ref-link-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .ref-link-row input { flex: 1 1 240px; min-width: 0; min-height: 44px; padding: 10px 12px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--line-strong); color: var(--primary); font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+        .ref-hist-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .ref-hist-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; background: #08101e; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
     </style>
     <style id="notifStyle">
         .notif-wrap { position: relative; }
@@ -449,6 +457,29 @@
                 <a href="manage_ptero_servers.html?mode=public_v2" class="menu-card card-public"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg><h3>Alokasi Server V2 Tambahan</h3></div><p>Deploy server Publik V2 untuk user yang sudah terdaftar.</p></a>
             </div>
         </section>
+
+        <section class="menu-section" id="sectionReferral" style="display: none;">
+            <h2 class="section-title">Program Referral &amp; Afiliasi</h2>
+            <div class="ref-dash-grid">
+                <div class="ref-dash-stat">
+                    <small>Order Referral Lunas</small>
+                    <strong id="refTotalOrders">0</strong>
+                </div>
+                <div class="ref-dash-stat">
+                    <small>Total Komisi Anda</small>
+                    <strong id="refTotalCommission" style="color: var(--success);">Rp 0</strong>
+                </div>
+                <div class="ref-dash-stat">
+                    <small>Tarif Komisi Toko</small>
+                    <strong id="refPercentRate" style="color: var(--primary);">5%</strong>
+                </div>
+            </div>
+            <div class="ref-link-row">
+                <input type="text" id="refShareUrl" readonly aria-label="Link referral pribadi">
+                <button type="button" class="btn-action btn-success" style="width: auto; margin: 0;" onclick="salinLinkReferral()">Salin Link Referral</button>
+            </div>
+            <div id="refHistoryList" class="ref-hist-list"></div>
+        </section>
     </main>
 
     <footer class="footer">
@@ -642,8 +673,62 @@
                 let avatarUrl = u.profilePic || `https://ui-avatars.com/api/?name=${username}&background=0284c7&color=fff&size=150`;
                 document.getElementById('sidebarProfilePic').src = avatarUrl;
                 document.getElementById('avatar').src = avatarUrl;
+                if (role !== 'demo' && u.referralStats) {
+                    const ordEl = document.getElementById('refTotalOrders');
+                    const comEl = document.getElementById('refTotalCommission');
+                    if (ordEl) ordEl.innerText = Number(u.referralStats.totalOrders || 0);
+                    if (comEl) comEl.innerText = 'Rp ' + Number(u.referralStats.totalCommission || 0).toLocaleString('id-ID');
+                }
             }
         });
+
+        if (role !== 'demo' && currentUserId && username && username !== 'Admin') {
+            const refSec = document.getElementById('sectionReferral');
+            const refUrlInp = document.getElementById('refShareUrl');
+            if (refSec) refSec.style.display = 'block';
+            if (refUrlInp) {
+                refUrlInp.value = `https://zeroixdarkmarket.web.id/store?ref=${encodeURIComponent(String(username).trim().toLowerCase())}`;
+            }
+            database.ref('store_settings/referralPercent').on('value', (snap) => {
+                const raw = snap.val();
+                const pct = (raw !== null && raw !== undefined && raw !== '') ? Number(raw) : 5;
+                const el = document.getElementById('refPercentRate');
+                if (el) el.innerText = `${pct}%`;
+            });
+            database.ref('referrals_by_user/' + currentUserId).limitToLast(5).on('value', (snap) => {
+                const box = document.getElementById('refHistoryList');
+                if (!box) return;
+                const val = snap.val();
+                if (!val) {
+                    box.innerHTML = '<div style="font-size:12px; color:var(--text-sub);">Belum ada komisi referral tercatat. Bagikan link di atas untuk mulai mendapatkan komisi.</div>';
+                    return;
+                }
+                const escRef = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const rows = Object.values(val).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+                box.innerHTML = rows.map((r) => `
+                    <div class="ref-hist-item">
+                        <div>
+                            <b>${escRef(r.productName)}</b> · Pembeli: <code>${escRef(r.buyerUsername)}</code>
+                            <div style="font-size:11px; color:var(--text-sub);">Invoice: ${escRef(r.invoice)}</div>
+                        </div>
+                        <span style="color:var(--success); font-weight:700; font-family:'JetBrains Mono', monospace;">+Rp ${Number(r.commission || 0).toLocaleString('id-ID')}</span>
+                    </div>
+                `).join('');
+            });
+        }
+
+        function salinLinkReferral() {
+            const inp = document.getElementById('refShareUrl');
+            if (!inp || !inp.value) return;
+            navigator.clipboard?.writeText(inp.value).then(() => {
+                if (window.ZeroixToast) ZeroixToast('Link referral disalin!', 'success');
+                else showAiSuccess('Link referral disalin ke clipboard.', 'TERSALIN');
+            }).catch(() => {
+                inp.select();
+                document.execCommand('copy');
+                showAiSuccess('Link referral disalin ke clipboard.', 'TERSALIN');
+            });
+        }
 
         detakPresensi();
         setInterval(detakPresensi, 60 * 1000);

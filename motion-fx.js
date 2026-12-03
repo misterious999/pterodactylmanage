@@ -420,6 +420,13 @@
             if (typeof window.openPromoIntro === 'function') {
                 items.splice(1, 0, { icon: 'ri-play-circle-line', title: 'Putar Ringkasan Promo', sub: 'Tampilkan slide presentasi interaktif', tag: 'Aksi', run: function () { closePalette(); window.openPromoIntro(); } });
             }
+            if (typeof window.bukaModalPortal === 'function') {
+                items.splice(1, 0,
+                    { icon: 'ri-user-settings-line', title: 'Portal Pelanggan Mandiri', sub: 'Cek masa aktif, list server, & reset password akun', tag: 'Store', run: function () { closePalette(); window.bukaModalPortal(); } },
+                    { icon: 'ri-arrow-up-double-line', title: 'Upgrade Spesifikasi Server', sub: 'Naikkan RAM, Disk & CPU panel via QRIS', tag: 'Store', run: function () { closePalette(); window.bukaModalUpgrade(); } },
+                    { icon: 'ri-refresh-line', title: 'Perpanjang Masa Aktif Panel', sub: 'Tambah +30 hari & unsuspend otomatis', tag: 'Store', run: function () { closePalette(); window.bukaModalPerpanjang(); } }
+                );
+            }
             return items;
         }
 
