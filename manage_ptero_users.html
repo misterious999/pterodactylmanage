@@ -175,10 +175,10 @@
         }
         @keyframes spin { 100% { transform: rotate(360deg); } }
     </style>
-    <link rel="stylesheet" href="ptero-ui.css?v=9.6">
+    <link rel="stylesheet" href="ptero-ui.css?v=9.7">
 </head>
 <body>
-    <script src="page-loader.js?v=79"></script>
+    <script src="page-loader.js?v=80"></script>
 
     <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 10px;">
         <nav aria-label="Navigasi kembali">
@@ -332,7 +332,7 @@
             <div class="table-wrap">
             <table id="tabelPtero">
                 <tr><th style="width: 30px;"><input type="checkbox" id="selectAllCb" class="custom-checkbox" aria-label="Pilih semua pengguna" onclick="toggleSelectAll()"></th><th>ID</th><th>Username</th><th>Email</th><th>Masa Aktif</th><th>Tindakan</th></tr>
-                <tr><td colspan="6" style="text-align: center; color: var(--text-sub); padding: 30px;">Sinkronisasi data...</td></tr>
+                <tr><td colspan="6" class="table-loading-cell"><div class="zx-orbital-wrap"><span class="zx-orbital zx-orbital-sm" aria-hidden="true"><span class="zx-orbital-core"></span></span><div class="zx-orbital-title">Sinkronisasi basis data pengguna...</div></div></td></tr>
             </table>
             </div>
         </section>
@@ -589,7 +589,7 @@
             setInterval(detakPresensi, 60 * 1000);
         }
 
-        const spinnerSvg = `<svg viewBox="0 0 24 24" style="animation: spin 1s linear infinite; width:18px; fill:currentColor;"><path d="M12 4V2C6.48 2 2 6.48 2 12h2c0-4.41 3.59-8 8-8zm0 16c-4.41 0-8-3.59-8-8H2c0 5.52 4.48 10 10 10v-2zM22 12c0-5.52-4.48-10-10-10v2c4.41 0 8 3.59 8 8h-2l3 3 3-3h-2z"/></svg>`;
+        const spinnerSvg = `<span class="zx-btn-spinner" aria-hidden="true"></span>`;
         function escapeHtml(value) { return String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
 
         // ==========================================
@@ -936,7 +936,7 @@
         // ==========================================
         async function ambilDataPtero() {
             try {
-                document.getElementById('tabelPtero').innerHTML = `<tr><th style="width: 30px;"><input type="checkbox" id="selectAllCb" class="custom-checkbox" onclick="toggleSelectAll()"></th><th>ID</th><th>Username</th><th>Email</th><th>Masa Aktif</th><th>Tindakan</th></tr><tr><td colspan="6" style="text-align: center; color: var(--warning); padding: 30px;">${spinnerSvg}<br>Sinkronisasi metrik pengguna...</td></tr>`;
+                document.getElementById('tabelPtero').innerHTML = `<tr><th style="width: 30px;"><input type="checkbox" id="selectAllCb" class="custom-checkbox" onclick="toggleSelectAll()"></th><th>ID</th><th>Username</th><th>Email</th><th>Masa Aktif</th><th>Tindakan</th></tr><tr><td colspan="6" class="table-loading-cell">${window.ZeroixLoader ? ZeroixLoader.orbital('Sinkronisasi metrik pengguna', 'Mengambil daftar akun Pterodactyl dan masa aktif...', 'sm') : spinnerSvg + '<br>Sinkronisasi metrik pengguna...'}</td></tr>` + (window.ZeroixLoader ? ZeroixLoader.skeletonRows(6, 3) : '');
                 
                 let domainKey = config.domain.replace(/\./g, '_');
                 const [snapExp, allUsersResponse] = await Promise.all([

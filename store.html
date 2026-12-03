@@ -599,7 +599,7 @@
     </style>
 </head>
 <body>
-    <script src="page-loader.js?v=79"></script>
+    <script src="page-loader.js?v=80"></script>
 
     <header class="navbar">
         <a class="brand" href="/">
@@ -653,16 +653,16 @@
                     <div class="spec-info">
                         <h4>Public Node [DE]</h4>
                         <p><b>Region:</b> Germany &bull; Shared node untuk bot standar.</p>
-                        <div class="spec-live-proc" id="specProcPublic">Prosesor: Memeriksa langsung...</div>
+                        <div class="spec-live-proc" id="specProcPublic">Prosesor: Memeriksa langsung <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
                         <div class="spec-live-rows" id="specStatsPublic">
                             <div class="spec-live-item">
-                                <div class="sli-top"><span>RAM VPS</span><span>Memeriksa...</span></div>
-                                <div class="sli-bar"><i style="width:0%"></i></div>
+                                <div class="sli-top"><span>RAM VPS</span><span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                                <div class="sli-bar zx-bar-track"><i class="zx-bar-sweep"></i></div>
                                 <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
                             </div>
                             <div class="spec-live-item">
-                                <div class="sli-top"><span>CPU VPS</span><span>Memeriksa...</span></div>
-                                <div class="sli-bar"><i style="width:0%"></i></div>
+                                <div class="sli-top"><span>CPU VPS</span><span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                                <div class="sli-bar zx-bar-track"><i class="zx-bar-sweep"></i></div>
                                 <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
                             </div>
                         </div>
@@ -674,16 +674,16 @@
                     <div class="spec-info">
                         <h4>Private Node [DE]</h4>
                         <p><b>Region:</b> Germany &bull; Node khusus untuk beban kerja produksi.</p>
-                        <div class="spec-live-proc" id="specProcPrivate">Prosesor: Memeriksa langsung...</div>
+                        <div class="spec-live-proc" id="specProcPrivate">Prosesor: Memeriksa langsung <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
                         <div class="spec-live-rows" id="specStatsPrivate">
                             <div class="spec-live-item">
-                                <div class="sli-top"><span>RAM VPS</span><span>Memeriksa...</span></div>
-                                <div class="sli-bar"><i style="width:0%"></i></div>
+                                <div class="sli-top"><span>RAM VPS</span><span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                                <div class="sli-bar zx-bar-track"><i class="zx-bar-sweep"></i></div>
                                 <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
                             </div>
                             <div class="spec-live-item">
-                                <div class="sli-top"><span>CPU VPS</span><span>Memeriksa...</span></div>
-                                <div class="sli-bar"><i style="width:0%"></i></div>
+                                <div class="sli-top"><span>CPU VPS</span><span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                                <div class="sli-bar zx-bar-track"><i class="zx-bar-sweep"></i></div>
                                 <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
                             </div>
                         </div>
@@ -695,16 +695,16 @@
                     <div class="spec-info">
                         <h4 style="color: var(--a1);">Public V2 Node [ID]</h4>
                         <p><b>Region:</b> Indonesia &bull; Node lokal untuk koneksi latensi rendah.</p>
-                        <div class="spec-live-proc" id="specProcPublicV2">Prosesor: Memeriksa langsung...</div>
+                        <div class="spec-live-proc" id="specProcPublicV2">Prosesor: Memeriksa langsung <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
                         <div class="spec-live-rows" id="specStatsPublicV2">
                             <div class="spec-live-item">
-                                <div class="sli-top"><span>RAM VPS</span><span>Memeriksa...</span></div>
-                                <div class="sli-bar"><i style="width:0%"></i></div>
+                                <div class="sli-top"><span>RAM VPS</span><span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                                <div class="sli-bar zx-bar-track"><i class="zx-bar-sweep"></i></div>
                                 <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
                             </div>
                             <div class="spec-live-item">
-                                <div class="sli-top"><span>CPU VPS</span><span>Memeriksa...</span></div>
-                                <div class="sli-bar"><i style="width:0%"></i></div>
+                                <div class="sli-top"><span>CPU VPS</span><span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                                <div class="sli-bar zx-bar-track"><i class="zx-bar-sweep"></i></div>
                                 <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
                             </div>
                         </div>
@@ -745,15 +745,21 @@
         <div class="container">
             <div class="node-status-bar" id="nodeStatusBar">
                 <div class="node-pills" id="nodeStatusPills">
-                    <span class="node-pill"><i class="ri-pulse-line" aria-hidden="true"></i> Memeriksa ketersediaan node server...</span>
+                    <span class="node-pill zx-badge-checking"><i class="ri-pulse-line" aria-hidden="true"></i> Memeriksa ketersediaan node server <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
                 </div>
                 <a href="/status" class="node-status-link">Detail Status Node <i class="ri-arrow-right-s-line" aria-hidden="true"></i></a>
             </div>
             <div class="product-grid" id="katalogProduk">
                 <div class="loading-state">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V2C6.48 2 2 6.48 2 12h2c0-4.41 3.59-8 8-8zm0 16c-4.41 0-8-3.59-8-8H2c0 5.52 4.48 10 10 10v-2zM22 12c0-5.52-4.48-10-10-10v2c4.41 0 8 3.59 8 8h-2l3 3 3-3h-2z"/></svg>
-                    <br>Memuat daftar layanan dari database...
+                    <div class="zx-orbital-wrap">
+                        <span class="zx-orbital" aria-hidden="true"><span class="zx-orbital-core"></span></span>
+                        <div class="zx-orbital-title">Memuat Katalog &amp; Telemetri Node</div>
+                        <div class="zx-orbital-sub">Menyinkronkan daftar paket layanan dari database dan kesiapan port aktif...</div>
+                    </div>
                 </div>
+                <div class="zx-skel-card" aria-hidden="true"><span class="zx-skel zx-skel-thumb"></span><span class="zx-skel zx-skel-pill"></span><span class="zx-skel zx-skel-title"></span><span class="zx-skel zx-skel-line" style="width:90%"></span><div class="zx-skel-foot"><span class="zx-skel" style="width:90px;height:20px;"></span><span class="zx-skel zx-skel-btn"></span></div></div>
+                <div class="zx-skel-card" aria-hidden="true"><span class="zx-skel zx-skel-thumb"></span><span class="zx-skel zx-skel-pill"></span><span class="zx-skel zx-skel-title"></span><span class="zx-skel zx-skel-line" style="width:84%"></span><div class="zx-skel-foot"><span class="zx-skel" style="width:90px;height:20px;"></span><span class="zx-skel zx-skel-btn"></span></div></div>
+                <div class="zx-skel-card" aria-hidden="true"><span class="zx-skel zx-skel-thumb"></span><span class="zx-skel zx-skel-pill"></span><span class="zx-skel zx-skel-title"></span><span class="zx-skel zx-skel-line" style="width:88%"></span><div class="zx-skel-foot"><span class="zx-skel" style="width:90px;height:20px;"></span><span class="zx-skel zx-skel-btn"></span></div></div>
             </div>
         </div>
     </main>
@@ -927,7 +933,7 @@
             ];
             pills.innerHTML = order.map(({ key, label }) => {
                 const info = nodeStatusMap[key];
-                if (!info) return `<span class="node-pill">${label}: Memeriksa...</span>`;
+                if (!info) return `<span class="node-pill zx-badge-checking">${label}: Memeriksa <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>`;
                 if (!info.online) {
                     return `<span class="node-pill is-down"><i class="ri-tools-line"></i> ${label}: Maintenance / Offline</span>`;
                 }
@@ -981,16 +987,22 @@
 
                 const hasData = info && (info.online || Number(info.memoryTotalMb || 0) > 0 || info.cpuThreads);
                 if (!hasData) {
-                    procEl.textContent = info && info.online === false ? 'Prosesor: Node sedang Offline / Maintenance' : 'Prosesor: Menunggu data node...';
+                    const isOffline = info && info.online === false;
+                    procEl.innerHTML = isOffline
+                        ? 'Prosesor: Node sedang Offline / Maintenance'
+                        : 'Prosesor: Menunggu data node <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+                    const barTrack = (!isOffline && !nodeStatusLoaded) ? 'sli-bar zx-bar-track' : 'sli-bar';
+                    const barFill = (!isOffline && !nodeStatusLoaded) ? '<i class="zx-bar-sweep"></i>' : '<i style="width:0%"></i>';
+                    const stateLbl = isOffline ? 'Offline' : (!nodeStatusLoaded ? '<span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : '-');
                     statsEl.innerHTML = `
                         <div class="spec-live-item">
-                            <div class="sli-top"><span>RAM VPS</span><span>${info && info.online === false ? 'Offline' : '-'}</span></div>
-                            <div class="sli-bar"><i style="width:0%"></i></div>
+                            <div class="sli-top"><span>RAM VPS</span><span>${stateLbl}</span></div>
+                            <div class="${barTrack}">${barFill}</div>
                             <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
                         </div>
                         <div class="spec-live-item">
-                            <div class="sli-top"><span>CPU VPS</span><span>${info && info.online === false ? 'Offline' : '-'}</span></div>
-                            <div class="sli-bar"><i style="width:0%"></i></div>
+                            <div class="sli-top"><span>CPU VPS</span><span>${stateLbl}</span></div>
+                            <div class="${barTrack}">${barFill}</div>
                             <div class="sli-vals">Total: <b>-</b> · Pakai: <b>-</b> · Kosong: <b>-</b></div>
                         </div>`;
                     return;
@@ -1408,7 +1420,7 @@
         async function cekStatusPesananRiwayat(nexId, btnEl) {
             if (btnEl) {
                 btnEl.disabled = true;
-                btnEl.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Cek...';
+                btnEl.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '<i class="ri-loader-4-line ri-spin"></i>') + ' Cek...';
             }
             try {
                 const data = await payRequest('status', { nexpay_transaction_id: nexId });
@@ -1557,7 +1569,7 @@
                 return;
             }
             btn.disabled = true;
-            btn.innerText = 'Memeriksa Akun...';
+            btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '') + ' <span>Memeriksa Akun...</span>';
             try {
                 const targetType = spec.type === 'role' ? 'role' : 'panel';
                 const mode = targetType === 'role' ? 'website' : spec.mode;
@@ -1567,7 +1579,7 @@
                     ? `Akun ditemukan (${check.username}). Expired saat ini: ${tanggalWIB(check.currentExpiredAt)}`
                     : `Akun ditemukan (${check.username}). Masa aktif akan diset +30 hari setelah bayar.`;
 
-                btn.innerText = 'Membuat QRIS...';
+                btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '') + ' <span>Membuat QRIS...</span>';
                 const data = await payRequest('renew-create', { productId, targetType, mode, username });
                 tutupModalPerpanjang();
                 payOrder = { ...data, productId };
@@ -2345,7 +2357,7 @@
             if (isDraft) {
                 const draftProductId = payDraft.productId;
                 const draftSpec = payDraft.spec;
-                btn.innerText = 'Memeriksa data & membuat QRIS...';
+                btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '') + ' <span>Memeriksa data &amp; membuat QRIS...</span>';
                 try {
                     const data = await payRequest('create', { productId: draftProductId, prefill: input });
                     if (seq !== paySeq) return;
@@ -2368,7 +2380,7 @@
                 return;
             }
 
-            btn.innerText = `Membuat ${isRole ? 'akun' : 'panel'}... (jangan tutup halaman)`;
+            btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '') + ` <span>Membuat ${isRole ? 'akun' : 'panel'}... (jangan tutup halaman)</span>`;
             try {
                 const panel = await payRequest('provision', { nexpay_transaction_id: payOrder.nexpay_transaction_id, ...input });
                 if (seq !== paySeq) return;

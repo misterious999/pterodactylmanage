@@ -381,6 +381,17 @@ tr:hover td { background: rgba(56, 189, 248, 0.05) !important; }
 *::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 *::-webkit-scrollbar-track { background: transparent; }
 
+/* Unified Loading & Shimmer Enhancements */
+.table-loading-cell {
+    text-align: center !important;
+    padding: 28px 18px !important;
+    color: var(--muted) !important;
+}
+.btn-loading,
+button:disabled .zx-btn-spinner {
+    pointer-events: none;
+}
+
 /* Responsif Mobile */
 @media (max-width: 640px) {
     body { padding: 16px 14px 40px !important; }

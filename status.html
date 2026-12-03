@@ -208,7 +208,7 @@
     </style>
 </head>
 <body>
-    <script src="page-loader.js?v=79"></script>
+    <script src="page-loader.js?v=80"></script>
 
     <header class="navbar">
         <nav class="nav-inner" aria-label="Navigasi Status Node">
@@ -236,10 +236,10 @@
 
         <section class="summary-banner" aria-live="polite">
             <div class="summary-left">
-                <span class="status-marker" id="sumDot" aria-hidden="true"></span>
+                <span class="status-marker zx-marker-checking" id="sumDot" aria-hidden="true"></span>
                 <div>
                     <div class="summary-title" id="sumTitle">Memeriksa koneksi infrastruktur...</div>
-                    <div class="summary-sub" id="sumSub">Menghubungi Cloudflare Worker &amp; database toko</div>
+                    <div class="summary-sub" id="sumSub">Menghubungi Cloudflare Worker &amp; database toko <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
                 </div>
             </div>
             <button type="button" class="btn" id="btnRefresh" onclick="cekSemuaStatus()"><i class="ri-refresh-line" aria-hidden="true"></i> Muat Ulang</button>
@@ -252,11 +252,11 @@
                         <div class="node-name">API Gateway &amp; Store DB</div>
                         <div class="node-region">Cloudflare Edge · Global</div>
                     </div>
-                    <span class="badge" id="badgeApi">Memeriksa...</span>
+                    <span class="badge zx-badge-checking" id="badgeApi">Memeriksa <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
                 </div>
                 <div class="node-meta">
-                    <div><div class="meta-k">Latensi</div><div class="meta-v mono" id="latApi">-</div></div>
-                    <div><div class="meta-k">Katalog Aktif</div><div class="meta-v mono" id="prodCount">-</div></div>
+                    <div><div class="meta-k">Latensi</div><div class="meta-v mono" id="latApi"><span class="zx-skel" style="width:64px;height:14px;"></span></div></div>
+                    <div><div class="meta-k">Katalog Aktif</div><div class="meta-v mono" id="prodCount"><span class="zx-skel" style="width:72px;height:14px;"></span></div></div>
                 </div>
             </article>
 
@@ -266,13 +266,13 @@
                         <div class="node-name">Panel Private</div>
                         <div class="node-region" id="regPrivate">DE · Dedicated</div>
                     </div>
-                    <span class="badge" id="badgePrivate">Memeriksa...</span>
+                    <span class="badge zx-badge-checking" id="badgePrivate">Memeriksa <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
                 </div>
                 <div class="vps-metrics">
                     <div class="vps-proc"><i class="ri-cpu-line" aria-hidden="true"></i> <span id="procPrivate">Prosesor: Memeriksa...</span></div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-ram-line" aria-hidden="true"></i> RAM VPS</span><span class="mono" id="ramPrivate">-</span></div>
-                        <div class="vps-bar"><i id="ramBarPrivate" style="width:0%"></i></div>
+                        <div class="vps-bar zx-bar-track"><i id="ramBarPrivate" class="zx-bar-sweep"></i></div>
                         <div class="vps-triple" id="ramSplitPrivate">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
                         </div>
@@ -280,7 +280,7 @@
                     </div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-speed-up-line" aria-hidden="true"></i> CPU VPS</span><span class="mono" id="cpuPrivate">-</span></div>
-                        <div class="vps-bar"><i id="cpuBarPrivate" style="width:0%"></i></div>
+                        <div class="vps-bar zx-bar-track"><i id="cpuBarPrivate" class="zx-bar-sweep"></i></div>
                         <div class="vps-triple" id="cpuSplitPrivate">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
                         </div>
@@ -288,7 +288,7 @@
                     </div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-hard-drive-2-line" aria-hidden="true"></i> Disk VPS</span><span class="mono" id="diskHeadPrivate">-</span></div>
-                        <div class="vps-bar"><i id="diskBarPrivate" style="width:0%"></i></div>
+                        <div class="vps-bar zx-bar-track"><i id="diskBarPrivate" class="zx-bar-sweep"></i></div>
                         <div class="vps-triple" id="diskSplitPrivate">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
                         </div>
@@ -308,13 +308,13 @@
                         <div class="node-name">Panel Public</div>
                         <div class="node-region" id="regPublic">DE · Shared</div>
                     </div>
-                    <span class="badge" id="badgePublic">Memeriksa...</span>
+                    <span class="badge zx-badge-checking" id="badgePublic">Memeriksa <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
                 </div>
                 <div class="vps-metrics">
                     <div class="vps-proc"><i class="ri-cpu-line" aria-hidden="true"></i> <span id="procPublic">Prosesor: Memeriksa...</span></div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-ram-line" aria-hidden="true"></i> RAM VPS</span><span class="mono" id="ramPublic">-</span></div>
-                        <div class="vps-bar"><i id="ramBarPublic" style="width:0%"></i></div>
+                        <div class="vps-bar zx-bar-track"><i id="ramBarPublic" class="zx-bar-sweep"></i></div>
                         <div class="vps-triple" id="ramSplitPublic">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
                         </div>
@@ -322,7 +322,7 @@
                     </div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-speed-up-line" aria-hidden="true"></i> CPU VPS</span><span class="mono" id="cpuPublic">-</span></div>
-                        <div class="vps-bar"><i id="cpuBarPublic" style="width:0%"></i></div>
+                        <div class="vps-bar zx-bar-track"><i id="cpuBarPublic" class="zx-bar-sweep"></i></div>
                         <div class="vps-triple" id="cpuSplitPublic">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
                         </div>
@@ -330,7 +330,7 @@
                     </div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-hard-drive-2-line" aria-hidden="true"></i> Disk VPS</span><span class="mono" id="diskHeadPublic">-</span></div>
-                        <div class="vps-bar"><i id="diskBarPublic" style="width:0%"></i></div>
+                        <div class="vps-bar zx-bar-track"><i id="diskBarPublic" class="zx-bar-sweep"></i></div>
                         <div class="vps-triple" id="diskSplitPublic">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
                         </div>
@@ -350,13 +350,13 @@
                         <div class="node-name">Panel Public V2</div>
                         <div class="node-region" id="regPublicV2">ID · Node Indonesia</div>
                     </div>
-                    <span class="badge" id="badgePublicV2">Memeriksa...</span>
+                    <span class="badge zx-badge-checking" id="badgePublicV2">Memeriksa <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
                 </div>
                 <div class="vps-metrics">
                     <div class="vps-proc"><i class="ri-cpu-line" aria-hidden="true"></i> <span id="procPublicV2">Prosesor: Memeriksa...</span></div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-ram-line" aria-hidden="true"></i> RAM VPS</span><span class="mono" id="ramPublicV2">-</span></div>
-                        <div class="vps-bar"><i id="ramBarPublicV2" style="width:0%"></i></div>
+                        <div class="vps-bar zx-bar-track"><i id="ramBarPublicV2" class="zx-bar-sweep"></i></div>
                         <div class="vps-triple" id="ramSplitPublicV2">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
                         </div>
@@ -364,7 +364,7 @@
                     </div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-speed-up-line" aria-hidden="true"></i> CPU VPS</span><span class="mono" id="cpuPublicV2">-</span></div>
-                        <div class="vps-bar"><i id="cpuBarPublicV2" style="width:0%"></i></div>
+                        <div class="vps-bar zx-bar-track"><i id="cpuBarPublicV2" class="zx-bar-sweep"></i></div>
                         <div class="vps-triple" id="cpuSplitPublicV2">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
                         </div>
@@ -372,7 +372,7 @@
                     </div>
                     <div class="vps-row">
                         <div class="vps-row-head"><span><i class="ri-hard-drive-2-line" aria-hidden="true"></i> Disk VPS</span><span class="mono" id="diskHeadPublicV2">-</span></div>
-                        <div class="vps-bar"><i id="diskBarPublicV2" style="width:0%"></i></div>
+                        <div class="vps-bar zx-bar-track"><i id="diskBarPublicV2" class="zx-bar-sweep"></i></div>
                         <div class="vps-triple" id="diskSplitPublicV2">
                             <div><span>Total</span><b>-</b></div><div><span>Dipakai</span><b>-</b></div><div><span>Kosong</span><b>-</b></div>
                         </div>
@@ -544,9 +544,23 @@
             const sumSub = document.getElementById('sumSub');
 
             btn.disabled = true;
-            dot.className = 'status-marker';
+            btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '<i class="ri-refresh-line ri-spin" aria-hidden="true"></i>') + ' Memeriksa...';
+            dot.className = 'status-marker zx-marker-checking';
             sumTitle.textContent = 'Memeriksa koneksi infrastruktur...';
-            sumSub.textContent = 'Sedang menguji API Gateway dan seluruh node panel';
+            sumSub.innerHTML = 'Sedang menguji API Gateway dan seluruh node panel <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+            ['badgeApi', 'badgePrivate', 'badgePublic', 'badgePublicV2'].forEach((id) => {
+                const b = document.getElementById(id);
+                if (!b) return;
+                b.className = 'badge zx-badge-checking';
+                b.innerHTML = 'Memeriksa <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+            });
+            ['ramBarPrivate','cpuBarPrivate','diskBarPrivate','ramBarPublic','cpuBarPublic','diskBarPublic','ramBarPublicV2','cpuBarPublicV2','diskBarPublicV2'].forEach((id) => {
+                const bar = document.getElementById(id);
+                if (!bar) return;
+                bar.style.width = '';
+                bar.className = 'zx-bar-sweep';
+                if (bar.parentElement) bar.parentElement.classList.add('zx-bar-track');
+            });
 
             const t0 = performance.now();
             let apiOk = false;
@@ -641,6 +655,7 @@
             }
             sumSub.textContent = `${onlineCount}/3 Node Online · ${totalServers} server · ${totalFreePorts} slot port kosong · Update ${new Date().toLocaleTimeString('id-ID')} WIB`;
             btn.disabled = false;
+            btn.innerHTML = '<i class="ri-refresh-line" aria-hidden="true"></i> Muat Ulang';
         }
 
         cekSemuaStatus();

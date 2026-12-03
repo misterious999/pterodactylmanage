@@ -197,10 +197,10 @@
         }
         @keyframes spin { 100% { transform: rotate(360deg); } }
     </style>
-    <link rel="stylesheet" href="ptero-ui.css?v=9.6">
+    <link rel="stylesheet" href="ptero-ui.css?v=9.7">
 </head>
 <body>
-    <script src="page-loader.js?v=79"></script>
+    <script src="page-loader.js?v=80"></script>
 
     <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <nav aria-label="Navigasi kembali">
@@ -229,7 +229,7 @@
                     <option value="">Memuat daftar user...</option>
                 </select>
                 <button type="button" class="custom-select-trigger" id="trigger_userSelect" aria-labelledby="lblOwnerSelect label_userSelect" onclick="bukaModalSelect('userSelect', 'PILIH PEMILIK SERVER', 'Tautkan kepemilikan akun panel')">
-                    <span id="label_userSelect">Memuat daftar user...</span>
+                    <span id="label_userSelect">Memuat daftar user <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
                 </button>
             </div>
@@ -331,7 +331,7 @@
             <div class="table-wrap">
             <table id="tabelServer">
                 <tr><th>ID</th><th>Nama Server</th><th>Pemilik</th><th>Masa Aktif</th><th>Status</th><th>Aksi</th></tr>
-                <tr><td colspan="6" style="text-align: center; color: var(--text-sub); padding: 30px;">Sinkronisasi data server...</td></tr>
+                <tr><td colspan="6" class="table-loading-cell"><div class="zx-orbital-wrap"><span class="zx-orbital zx-orbital-sm" aria-hidden="true"><span class="zx-orbital-core"></span></span><div class="zx-orbital-title">Sinkronisasi data server...</div></div></td></tr>
             </table>
             </div>
         </section>
@@ -605,7 +605,7 @@
             if(elNestId) elNestId.value = defaults.nestId || 5;
         });
 
-        const spinnerSvg = `<svg viewBox="0 0 24 24" style="animation: spin 1s linear infinite; width:16px; height:16px; fill:currentColor;"><path d="M12 4V2C6.48 2 2 6.48 2 12h2c0-4.41 3.59-8 8-8zm0 16c-4.41 0-8-3.59-8-8H2c0 5.52 4.48 10 10 10v-2zM22 12c0-5.52-4.48-10-10-10v2c4.41 0 8 3.59 8 8h-2l3 3 3-3h-2z"/></svg>`;
+        const spinnerSvg = `<span class="zx-btn-spinner" aria-hidden="true"></span>`;
         function escapeHtml(value) { return String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
 
         // ============ UI HELPERS ============
@@ -692,7 +692,7 @@
         async function ambilDataServers() {
             try {
                 let domainKey = config.domain.replace(/\./g, '_');
-                document.getElementById('tabelServer').innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--warning); padding: 30px;">${spinnerSvg}<br>Mengambil matriks server & data masa aktif...</td></tr>`;
+                document.getElementById('tabelServer').innerHTML = `<tr><th>ID</th><th>Nama Server</th><th>Pemilik</th><th>Masa Aktif</th><th>Status</th><th>Aksi</th></tr><tr><td colspan="6" class="table-loading-cell">${window.ZeroixLoader ? ZeroixLoader.orbital('Mengambil matriks server &amp; masa aktif', 'Menyinkronkan daftar server Pterodactyl dan database lisensi...', 'sm') : spinnerSvg + '<br>Mengambil matriks server &amp; data masa aktif...'}</td></tr>` + (window.ZeroixLoader ? ZeroixLoader.skeletonRows(6, 3) : '');
                 
                 let currentPage = 1; 
                 let totalPages = 1; 

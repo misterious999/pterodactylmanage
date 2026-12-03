@@ -506,7 +506,7 @@
     <button type="button" class="play-toggle" id="promoPlayToggle" aria-label="Putar atau jeda slide promo"><i class="ri-pause-line" aria-hidden="true"></i></button>
 </div>
 
-<script src="page-loader.js?v=79"></script>
+<script src="page-loader.js?v=80"></script>
 <script src="config.js?v=78"></script>
 
 <header class="navbar">
@@ -563,12 +563,26 @@
                     <a class="cp-link" href="/status">Detail lengkap</a>
                 </div>
                 <div class="cp-list" id="heroClusterList">
-                    <div class="cp-row">
-                        <div>
-                            <div class="cp-name">Memuat status node...</div>
-                            <div class="cp-meta">Menghubungi /status/nodes</div>
+                    <div class="cp-row" aria-hidden="true">
+                        <div style="flex:1;min-width:0;">
+                            <div class="cp-name">Panel Private (DE)</div>
+                            <span class="zx-skel zx-skel-line" style="width:68%;margin-top:6px;"></span>
                         </div>
-                        <span class="cp-badge">Memeriksa</span>
+                        <span class="cp-badge zx-badge-checking"><span class="zx-wave-dots"><i></i><i></i><i></i></span></span>
+                    </div>
+                    <div class="cp-row" aria-hidden="true">
+                        <div style="flex:1;min-width:0;">
+                            <div class="cp-name">Panel Public (DE)</div>
+                            <span class="zx-skel zx-skel-line" style="width:74%;margin-top:6px;"></span>
+                        </div>
+                        <span class="cp-badge zx-badge-checking"><span class="zx-wave-dots"><i></i><i></i><i></i></span></span>
+                    </div>
+                    <div class="cp-row" aria-hidden="true">
+                        <div style="flex:1;min-width:0;">
+                            <div class="cp-name">Panel Public V2 (ID)</div>
+                            <span class="zx-skel zx-skel-line" style="width:62%;margin-top:6px;"></span>
+                        </div>
+                        <span class="cp-badge zx-badge-checking"><span class="zx-wave-dots"><i></i><i></i><i></i></span></span>
                     </div>
                 </div>
             </aside>
@@ -580,17 +594,17 @@
             <div class="cards">
                 <div class="card">
                     <span class="k">Kesiapan Cluster Node</span>
-                    <div class="v" id="statNodesOnline">-</div>
+                    <div class="v" id="statNodesOnline"><span class="zx-skel zx-skel-num" aria-label="Memuat"></span></div>
                     <div class="note" id="statPortsNote">Memeriksa slot port dan kapasitas VPS dari /status/nodes...</div>
                 </div>
                 <div class="card">
                     <span class="k">Katalog Layanan Aktif</span>
-                    <div class="v" id="statCatalogCount">-</div>
+                    <div class="v" id="statCatalogCount"><span class="zx-skel zx-skel-num" aria-label="Memuat"></span></div>
                     <div class="note">Jumlah paket panel dan role aktif yang dapat langsung dipesan di halaman Toko.</div>
                 </div>
                 <div class="card">
                     <span class="k">Aktivitas Toko Tercatat</span>
-                    <div class="v" id="statViews">-</div>
+                    <div class="v" id="statViews"><span class="zx-skel zx-skel-num" aria-label="Memuat"></span></div>
                     <div class="note">Tercatat di database toko · Apresiasi pengguna: <strong id="statLikes">-</strong></div>
                 </div>
             </div>
@@ -631,7 +645,9 @@
             <h2 class="h2">Katalog Produk Live</h2>
             <p class="sub">Harga disinkronkan langsung dari database toko dan dapat dibayar via QRIS dinamis.</p>
             <div class="prod-grid" id="prodGrid">
-                <div class="prod-state">Memuat daftar produk dari database...</div>
+                <div class="zx-skel-card" aria-hidden="true"><span class="zx-skel zx-skel-pill"></span><span class="zx-skel zx-skel-title"></span><span class="zx-skel zx-skel-line" style="width:92%"></span><span class="zx-skel zx-skel-line" style="width:68%"></span><div class="zx-skel-foot"><span class="zx-skel" style="width:86px;height:20px;"></span><span class="zx-skel zx-skel-btn"></span></div></div>
+                <div class="zx-skel-card" aria-hidden="true"><span class="zx-skel zx-skel-pill"></span><span class="zx-skel zx-skel-title"></span><span class="zx-skel zx-skel-line" style="width:88%"></span><span class="zx-skel zx-skel-line" style="width:72%"></span><div class="zx-skel-foot"><span class="zx-skel" style="width:86px;height:20px;"></span><span class="zx-skel zx-skel-btn"></span></div></div>
+                <div class="zx-skel-card" aria-hidden="true"><span class="zx-skel zx-skel-pill"></span><span class="zx-skel zx-skel-title"></span><span class="zx-skel zx-skel-line" style="width:94%"></span><span class="zx-skel zx-skel-line" style="width:64%"></span><div class="zx-skel-foot"><span class="zx-skel" style="width:86px;height:20px;"></span><span class="zx-skel zx-skel-btn"></span></div></div>
             </div>
             <div class="more-cta">
                 <a class="btn p" href="/store"><i class="ri-store-2-line" aria-hidden="true"></i> Buka Katalog Lengkap di Toko</a>
@@ -847,7 +863,7 @@
         }
 
         grid.innerHTML = list.map((p) => {
-            return '<article class="prod">'
+            return '<article class="prod zx-reveal">'
                 + '<span class="cat">' + esc(p.kategori) + '</span>'
                 + '<span class="name">' + esc(p.nama) + '</span>'
                 + '<span class="desc">' + esc(p.deskripsi.length > 110 ? p.deskripsi.slice(0, 107) + '...' : p.deskripsi) + '</span>'
@@ -892,7 +908,7 @@
                 const subText = isOnline
                     ? (info.processor ? esc(info.processor) : (info.serversCount || 0) + ' server aktif')
                     : 'Node tidak merespons';
-                return '<div class="cp-row"><div><div class="cp-name">' + d.label + '</div><div class="cp-meta">' + subText + '</div></div><span class="cp-badge ' + cls + '">' + badgeText + '</span></div>';
+                return '<div class="cp-row zx-reveal"><div><div class="cp-name">' + d.label + '</div><div class="cp-meta">' + subText + '</div></div><span class="cp-badge ' + cls + '">' + badgeText + '</span></div>';
             }).join('');
         }
         if (statNodesEl) statNodesEl.textContent = online + ' / 3 Node';

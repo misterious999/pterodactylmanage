@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#060b16">
     <title>Log Audit Sistem | ZeroixDark</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9.6">
-    <link rel="stylesheet" href="ptero-ui.css?v=9.6">
+    <link rel="stylesheet" href="ptero-ui.css?v=9.7">
     <style>
         .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 3px; background: var(--success); margin-right: 8px; vertical-align: middle; }
         .live-dot.off { background: var(--text-sub); }
@@ -60,7 +60,7 @@
     </style>
 </head>
 <body>
-    <script src="page-loader.js?v=79"></script>
+    <script src="page-loader.js?v=80"></script>
 
     <main>
         <a href="dashboard.html" class="btn-back">
@@ -84,7 +84,20 @@
                 <select id="roleFilter" aria-label="Filter role"><option value="">Semua Role</option></select>
                 <button type="button" class="btn-clear-all" id="btnHapusSemuaLog" hidden onclick="hapusSemuaLog()">Hapus Semua Log</button>
             </div>
-            <div id="logList"><div class="empty-state"><div class="core-spinner" aria-hidden="true"></div>Memuat log aktivitas...</div></div>
+            <div id="logList">
+                <div class="empty-state">
+                    <div class="zx-orbital-wrap">
+                        <span class="zx-orbital" aria-hidden="true"><span class="zx-orbital-core"></span></span>
+                        <div class="zx-orbital-title">Memuat Log Aktivitas</div>
+                        <div class="zx-orbital-sub">Menghubungkan ke basis data audit dan menyinkronkan catatan sistem...</div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px;max-width:680px;margin:8px auto 0;">
+                        <div class="zx-skel-row" aria-hidden="true"><span class="zx-skel" style="width:32px;height:32px;border-radius:50%;flex-shrink:0;"></span><span class="zx-skel zx-skel-line" style="width:65%;"></span><span class="zx-skel zx-skel-pill"></span></div>
+                        <div class="zx-skel-row" aria-hidden="true"><span class="zx-skel" style="width:32px;height:32px;border-radius:50%;flex-shrink:0;"></span><span class="zx-skel zx-skel-line" style="width:52%;"></span><span class="zx-skel zx-skel-pill"></span></div>
+                        <div class="zx-skel-row" aria-hidden="true"><span class="zx-skel" style="width:32px;height:32px;border-radius:50%;flex-shrink:0;"></span><span class="zx-skel zx-skel-line" style="width:71%;"></span><span class="zx-skel zx-skel-pill"></span></div>
+                    </div>
+                </div>
+            </div>
             <button type="button" class="btn-more" id="btnMore" hidden onclick="muatLebih()">Muat Lebih Banyak</button>
         </div>
     </main>

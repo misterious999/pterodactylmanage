@@ -230,7 +230,7 @@
     </style>
 </head>
 <body>
-    <script src="page-loader.js?v=79"></script>
+    <script src="page-loader.js?v=80"></script>
 
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
     <aside class="sidebar" id="sidebarMenu" aria-label="Sidebar Control Center">
@@ -317,7 +317,12 @@
                 </button>
                 <div class="notif-panel" id="notifPanel" style="display:none;">
                     <div class="notif-head"><b>Notifikasi</b><div class="notif-actions"><button type="button" class="notif-clear" onclick="event.stopPropagation(); tandaiSemuaDibaca();">Tandai dibaca</button><button type="button" class="notif-clear danger" id="btnNotifHapusSemua" onclick="event.stopPropagation(); hapusSemuaNotif();">Hapus semua</button></div></div>
-                    <div class="notif-list" id="notifList"><div class="notif-empty">Memuat...</div></div>
+                    <div class="notif-list" id="notifList">
+                        <div class="notif-empty" style="display:flex;flex-direction:column;gap:8px;padding:12px;">
+                            <span class="zx-skel zx-skel-line" style="width:82%;"></span>
+                            <span class="zx-skel zx-skel-line" style="width:64%;"></span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -743,7 +748,7 @@
 
                 [elSrv, elUsr].forEach((el) => {
                     if (!el) return;
-                    el.innerText = '...';
+                    el.innerHTML = window.ZeroixLoader ? ZeroixLoader.dots() : '...';
                     el.style.color = '';
                     el.title = 'Memuat data...';
                 });

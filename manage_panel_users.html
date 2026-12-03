@@ -241,10 +241,10 @@
         }
         @keyframes spin { 100% { transform: rotate(360deg); } }
     </style>
-    <link rel="stylesheet" href="ptero-ui.css?v=9.6">
+    <link rel="stylesheet" href="ptero-ui.css?v=9.7">
 </head>
 <body>
-    <script src="page-loader.js?v=79"></script>
+    <script src="page-loader.js?v=80"></script>
 
     <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 24px;">
         <nav aria-label="Navigasi kembali">
@@ -307,7 +307,7 @@
             <div class="table-wrap">
             <table id="tabelWebUsers">
                 <tr><th>Kredensial Entitas</th><th>Klasifikasi Sistem</th><th>Masa Berlaku</th><th>Integritas Sesi</th><th>Tindakan</th></tr>
-                <tr><td colspan="5" style="text-align: center; color: var(--text-sub); padding: 30px;">Sinkronisasi data dari server...</td></tr>
+                <tr><td colspan="5" class="table-loading-cell"><div class="zx-orbital-wrap"><span class="zx-orbital zx-orbital-sm" aria-hidden="true"><span class="zx-orbital-core"></span></span><div class="zx-orbital-title">Sinkronisasi data dari server...</div></div></td></tr>
             </table>
             </div>
         </section>

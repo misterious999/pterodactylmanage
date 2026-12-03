@@ -245,7 +245,7 @@
 </head>
 <body>
     <script>try { if (localStorage.getItem('lite_mode') === 'true') document.body.classList.add('lite-mode'); } catch {}</script>
-    <script src="page-loader.js?v=79"></script>
+    <script src="page-loader.js?v=80"></script>
 
     <nav class="top-nav" aria-label="Navigasi Login">
         <a href="/" class="btn-top">
@@ -272,7 +272,7 @@
         <p class="login-desc">Autentikasi akun untuk mengelola panel Pterodactyl, server aktif, dan jaringan reseller.</p>
 
         <div id="sessionRedirectBanner" class="session-banner" role="status">
-            <i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>
+            <span class="zx-orbital zx-orbital-sm" aria-hidden="true"><span class="zx-orbital-core"></span></span>
             <span>Sesi aktif terdeteksi, mengarahkan ke Dashboard...</span>
         </div>
 
@@ -508,7 +508,7 @@
                 return;
             }
 
-            btn.innerHTML = '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i> <span>Memverifikasi...</span>';
+            btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>') + ' <span>Memverifikasi...</span>';
             btn.disabled = true;
 
             let loginPromise;

@@ -166,10 +166,10 @@
             * { transition: none !important; animation: none !important; }
         }
     </style>
-    <link rel="stylesheet" href="ptero-ui.css?v=9.6">
+    <link rel="stylesheet" href="ptero-ui.css?v=9.7">
 </head>
 <body>
-    <script src="page-loader.js?v=79"></script>
+    <script src="page-loader.js?v=80"></script>
     <script>try { if (localStorage.getItem('lite_mode') === 'true') document.body.classList.add('lite-mode'); } catch (e) {}</script>
 
     <main class="container">
@@ -215,7 +215,7 @@
                 Hanya produk kategori <b>Role Panel</b> yang harga perpanjangannya dapat diatur bebas (disinkronkan otomatis ke Website &amp; Bot Telegram). Produk panel dan kategori lain <b>selalu mengikuti harga beli</b>. Kosongkan atau isi <code>0</code> jika ingin mengikuti harga beli normal.
             </p>
             <div id="roleRenewList" class="form-grid" style="margin-bottom: 14px;">
-                <div style="grid-column: 1 / -1; font-size: 12px; color: var(--text-sub);">Memuat daftar produk Role Panel...</div>
+                <div style="grid-column: 1 / -1;" class="zx-orbital-wrap"><span class="zx-orbital zx-orbital-sm" aria-hidden="true"><span class="zx-orbital-core"></span></span><div class="zx-orbital-sub">Memuat daftar produk Role Panel <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                 <button type="button" class="btn-save" style="width: auto; margin-top: 0;" onclick="simpanTarifPerpanjangRole()">
@@ -332,7 +332,7 @@
                         </tr>
                     </thead>
                     <tbody id="tableBody">
-                        <tr><td colspan="5" style="text-align: center; color: var(--text-sub); padding: 30px;">Sinkronisasi pangkalan data...</td></tr>
+                        <tr><td colspan="5" class="table-loading-cell"><div class="zx-orbital-wrap"><span class="zx-orbital zx-orbital-sm" aria-hidden="true"><span class="zx-orbital-core"></span></span><div class="zx-orbital-title">Sinkronisasi pangkalan data produk...</div></div></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -464,7 +464,7 @@
         }
         document.getElementById('kategori')?.addEventListener('blur', () => syncKategoriDatalist());
 
-        const spinnerSvg = `<svg viewBox="0 0 24 24" aria-hidden="true" style="animation: spin 1s linear infinite; width:16px; height:16px; flex-shrink:0; fill:currentColor;"><path d="M12 4V2C6.48 2 2 6.48 2 12h2c0-4.41 3.59-8 8-8zm0 16c-4.41 0-8-3.59-8-8H2c0 5.52 4.48 10 10 10v-2zM22 12c0-5.52-4.48-10-10-10v2c4.41 0 8 3.59 8 8h-2l3 3 3-3h-2z"/></svg>`;
+        const spinnerSvg = `<span class="zx-btn-spinner" aria-hidden="true"></span>`;
 
         function formatRupiah(angka) {
             return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);

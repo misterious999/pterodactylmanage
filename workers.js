@@ -1103,6 +1103,7 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
     }
 
     let memoryTotalMb = 0;
+    let panelMemoryTotalMb = 0;
     let memoryAllocatedMb = 0;
     let diskTotalMb = 0;
     let diskAllocatedMb = 0;
@@ -1118,7 +1119,9 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
         const nid = parseInt(a.id, 10);
         const st = perNodeStats.get(nid) || { serversCount: 0, cpuAllocatedPercent: 0, cpuUnlimitedCount: 0, ramServerMb: 0 };
         const wings = idx === 0 ? firstWings : null;
-        const memTotal = Number(a.memory || 0) || Number(wings?.osMemoryMb || 0);
+        const panelMemMb = Number(a.memory || 0);
+        const osMemMb = Number(wings?.osMemoryMb || 0);
+        const memTotal = osMemMb > 0 ? osMemMb : panelMemMb;
         const memAlloc = Number(a.allocated_resources?.memory ?? st.ramServerMb ?? 0);
         const dskTotal = Number(a.disk || 0);
         const dskAlloc = Number(a.allocated_resources?.disk || 0);
@@ -1129,6 +1132,7 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
         if (over > maxMemOverallocate || over < 0) maxMemOverallocate = over;
 
         memoryTotalMb += memTotal;
+        panelMemoryTotalMb += panelMemMb;
         memoryAllocatedMb += memAlloc;
         diskTotalMb += dskTotal;
         diskAllocatedMb += dskAlloc;
@@ -1146,6 +1150,8 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
             fqdn: a.fqdn || '',
             locationId: a.location_id || null,
             memoryTotalMb: memTotal,
+            panelMemoryMb: panelMemMb,
+            osMemoryMb: osMemMb || null,
             memoryAllocatedMb: memAlloc,
             memoryFreeMb: memFree,
             memoryPercent: memPct,
@@ -1193,12 +1199,15 @@ async function inspectPanelNodeStatus(panel, apiKey, locId = DEPLOY.locationId, 
         runningServers: firstWings?.runningServers ?? null,
         stoppedServers: firstWings?.stoppedServers ?? null,
         memoryTotalMb,
+        panelMemoryMb: panelMemoryTotalMb,
+        osMemoryMb: firstWings?.osMemoryMb || null,
         memoryAllocatedMb,
         memoryUsedMb,
         memoryFreeMb,
         memoryPercent,
         memoryOverallocate: maxMemOverallocate,
         memorySource: hasLiveMem ? 'wings-live' : 'pterodactyl',
+        memoryTotalSource: firstWings?.osMemoryMb ? 'wings-os' : 'pterodactyl',
         diskTotalMb,
         diskAllocatedMb,
         diskUsedMb,
