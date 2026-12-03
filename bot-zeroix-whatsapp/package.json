@@ -1,0 +1,37 @@
+{
+  "name": "zeroix-whatsapp-bot",
+  "version": "1.0.0",
+  "description": "Bot WhatsApp ZeroixDark Serba Tombol (@whiskeysockets/baileys) untuk Kontrol Instant Auto-Unlock (Opsi 4), Order QRIS, Node Live & Pengingat Expired — Siap Jalan di Panel Pterodactyl",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "prestart": "node src/ensureDeps.js",
+    "start": "node index.js",
+    "test": "node test/smoke.test.js",
+    "check": "node --check index.js && node --check src/ensureDeps.js && node --check src/config.js && node --check src/waUi.js && node --check src/zeroixBridge.js && node --check src/handlers.js && node --check src/webhookServer.js && node --check src/waBot.js && node test/smoke.test.js"
+  },
+  "keywords": [
+    "baileys",
+    "whatsapp-bot",
+    "zeroixdark",
+    "pterodactyl",
+    "instant-unlock",
+    "qris"
+  ],
+  "author": "ZeroixDark",
+  "license": "MIT",
+  "dependencies": {
+    "@hapi/boom": "^10.0.0",
+    "@whiskeysockets/baileys": "github:RahmadTenpoles/baileys",
+    "axios": "^1.13.4",
+    "chalk": "^4.1.2",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "node-fetch": "^2.6.11",
+    "pino": "^9.4.1",
+    "qrcode": "^1.5.4"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
