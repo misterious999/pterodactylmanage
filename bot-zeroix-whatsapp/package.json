@@ -10,7 +10,7 @@
     "prestart": "node src/ensureDeps.js",
     "start": "node index.js",
     "test": "node test/smoke.test.js",
-    "check": "node --check index.js && node --check src/ensureDeps.js && node --check src/config.js && node --check src/waUi.js && node --check src/zeroixBridge.js && node --check src/handlers.js && node --check src/webhookServer.js && node --check src/waBot.js && node test/smoke.test.js"
+    "check": "node --check index.js && node --check src/ensureDeps.js && node --check src/config.js && node --check src/baileysLoader.js && node --check src/waUi.js && node --check src/zeroixBridge.js && node --check src/handlers.js && node --check src/webhookServer.js && node --check src/waBot.js && node test/smoke.test.js"
   },
   "keywords": [
     "baileys",

@@ -8,7 +8,7 @@ const {
     getContentType,
     jidNormalizedUser,
     proto,
-} = require('@whiskeysockets/baileys');
+} = require('./baileysLoader');
 const config = require('./config');
 
 const formatRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');

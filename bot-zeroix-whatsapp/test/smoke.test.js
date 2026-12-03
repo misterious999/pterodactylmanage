@@ -32,7 +32,7 @@ const mockOrder = {
 // Stub modul eksternal (Baileys, node-fetch, chalk, express, pino, qrcode, dotenv) agar test offline selalu deterministik
 const origLoad = Module._load;
 Module._load = function (request, parent, isMain) {
-    if (request === '@whiskeysockets/baileys') {
+    if (request === '@whiskeysockets/baileys' || request === 'sharp' || String(request).endsWith('baileysLoader')) {
         return {
             default: () => ({}),
             useMultiFileAuthState: async () => ({ state: { creds: {} }, saveCreds: () => {} }),

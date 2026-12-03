@@ -12,7 +12,7 @@ const {
     fetchLatestBaileysVersion,
     Browsers,
     DisconnectReason,
-} = require('@whiskeysockets/baileys');
+} = require('./baileysLoader');
 
 const config = require('./config');
 const { parseIncomingMessage, sendButtons, btnReply, btnCopy, formatRp } = require('./waUi');
