@@ -30,7 +30,7 @@
         .timer-countdown { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
         .timer-unlimited { color: var(--success); font-size: 13px; font-weight: 800; text-transform: uppercase; }
 
-        body { font-family: 'Sora', system-ui, -apple-system, sans-serif; padding: 24px 5%; background-color: var(--bg-color); color: var(--text-main); max-width: 1200px; margin: auto; overflow-x: hidden; }
+        body { font-family: 'Sora', system-ui, -apple-system, sans-serif; padding: 24px 5%; background-color: var(--bg-color); color: var(--text-main); max-width: 1200px; margin: auto; overflow-x: clip; }
         button { font-family: inherit; }
         a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
@@ -202,13 +202,17 @@
 <body>
     <script src="page-loader.js?v=80"></script>
 
-    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <header style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
         <nav aria-label="Navigasi kembali">
-            <a href="dashboard.html" class="btn-back">
+            <a href="dashboard.html" class="btn-back" style="margin-bottom:0 !important;">
                 <i class="ri-arrow-left-line" aria-hidden="true"></i>
                 Kembali ke Dashboard
             </a>
         </nav>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i> <span>Cari Cepat</span> <kbd>Ctrl+K</kbd></button>
+            <span id="expiryTimerNav" class="expiry-timer" style="margin-left:0;"></span>
+        </div>
     </header>
 
     <main>
@@ -323,6 +327,13 @@
         <section class="box" aria-labelledby="titleDaftarServer">
             <div class="box-header">
                 <h2 id="titleDaftarServer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg> Daftar Server <span id="textDaftar"></span></h2>
+                <div id="bulkServerBar" class="action-group" style="display: none;">
+                    <span class="mono" id="bulkServerCount" style="font-size:12px; color:var(--primary); font-weight:700;">0 dipilih</span>
+                    <button type="button" class="badge" style="min-height:44px; cursor:pointer; background:rgba(251,191,36,0.14); color:var(--warning); border:1px solid rgba(251,191,36,0.35);" onclick="eksekusiBulkServer('suspend')">Suspend Terpilih</button>
+                    <button type="button" class="badge" style="min-height:44px; cursor:pointer; background:rgba(74,222,128,0.14); color:var(--success); border:1px solid rgba(74,222,128,0.35);" onclick="eksekusiBulkServer('unsuspend')">Unsuspend Terpilih</button>
+                    <button type="button" class="badge" style="min-height:44px; cursor:pointer; background:rgba(56,189,248,0.14); color:var(--primary); border:1px solid rgba(56,189,248,0.35);" onclick="eksekusiBulkServer('extend')">+30 Hari Terpilih</button>
+                    <button type="button" class="badge" style="min-height:44px; cursor:pointer; background:rgba(248,113,113,0.14); color:#f87171; border:1px solid rgba(248,113,113,0.35);" onclick="eksekusiBulkServer('delete')">Hapus Terpilih</button>
+                </div>
             </div>
             <div class="search-container">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
@@ -442,6 +453,7 @@
     <div id="modalAiSuccess" class="system-modal-overlay" style="z-index: 999999;"><div class="system-modal-popup mode-success" id="popupSuccessMode"><div class="modal-icon-top" id="iconSuccessMode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="system-modal-header" id="aiSuccessTitle">STATUS OK</div><div class="system-modal-body" id="aiSuccessBody">Operasi berhasil diselesaikan.</div><div class="system-btn-group"><button type="button" class="system-btn btn-success-action" id="btnTutupSuccess" onclick="tutupModal('modalAiSuccess')">Tutup</button></div></div></div>
 
     <script src="config.js?v=80"></script>
+    <script src="ui-confirm.js?v=79"></script>
     <script src="api-services.js?v=78"></script>
     <script src="db-bridge.js?v=78"></script>
 
@@ -478,10 +490,8 @@
                 let isWarning = (opt.getAttribute('style') && opt.getAttribute('style').includes('warning')) || opt.value === '0';
                 let extraStyle = isWarning ? 'color: var(--warning); font-weight: bold;' : '';
                 
-                item.innerHTML = `
-                    <span class="select-item-text" style="${extraStyle}">${optText}</span>
-                    <span class="select-picker-radio"></span>
-                `;
+                item.innerHTML = `<span class="select-item-text" style="${extraStyle}"></span><span class="select-picker-radio"></span>`;
+                item.querySelector('.select-item-text').textContent = optText;
                 
                 item.onclick = function() {
                     selectEl.value = opt.value;
@@ -564,7 +574,7 @@
             window.location.replace("dashboard.html"); 
         }
         
-        document.getElementById('pageTitle').innerText = config.title;
+        document.getElementById('pageTitle').innerText = config.title + ' | ZeroixDark';
         document.getElementById('pageHeading').innerText = config.heading;
         document.getElementById('pageSubtitle').innerText = config.subtitle;
         document.getElementById('textDaftar').innerText = config.daftarLabel(role);
@@ -669,7 +679,7 @@
                             }
                         }
                         
-                        if (show && u.id !== 1) select.innerHTML += `<option value="${u.id}">${u.username} (Author: ${pembuat})</option>`;
+                        if (show && u.id !== 1) select.innerHTML += `<option value="${escapeHtml(u.id)}">${escapeHtml(u.username)} (Author: ${escapeHtml(pembuat)})</option>`;
                     });
                     
                     totalPages = data.meta ? data.meta.pagination.total_pages : 1; 
@@ -692,7 +702,7 @@
         async function ambilDataServers() {
             try {
                 let domainKey = config.domain.replace(/\./g, '_');
-                document.getElementById('tabelServer').innerHTML = `<tr><th>ID</th><th>Nama Server</th><th>Pemilik</th><th>Masa Aktif</th><th>Status</th><th>Aksi</th></tr><tr><td colspan="6" class="table-loading-cell">${window.ZeroixLoader ? ZeroixLoader.orbital('Mengambil matriks server &amp; masa aktif', 'Menyinkronkan daftar server Pterodactyl dan database lisensi...', 'sm') : spinnerSvg + '<br>Mengambil matriks server &amp; data masa aktif...'}</td></tr>` + (window.ZeroixLoader ? ZeroixLoader.skeletonRows(6, 3) : '');
+                document.getElementById('tabelServer').innerHTML = `<tr><th style="width:42px;"><input type="checkbox" id="selectAllServers" aria-label="Pilih semua server" onchange="togglePilihSemuaServer(this)"></th><th>ID</th><th>Nama Server</th><th>Pemilik</th><th>Masa Aktif</th><th>Status</th><th>Aksi</th></tr><tr><td colspan="7" class="table-loading-cell">${window.ZeroixLoader ? ZeroixLoader.orbital('Mengambil matriks server &amp; masa aktif', 'Menyinkronkan daftar server Pterodactyl dan database lisensi...', 'sm') : spinnerSvg + '<br>Mengambil matriks server &amp; data masa aktif...'}</td></tr>` + (window.ZeroixLoader ? ZeroixLoader.skeletonRows(7, 3) : '');
                 
                 let currentPage = 1; 
                 let totalPages = 1; 
@@ -709,7 +719,8 @@
                 let snapExp = await database.ref(`ptero_servers_expired/${domainKey}`).once('value');
                 let expiredData = snapExp.val() || {};
 
-                let tabel = `<tr><th>ID</th><th>Nama Server</th><th>Pemilik</th><th>Masa Aktif</th><th>Status</th><th>Aksi</th></tr>`; 
+                let tabel = `<tr><th style="width:42px;"><input type="checkbox" id="selectAllServers" aria-label="Pilih semua server" onchange="togglePilihSemuaServer(this)"></th><th>ID</th><th>Nama Server</th><th>Pemilik</th><th>Masa Aktif</th><th>Status</th><th>Aksi</th></tr>`;
+                updateBulkServerBar(); 
                 let count = 0;
                 serverTerkini = {};
                 const iconTrash = `<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>`;
@@ -741,7 +752,7 @@
                     let expInfo = expiredData[s.id];
                     let kolomExpired = '';
                     if (expInfo && expInfo.expiredAt) {
-                        kolomExpired = `<div style="display:flex; align-items:center; gap:8px;">
+                        kolomExpired = `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <span class="ptero-server-countdown badge badge-admin" data-expire="${expInfo.expiredAt}" data-sid="${s.id}" data-sname="${safeSname}" style="font-family:monospace; font-size:11px; font-weight:800;">Menghitung...</span>
                                 <button class="btn-action-small" style="background: rgba(74, 222, 128, 0.12); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.35);" data-sid="${s.id}" data-sname="${safeSname}" data-expire="${expInfo.expiredAt}" onclick="bukaModalExpiredServer(Number(this.dataset.sid), this.dataset.sname, Number(this.dataset.expire))" title="Tambah Waktu">+</button>
                                 <button class="btn-action-small" style="background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3);" data-sid="${s.id}" data-sname="${safeSname}" onclick="konfirmasiHapusTimer(Number(this.dataset.sid), this.dataset.sname)" title="Hapus Masa Aktif"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
@@ -762,14 +773,99 @@
                         ${btnGame}
                     </div>`;
 
-                    tabel += `<tr><td style="color:var(--text-sub); font-weight:bold;">#${s.id}</td><td style="font-weight:700; color:var(--text-main); font-size:14px;">${safeSname}</td><td><span style="color:var(--primary); font-weight:bold;">${safeOwner}</span>${mTag}</td><td>${kolomExpired}</td><td>${sBadge}</td><td>${btnAction}</td></tr>`;
+                    tabel += `<tr><td><input type="checkbox" class="srv-bulk-cb" value="${s.id}" aria-label="Pilih server ${safeSname}" onchange="updateBulkServerBar()"></td><td style="color:var(--text-sub); font-weight:bold;">#${s.id}</td><td style="font-weight:700; color:var(--text-main); font-size:14px;">${safeSname}</td><td><span style="color:var(--primary); font-weight:bold;">${safeOwner}</span>${mTag}</td><td>${kolomExpired}</td><td>${sBadge}</td><td>${btnAction}</td></tr>`;
                 });
                 
-                if (count === 0) tabel += `<tr><td colspan="6" style="text-align: center; color: var(--warning); padding: 30px;">Database server kosong atau di luar jangkauan otorisasi.</td></tr>`;
+                if (count === 0) tabel += `<tr><td colspan="7" style="text-align: center; color: var(--warning); padding: 30px;">Database server kosong atau di luar jangkauan otorisasi.</td></tr>`;
                 document.getElementById('tabelServer').innerHTML = tabel;
+                updateBulkServerBar();
             } catch(e) { 
-                document.getElementById('tabelServer').innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger);">Malfunctions Sinkronisasi: ${e.message}</td></tr>`; 
+                document.getElementById('tabelServer').innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--danger);">Malfunctions Sinkronisasi: ${escapeHtml(e.message)}</td></tr>`; 
             }
+        }
+
+        function getSelectedServerIds() {
+            return Array.from(document.querySelectorAll('.srv-bulk-cb:checked'))
+                .map(cb => parseInt(cb.value, 10))
+                .filter(id => Number.isFinite(id) && id > 0);
+        }
+
+        function updateBulkServerBar() {
+            const ids = getSelectedServerIds();
+            const bar = document.getElementById('bulkServerBar');
+            const cnt = document.getElementById('bulkServerCount');
+            if (!bar || !cnt) return;
+            if (!ids.length) {
+                bar.style.display = 'none';
+                return;
+            }
+            cnt.textContent = `${ids.length} server dipilih`;
+            bar.style.display = 'flex';
+        }
+
+        function togglePilihSemuaServer(master) {
+            const rows = document.querySelectorAll('#tabelServer tr');
+            rows.forEach((tr) => {
+                if (tr.style.display === 'none') return;
+                const cb = tr.querySelector('.srv-bulk-cb');
+                if (cb) cb.checked = Boolean(master.checked);
+            });
+            updateBulkServerBar();
+        }
+
+        async function eksekusiBulkServer(action) {
+            if (role === 'demo') return showAiAlert("Sesi Demo tidak memiliki otorisasi modifikasi.", "AKSES DITOLAK");
+            const ids = getSelectedServerIds();
+            if (!ids.length) return;
+            const actionLabel = {
+                suspend: 'suspend',
+                unsuspend: 'buka suspend',
+                extend: 'perpanjang +30 hari masa aktif',
+                delete: 'HAPUS PERMANEN'
+            }[action] || action;
+            const ok = window.ZeroixConfirm
+                ? await ZeroixConfirm.confirm({
+                    title: 'Konfirmasi Aksi Massal Server',
+                    message: `Anda akan melakukan ${actionLabel} pada ${ids.length} server terpilih. Lanjutkan?`,
+                    confirmText: 'Ya, Eksekusi'
+                })
+                : confirm(`Eksekusi ${actionLabel} pada ${ids.length} server terpilih?`);
+            if (!ok) return;
+
+            const domainKey = config.domain.replace(/\./g, '_');
+            let success = 0, failed = 0;
+            for (const sid of ids) {
+                try {
+                    if (action === 'suspend') {
+                        await apiPtero.suspendServer(sid);
+                    } else if (action === 'unsuspend') {
+                        await apiPtero.unsuspendServer(sid);
+                    } else if (action === 'delete') {
+                        await apiPtero.deleteServer(sid);
+                        await database.ref(`ptero_servers_expired/${domainKey}/${sid}`).remove().catch(() => {});
+                    } else if (action === 'extend') {
+                        const curSnap = await database.ref(`ptero_servers_expired/${domainKey}/${sid}`).once('value');
+                        const curVal = curSnap.val() || {};
+                        const now = Date.now();
+                        const base = (Number(curVal.expiredAt || 0) > now) ? Number(curVal.expiredAt) : now;
+                        const nextExp = base + 30 * 24 * 60 * 60 * 1000;
+                        const sAttr = serverTerkini[sid] || {};
+                        await database.ref(`ptero_servers_expired/${domainKey}/${sid}`).update({
+                            expiredAt: nextExp,
+                            serverName: sAttr.name || curVal.serverName || '',
+                            maker: myUsername,
+                            expiredUpdatedAt: now
+                        });
+                    }
+                    success++;
+                } catch {
+                    failed++;
+                }
+            }
+            const master = document.getElementById('selectAllServers');
+            if (master) master.checked = false;
+            showAiSuccess(`Aksi massal (${actionLabel}) selesai: ${success} berhasil, ${failed} gagal.`, 'OPERASI MASSAL SELESAI', true);
+            ambilDataServers();
         }
 
         // ==========================================
@@ -959,7 +1055,7 @@
                     },
                     "egg": parseInt(eggId), 
                     "docker_image": dockerImg, 
-                    "startup": "if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == \"1\" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi; if [[ ! -z${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then vars=$(echo${CUSTOM_ENVIRONMENT_VARIABLES} | tr \";\" \"\\n\"); for line in $vars; do export $line; done fi; /usr/local/bin/${CMD_RUN};", 
+                    "startup": "if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == \"1\" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi; if [[ ! -z ${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then vars=$(echo ${CUSTOM_ENVIRONMENT_VARIABLES} | tr \";\" \"\\n\"); for line in $vars; do export $line; done fi; /usr/local/bin/${CMD_RUN};", 
                     "environment": dynamicEnv, 
                     "limits": { "memory": parseInt(ram), "swap": 0, "disk": parseInt(disk), "io": 500, "cpu": parseInt(cpu) }, 
                     "feature_limits": { "databases": 5, "backups": 5, "allocations": 1 }
@@ -1148,8 +1244,8 @@
             const namaEgg = selEgg.selectedOptions.length ? selEgg.selectedOptions[0].text : '-';
             const namaImg = selImg.selectedOptions.length ? selImg.selectedOptions[0].text : '-';
             document.getElementById('ggCurrent').innerHTML =
-                `Game sekarang: <b>${ggNamaSekarang}</b><br>` +
-                `Akan diganti ke: <b style="color: var(--warning);">${namaEgg}</b> · ${nest ? nest.name : '-'} · ${namaImg}`;
+                `Game sekarang: <b>${escapeHtml(ggNamaSekarang)}</b><br>` +
+                `Akan diganti ke: <b style="color: var(--warning);">${escapeHtml(namaEgg)}</b> · ${escapeHtml(nest ? nest.name : '-')} · ${escapeHtml(namaImg)}`;
         }
 
         async function ggGantiNest() {
@@ -1248,7 +1344,7 @@
 
                 tutupModal('modalGantiGame');
                 showAiSuccess(
-                    `Server berhasil diganti ke <b>${egg.attributes.name}</b>.<br><br>` +
+                    `Server berhasil diganti ke <b>${escapeHtml(egg.attributes.name)}</b>.<br><br>` +
                     `Instalasi game baru sedang berjalan. Tunggu status <b>Installing</b> selesai, ` +
                     `lalu <b>nyalakan ulang server</b>.`, "GANTI GAME BERHASIL", false);
                 setTimeout(ambilDataServers, 3000);
@@ -1451,5 +1547,6 @@
             });
         }
     </script>
+    <script defer src="motion-fx.js?v=2"></script>
 </body>
 </html>

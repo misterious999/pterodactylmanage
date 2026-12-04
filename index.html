@@ -100,7 +100,7 @@
             color: var(--ink);
             font-family: 'Sora', system-ui, sans-serif;
             font-weight: 400;
-            overflow-x: hidden;
+            overflow-x: clip;
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
             -webkit-tap-highlight-color: transparent;
@@ -220,7 +220,7 @@
             padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
         }
         .cp-head h2 { font-size: .92rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; letter-spacing: .02em; }
-        .cp-link { font-size: .8rem; color: var(--accent); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+        .cp-link { font-size: .8rem; color: var(--accent); font-weight: 600; font-family: 'JetBrains Mono', monospace; display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
         .cp-link:hover { text-decoration: underline; }
         .cp-list { display: flex; flex-direction: column; gap: 10px; }
         .cp-row {
@@ -372,7 +372,7 @@
         .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 28px; }
         footer .fb { color: var(--muted); font-size: .86rem; line-height: 1.65; }
         footer h4 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 12px; color: var(--ink); font-weight: 700; }
-        footer a.fk { display: inline-flex; align-items: center; min-height: 36px; width: 100%; color: var(--muted); font-size: .88rem; }
+        footer a.fk { display: inline-flex; align-items: center; min-height: 44px; width: 100%; color: var(--muted); font-size: .88rem; }
         footer a.fk:hover { color: var(--accent); }
 
         .wa-toggle { display: none !important; }
@@ -436,7 +436,7 @@
         #promoIntro .progress-fill { height: 100%; width: 0; background: var(--accent); transition: width 240ms ease; }
         #promoIntro .play-toggle { position: fixed; bottom: 18px; right: 18px; z-index: 50; width: 44px; height: 44px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); cursor: pointer; }
         #promoIntro .scene-dots { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 50; display: flex; flex-direction: column; gap: 8px; }
-        #promoIntro .scene-dot { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+        #promoIntro .scene-dot { width: 22px; height: 22px; padding: 5px; border-radius: 5px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; background-clip: content-box; }
         #promoIntro .scene-dot.active { background: var(--accent); border-color: var(--accent); }
         #promoIntro .p-title { font-size: clamp(1.6rem, 4.5vw, 2.8rem); font-weight: 800; margin-bottom: 14px; }
         #promoIntro .p-sub { color: var(--muted); max-width: 560px; margin: 0 auto 20px; }
@@ -573,7 +573,7 @@
             <div>
                 <span class="hero-pill"><span class="hero-pill-dot" aria-hidden="true"></span> Aktivasi QRIS Otomatis · 24/7 Edge Provisioning</span>
                 <h1>Panel Server <span class="hl-accent">Aktif Otomatis</span> Setelah QRIS Lunas.</h1>
-                <p class="lead">Panel Pterodactyl Private, Public, dan Public V2 untuk <span class="typer mono" id="typer">Bot WhatsApp &amp; Telegram</span>. Pembayaran lewat QRIS diproses langsung oleh sistem sehingga akun dan server dibuat tanpa antre konfirmasi manual.</p>
+                <p class="lead">Panel Pterodactyl Private, Public, dan Public V2 untuk <span class="mono" style="color:var(--accent-hi);font-weight:600;">Bot WhatsApp, Telegram, Discord, &amp; Web API</span>. Pembayaran lewat QRIS diproses langsung oleh sistem sehingga akun dan server dibuat tanpa antre konfirmasi manual.</p>
                 <div class="ctas">
                     <a class="btn p" href="/store"><i class="ri-shopping-bag-3-line" aria-hidden="true"></i> Beli Panel di Toko</a>
                     <a class="btn" href="/status"><i class="ri-pulse-line" aria-hidden="true"></i> Cek Status Node</a>
@@ -804,30 +804,6 @@
     'use strict';
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const roles = [
-        'Bot WhatsApp & Telegram',
-        'Bot Discord & Music',
-        'Game Server Minecraft & SA-MP',
-        'Web Service & REST API',
-        'Akun Reseller & Hosting'
-    ];
-    let ri = 0;
-    let ci = roles[0].length;
-    let del = true;
-    const ty = document.getElementById('typer');
-    function type() {
-        if (!ty || reducedMotion) return;
-        const w = roles[ri];
-        ty.textContent = w.slice(0, ci);
-        if (!del && ci < w.length) ci++;
-        else if (del && ci > 0) ci--;
-        else if (!del) { del = true; return setTimeout(type, 1600); }
-        else { del = false; ri = (ri + 1) % roles.length; }
-        setTimeout(type, del ? 35 : 75);
-    }
-    if (!reducedMotion) setTimeout(type, 1800);
-
     const burger = document.getElementById('burger');
     const links = document.getElementById('navLinks');
     if (burger && links) {
@@ -900,7 +876,7 @@
                 + '<span class="name">' + esc(p.nama) + '</span>'
                 + '<span class="desc">' + esc(p.deskripsi.length > 110 ? p.deskripsi.slice(0, 107) + '...' : p.deskripsi) + '</span>'
                 + '<span class="foot"><span class="price">' + rupiah(p.harga) + '</span>'
-                + '<a class="buy" href="/store"><i class="ri-shopping-bag-3-line" aria-hidden="true"></i> Pesan</a></span>'
+                + '<a class="buy" href="/store?product=' + encodeURIComponent(p.id) + '"><i class="ri-shopping-bag-3-line" aria-hidden="true"></i> Pesan</a></span>'
                 + '</article>';
         }).join('');
         if (useMotion) window.ZeroixMotion.reveal('#prodGrid .prod');

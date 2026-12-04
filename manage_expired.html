@@ -37,7 +37,7 @@
             margin: 0;
             padding: 24px;
             min-height: 100vh;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
 
         a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -110,7 +110,7 @@
         .btn-danger {
             background: rgba(220, 38, 38, 0.14); color: #fca5a5;
             border: 1px solid rgba(248, 113, 113, 0.35);
-            width: auto; padding: 8px 12px; min-height: 40px; font-size: 12px;
+            width: auto; padding: 8px 14px; min-height: 44px; font-size: 12px;
             font-family: inherit; font-weight: 700; white-space: nowrap; transition: 0.2s;
         }
         .btn-danger:hover { background: var(--danger); color: #ffffff; }
@@ -656,5 +656,6 @@
             });
         }
     </script>
+    <script defer src="motion-fx.js?v=2"></script>
 </body>
 </html>

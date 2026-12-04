@@ -35,7 +35,7 @@
             --a1: #38bdf8;
         }
         * { box-sizing: border-box; }
-        body { font-family: 'Sora', system-ui, sans-serif; background: radial-gradient(circle at 50% -10%, rgba(14, 165, 233, 0.11) 0%, rgba(6, 11, 22, 0) 50%), var(--bg-dark); color: var(--text-main); margin: 0; padding: 0; overflow-x: hidden; position: relative; line-height: 1.6; }
+        body { font-family: 'Sora', system-ui, sans-serif; background: radial-gradient(circle at 50% -10%, rgba(14, 165, 233, 0.11) 0%, rgba(6, 11, 22, 0) 50%), var(--bg-dark); color: var(--text-main); margin: 0; padding: 0; overflow-x: clip; position: relative; line-height: 1.6; }
         a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
             outline: 2px solid var(--primary);
             outline-offset: 2px;
@@ -55,7 +55,7 @@
         .desk-logo { display: flex; align-items: center; gap: 10px; color: var(--text-main); font-weight: 700; font-size: 16px; }
         .sidebar.close .desk-logo { display: none; }
         .desk-logo svg { width: 30px; height: 30px; }
-        .btn-sidebar-toggle { background: transparent; border: none; color: var(--text-sub); cursor: pointer; display: flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; border-radius: 8px; }
+        .btn-sidebar-toggle { background: transparent; border: none; color: var(--text-sub); cursor: pointer; display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 8px; }
         .btn-sidebar-toggle:hover { color: var(--primary); background: var(--surface-2); }
         .btn-sidebar-toggle svg { width: 22px; height: 22px; fill: currentColor; }
         .icon-close { display: none; }
@@ -222,7 +222,7 @@
         .notif-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 6px; background: #dc2626; color: #ffffff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
         .notif-panel { position: absolute; top: calc(100% + 10px); right: 0; width: min(360px, calc(100vw - 32px)); max-height: 70dvh; display: flex; flex-direction: column; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55); z-index: 3000; overflow: hidden; }
         .notif-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border-color); color: var(--text-main); font-size: 14px; }
-        .notif-clear { background: none; border: none; color: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer; min-height: 36px; padding: 4px 6px; }
+        .notif-clear { background: none; border: none; color: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer; min-height: 44px; padding: 4px 8px; }
         .notif-list { overflow-y: auto; }
         .notif-item { padding: 12px 16px; border-bottom: 1px solid var(--border-color); font-size: 12.5px; color: var(--text-main); line-height: 1.5; position: relative; }
         .notif-item.unread { background: var(--surface-2); }
@@ -233,7 +233,7 @@
         .notif-item pre { margin: 0; white-space: pre-wrap; font-family: inherit; }
         .notif-actions { display: flex; gap: 10px; }
         .notif-clear.danger { color: var(--danger); }
-        .notif-del { position: absolute; top: 8px; right: 8px; background: none; border: none; color: var(--text-sub); font-size: 16px; line-height: 1; cursor: pointer; min-width: 32px; min-height: 32px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+        .notif-del { position: absolute; top: 4px; right: 4px; background: none; border: none; color: var(--text-sub); font-size: 16px; line-height: 1; cursor: pointer; min-width: 44px; min-height: 44px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
         .notif-del:hover { color: var(--danger); background: rgba(248, 113, 113, 0.12); }
         .notif-empty { padding: 28px 16px; text-align: center; color: var(--text-sub); font-size: 13px; }
         @media (max-width: 480px) { .notif-panel { position: fixed; top: 66px; left: 16px; right: 16px; width: auto; } }
@@ -281,7 +281,12 @@
         <div class="sidebar-menu">
             <button type="button" id="btnKelolaToko" class="sidebar-btn sidebar-btn-setting" style="display: none;" onclick="window.location.href='manage_products.html'">
                 <i class="ri-store-3-line" style="font-size: 18px;" aria-hidden="true"></i>
-                <span class="link-name">Etalase Produk</span>
+                <span class="link-name">Etalase &amp; Voucher</span>
+            </button>
+
+            <button type="button" id="btnKelolaOrders" class="sidebar-btn sidebar-btn-setting" style="display: none;" onclick="window.location.href='manage_orders.html'">
+                <i class="ri-bill-line" style="font-size: 18px;" aria-hidden="true"></i>
+                <span class="link-name">Order &amp; Invoice</span>
             </button>
 
             <a href="/store" class="sidebar-btn" style="color: var(--primary);">
@@ -384,7 +389,7 @@
         <div id="statErrorBanner" style="display: none; padding: 14px 16px; border-radius: 10px; margin-bottom: 16px; background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35); color: var(--text-main); font-size: 12.5px; line-height: 1.55; align-items: center; gap: 12px; flex-wrap: wrap;">
             <svg viewBox="0 0 24 24" style="width: 20px; height: 20px; min-width: 20px; fill: var(--danger);" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
             <span id="statErrorMsg" style="flex: 1; min-width: 200px;"></span>
-            <button type="button" onclick="ambilStatistik()" style="min-height: 38px; padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(248, 113, 113, 0.45); background: #dc2626; color: #ffffff; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap;">Coba Lagi</button>
+            <button type="button" onclick="ambilStatistik()" style="min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(248, 113, 113, 0.45); background: #dc2626; color: #ffffff; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap;">Coba Lagi</button>
         </div>
 
         <div class="stats-grid">
@@ -430,6 +435,7 @@
             <div class="menu-grid">
                 <a href="manage_panel_users.html" id="menuWebUsers" class="menu-card card-internal"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><h3>Kelola Akses Web</h3></div><p>Manajemen entitas Reseller dan Partner pada sistem Control Center.</p></a>
                 <a href="activity_logs.html" id="menuCctvLog" class="menu-card card-internal" style="display: none;"><div class="menu-card-header"><svg viewBox="0 0 24 24" style="fill: var(--danger);" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg><h3 style="color: var(--danger);">Log Audit Sistem</h3></div><p>Pemantauan aktivitas otorisasi dan perubahan data akun.</p></a>
+                <a href="manage_orders.html" id="menuOrders" class="menu-card card-internal" style="display: none;"><div class="menu-card-header"><svg viewBox="0 0 24 24" style="fill: var(--success);" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg><h3 style="color: var(--success);">Order &amp; Invoice QRIS</h3></div><p>Pantau transaksi toko, sinkronisasi JagoBayar, export CSV, &amp; re-provision.</p></a>
                 <a href="manage_expired.html" id="menuExpired" class="menu-card card-internal" style="display: none;"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5c-1.11 0-1.99.89-1.99 2L3 20c0 1.11.89 2 2 2h14c1.1 0 2-.89 2-2V6c0-1.11-.9-2-2-2h-2V2h-2v2H9V2H7zm12 18H5V9h14v11zm-7-3.5c1.38 0 2.5-1.12 2.5-2.5S13.38 11.5 12 11.5 9.5 12.62 9.5 14s1.12 2.5 2.5 2.5z"/></svg><h3>Lisensi &amp; Expired</h3></div><p>Manajemen masa aktif sesi pengguna dan perpanjangan akun.</p></a>
             </div>
         </section>
@@ -459,14 +465,14 @@
         </section>
 
         <section class="menu-section" id="sectionReferral" style="display: none;">
-            <h2 class="section-title">Program Referral &amp; Afiliasi</h2>
+            <h2 class="section-title" id="refSectionTitle">Program Referral &amp; Afiliasi</h2>
             <div class="ref-dash-grid">
                 <div class="ref-dash-stat">
-                    <small>Order Referral Lunas</small>
+                    <small id="refStatOrdersLabel">Order Referral Lunas</small>
                     <strong id="refTotalOrders">0</strong>
                 </div>
                 <div class="ref-dash-stat">
-                    <small>Total Komisi Anda</small>
+                    <small id="refStatCommissionLabel">Total Komisi Anda</small>
                     <strong id="refTotalCommission" style="color: var(--success);">Rp 0</strong>
                 </div>
                 <div class="ref-dash-stat">
@@ -474,7 +480,7 @@
                     <strong id="refPercentRate" style="color: var(--primary);">5%</strong>
                 </div>
             </div>
-            <div class="ref-link-row">
+            <div class="ref-link-row" id="refShareRow">
                 <input type="text" id="refShareUrl" readonly aria-label="Link referral pribadi">
                 <button type="button" class="btn-action btn-success" style="width: auto; margin: 0;" onclick="salinLinkReferral()">Salin Link Referral</button>
             </div>
@@ -501,7 +507,7 @@
 
     <script src="config.js?v=80"></script>
     <script src="api-services.js?v=78"></script>
-    <script src="ui-confirm.js?v=78"></script>
+    <script src="ui-confirm.js?v=79"></script>
     <script src="db-bridge.js?v=78"></script>
 
     <script>
@@ -627,9 +633,11 @@
         }
         if (role === 'pemilik') {
             document.getElementById('menuCctvLog').style.display = 'block';
+            document.getElementById('menuOrders').style.display = 'block';
             document.getElementById('menuExpired').style.display = 'block';
             document.getElementById('boxPengumumanAdmin').style.display = 'block';
             document.getElementById('btnKelolaToko').style.display = 'flex';
+            document.getElementById('btnKelolaOrders').style.display = 'flex';
             document.getElementById('titleTotalUser').innerText = 'Total Entitas';
         } else if (role === 'partner_public') {
             document.getElementById('titleTotalUser').innerText = 'Jaringan Anda';
@@ -682,7 +690,49 @@
             }
         });
 
-        if (role !== 'demo' && currentUserId && username && username !== 'Admin') {
+        if (role === 'pemilik') {
+            const refSec = document.getElementById('sectionReferral');
+            if (refSec) refSec.style.display = 'block';
+            const titleEl = document.getElementById('refSectionTitle');
+            const lblOrders = document.getElementById('refStatOrdersLabel');
+            const lblCom = document.getElementById('refStatCommissionLabel');
+            const shareRow = document.getElementById('refShareRow');
+            if (titleEl) titleEl.textContent = 'Ringkasan Referral Global (Semua Partner)';
+            if (lblOrders) lblOrders.textContent = 'Total Order Referral';
+            if (lblCom) lblCom.textContent = 'Total Komisi Partner';
+            if (shareRow) shareRow.style.display = 'none';
+            database.ref('store_settings/referralPercent').on('value', (snap) => {
+                const raw = snap.val();
+                const pct = (raw !== null && raw !== undefined && raw !== '') ? Number(raw) : 5;
+                const el = document.getElementById('refPercentRate');
+                if (el) el.innerText = `${pct}%`;
+            });
+            database.ref('referrals').on('value', (snap) => {
+                const box = document.getElementById('refHistoryList');
+                const val = snap.val();
+                const rows = val ? Object.values(val).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0)) : [];
+                const totalCom = rows.reduce((s, r) => s + Number(r.commission || 0), 0);
+                const ordEl = document.getElementById('refTotalOrders');
+                const comEl = document.getElementById('refTotalCommission');
+                if (ordEl) ordEl.innerText = String(rows.length);
+                if (comEl) comEl.innerText = 'Rp ' + totalCom.toLocaleString('id-ID');
+                if (!box) return;
+                if (!rows.length) {
+                    box.innerHTML = '<div style="font-size:12px; color:var(--text-sub);">Belum ada komisi referral yang tercatat di toko.</div>';
+                    return;
+                }
+                const escRef = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                box.innerHTML = rows.slice(0, 8).map((r) => `
+                    <div class="ref-hist-item">
+                        <div>
+                            <b>${escRef(r.productName)}</b> · Partner: <code style="color:var(--primary);">${escRef(r.referrerCode)}</code> · Pembeli: <code>${escRef(r.buyerUsername)}</code>
+                            <div style="font-size:11px; color:var(--text-sub);">Invoice: ${escRef(r.invoice)}</div>
+                        </div>
+                        <span style="color:var(--success); font-weight:700; font-family:'JetBrains Mono', monospace;">+Rp ${Number(r.commission || 0).toLocaleString('id-ID')}</span>
+                    </div>
+                `).join('');
+            });
+        } else if (role !== 'demo' && currentUserId && username && username !== 'Admin') {
             const refSec = document.getElementById('sectionReferral');
             const refUrlInp = document.getElementById('refShareUrl');
             if (refSec) refSec.style.display = 'block';

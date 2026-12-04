@@ -23,7 +23,7 @@
             --input-bg: #08101e;
             --border-color: #1d2f4d;
         }
-        body { font-family: 'Sora', system-ui, -apple-system, sans-serif; padding: 24px 5%; background-color: var(--bg-color); color: var(--text-main); max-width: 1200px; margin: auto; overflow-x: hidden; }
+        body { font-family: 'Sora', system-ui, -apple-system, sans-serif; padding: 24px 5%; background-color: var(--bg-color); color: var(--text-main); max-width: 1200px; margin: auto; overflow-x: clip; }
         a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
         .expiry-timer { font-size: 12px; font-weight: 700; color: var(--text-main); background: var(--primary-glow); padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.35); margin-left: 15px; white-space: nowrap; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -49,7 +49,7 @@
         input { width: 100%; padding: 12px 14px; min-height: 44px; margin-bottom: 0; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-main); font-size: 14px; box-sizing: border-box; transition: border-color 0.2s; font-family: inherit; }
         input:focus { border-color: var(--primary); }
 
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 15px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; margin-bottom: 15px; }
         .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 15px; }
 
         .custom-select-wrapper { position: relative; user-select: none; margin-bottom: 15px; }
@@ -180,13 +180,17 @@
 <body>
     <script src="page-loader.js?v=80"></script>
 
-    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 10px;">
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 12px;">
         <nav aria-label="Navigasi kembali">
-            <a href="dashboard.html" class="btn-back">
+            <a href="dashboard.html" class="btn-back" style="margin-bottom:0 !important;">
                 <i class="ri-arrow-left-line" aria-hidden="true"></i>
                 Kembali ke Dashboard
             </a>
         </nav>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i> <span>Cari Cepat</span> <kbd>Ctrl+K</kbd></button>
+            <span id="expiryTimerNav" class="expiry-timer" style="margin-left:0;"></span>
+        </div>
     </header>
 
     <main>
@@ -476,10 +480,8 @@
                 let isWarning = (opt.getAttribute('style') && opt.getAttribute('style').includes('warning')) || opt.value === '0';
                 let extraStyle = isWarning ? 'color: var(--warning); font-weight: bold;' : '';
                 
-                item.innerHTML = `
-                    <span class="select-item-text" style="${extraStyle}">${optText}</span>
-                    <span class="select-picker-radio"></span>
-                `;
+                item.innerHTML = `<span class="select-item-text" style="${extraStyle}"></span><span class="select-picker-radio"></span>`;
+                item.querySelector('.select-item-text').textContent = optText;
                 
                 item.onclick = function() {
                     selectEl.value = opt.value;
@@ -564,7 +566,7 @@
             window.location.replace("dashboard.html");
         }
         
-        document.getElementById('pageTitle').innerText = config.title;
+        document.getElementById('pageTitle').innerText = config.title + ' | ZeroixDark';
         document.getElementById('pageHeading').innerText = config.heading;
         document.getElementById('pageSubtitle').innerText = config.subtitle;
         document.getElementById('textDaftar').innerText = config.daftarLabel(role);
@@ -986,7 +988,7 @@
                     if (uid === 1) {
                         kolomExpired = `<span style="color:var(--text-sub); font-size:12px; font-weight:bold;">${svgCrown} Superadmin</span>`;
                     } else if (expInfo && expInfo.expiredAt) {
-                        kolomExpired = `<div style="display:flex; align-items:center; gap:8px;">
+                        kolomExpired = `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <span class="ptero-countdown-timer badge badge-admin" data-expire="${expInfo.expiredAt}" style="font-family:monospace; font-size:11px; font-weight:800;">Processing...</span>
                                 <button class="btn-sapu" style="padding: 4px 8px;" data-uid="${uid}" data-uname="${safeUname}" data-expire="${expInfo.expiredAt}" onclick="bukaModalExpired(Number(this.dataset.uid), this.dataset.uname, Number(this.dataset.expire))" title="Modifikasi Durasi">+</button>
                                 <button class="btn-sapu" style="padding: 4px 8px; background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3);" data-uid="${uid}" data-uname="${safeUname}" onclick="konfirmasiHapusTimerUser(Number(this.dataset.uid), this.dataset.uname)" title="Hapus Masa Aktif"><svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
@@ -1002,7 +1004,7 @@
                 document.getElementById('tabelPtero').innerHTML = tabel;
                 updateBulkState();
             } catch(e) { 
-                document.getElementById('tabelPtero').innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger); padding: 30px;">Malfunctions Sinkronisasi: ${e.message}</td></tr>`; 
+                document.getElementById('tabelPtero').innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger); padding: 30px;">Malfunctions Sinkronisasi: ${escapeHtml(e.message)}</td></tr>`; 
             }
         }
 
@@ -1273,7 +1275,7 @@
                     },
                     "egg": parseInt(eggId), 
                     "docker_image": dockerImageFinal, 
-                    "startup": "if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == \"1\" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi; if [[ ! -z${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then vars=$(echo${CUSTOM_ENVIRONMENT_VARIABLES} | tr \";\" \"\\n\"); for line in $vars; do export$line; done fi; /usr/local/bin/${CMD_RUN};", 
+                    "startup": "if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == \"1\" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi; if [[ ! -z ${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then vars=$(echo ${CUSTOM_ENVIRONMENT_VARIABLES} | tr \";\" \"\\n\"); for line in $vars; do export $line; done fi; /usr/local/bin/${CMD_RUN};", 
                     "environment": dynamicEnvironmentData, 
                     "limits": { "memory": parseInt(ram), "swap": 0, "disk": parseInt(disk), "io": 500, "cpu": parseInt(cpu) }, 
                     "feature_limits": { "databases": 5, "backups": 5, "allocations": 1 }
@@ -1490,6 +1492,47 @@
             }
         }, function(){});
     })();
+        const roleTimerNav = String(role || '').trim().toLowerCase();
+        let navExpiryInterval = null;
+        function startExpiryTimerNav(expiredAt) {
+            const timerNav = document.getElementById('expiryTimerNav');
+            if (!timerNav) return;
+            clearInterval(navExpiryInterval);
+            if (roleTimerNav === 'pemilik') {
+                timerNav.innerHTML = '<span class="timer-unlimited">∞ Unlimited</span>';
+                return;
+            }
+            const GRACE_MS = 3 * 24 * 60 * 60 * 1000;
+            const renderTick = () => {
+                const now = Date.now();
+                const left = expiredAt - now;
+                if (left <= 0) {
+                    const graceLeft = expiredAt + GRACE_MS - now;
+                    timerNav.classList.add('expired');
+                    if (graceLeft > 0) {
+                        const gd = Math.floor(graceLeft / 86400000);
+                        const gh = Math.floor((graceLeft % 86400000) / 3600000);
+                        const gm = Math.floor((graceLeft % 3600000) / 60000);
+                        timerNav.innerHTML = `<span class="timer-date" style="color:var(--danger);font-weight:800;">TIMER HAPUS</span><span class="timer-countdown" style="color:var(--danger);font-weight:800;">${gd}h ${gh}j ${gm}m</span>`;
+                    } else {
+                        timerNav.innerHTML = '<span class="timer-countdown" style="color:var(--danger);font-weight:800;">EXPIRED</span>';
+                    }
+                    return;
+                }
+                const d = Math.floor(left / 86400000);
+                const h = Math.floor((left % 86400000) / 3600000);
+                const m = Math.floor((left % 3600000) / 60000);
+                timerNav.innerHTML = `<span class="timer-countdown">Sisa: ${d}h ${h}j ${m}m</span>`;
+            };
+            renderTick();
+            navExpiryInterval = setInterval(renderTick, 15000);
+        }
+        if (currentUserId) {
+            database.ref('users/' + currentUserId + '/expiredAt').on('value', (snap) => {
+                startExpiryTimerNav(Number(snap.val() || 0));
+            });
+        }
     </script>
+    <script defer src="motion-fx.js?v=2"></script>
 </body>
 </html>

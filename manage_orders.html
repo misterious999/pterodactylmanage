@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="generator" content="Build by Pstar7">
+    <meta name="theme-color" content="#060b16">
+    <title>Manajemen Order &amp; Invoice | ZeroixDark</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9.6">
+    <link rel="stylesheet" href="ptero-ui.css?v=9.7">
+    <style>
+        body { padding: 24px 5% 48px; max-width: 1240px; margin: 0 auto; overflow-x: clip; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+        .page-head { margin-bottom: 22px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+        .page-head h1 { margin: 0 0 6px; font-size: 22px; display: flex; align-items: center; gap: 10px; }
+        .page-head h1 i { color: var(--primary); font-size: 24px; }
+        .toolbar-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+        .toolbar-row .search-box { flex: 1 1 240px; min-width: 0; position: relative; }
+        .toolbar-row .search-box input { width: 100%; padding-left: 40px !important; }
+        .toolbar-row .search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+        .toolbar-row select { flex: 0 1 190px; min-width: 150px; }
+        .btn-mini {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            min-height: 44px; padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+            border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--ink); cursor: pointer;
+        }
+        .btn-mini:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-mini.is-primary { background: var(--glossy-btn); color: var(--btn-ink); border-color: #7dd3fc; }
+        .btn-mini.is-warn { background: rgba(251, 191, 36, 0.14); color: var(--warning); border-color: rgba(251, 191, 36, 0.35); }
+        .btn-mini.is-ok { background: rgba(74, 222, 128, 0.14); color: var(--success); border-color: rgba(74, 222, 128, 0.35); }
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; white-space: nowrap;
+        }
+        .st-paid { background: rgba(74, 222, 128, 0.14); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.35); }
+        .st-pending { background: rgba(251, 191, 36, 0.14); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.35); }
+        .st-fail { background: rgba(248, 113, 113, 0.14); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.35); }
+        .st-muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+        .detail-grid { display: flex; flex-direction: column; gap: 8px; text-align: left; margin-bottom: 16px; }
+        .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; background: var(--input-bg); border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; }
+        .detail-row span:first-child { color: var(--muted); flex-shrink: 0; }
+        .detail-row span:last-child { color: var(--ink); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+        table { min-width: 860px; }
+        @media (max-width: 640px) {
+            .toolbar-row select { flex: 1 1 100%; }
+        }
+    </style>
+</head>
+<body>
+    <script src="page-loader.js?v=80"></script>
+
+    <div class="top-bar">
+        <a href="dashboard.html" class="btn-back" style="margin-bottom:0 !important;">
+            <i class="ri-arrow-left-line" aria-hidden="true"></i> Kembali ke Control Center
+        </a>
+        <div class="action-group">
+            <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i> <span>Cari Cepat</span> <kbd>Ctrl+K</kbd></button>
+            <button type="button" class="btn-mini" onclick="muatOrders()"><i class="ri-refresh-line" aria-hidden="true"></i> Muat Ulang</button>
+            <button type="button" class="btn-mini is-primary" onclick="exportOrdersCsv()"><i class="ri-download-2-line" aria-hidden="true"></i> Export CSV</button>
+        </div>
+    </div>
+
+    <main>
+        <div class="page-head">
+            <div>
+                <h1><i class="ri-bill-line" aria-hidden="true"></i> Manajemen Order &amp; Invoice QRIS</h1>
+                <p class="sub-title" style="margin-bottom:0 !important;">Pantau seluruh tagihan toko, sinkronkan status JagoBayar, dan proses ulang order lunas yang tertunda.</p>
+            </div>
+        </div>
+
+        <section class="stats" aria-label="Ringkasan Transaksi">
+            <div class="stat">
+                <p class="stat-value" id="kpiPaidRevenue">Rp 0</p>
+                <p class="stat-title">Omzet Lunas</p>
+            </div>
+            <div class="stat">
+                <p class="stat-value" id="kpiPaidCount" style="color: var(--success) !important;">0</p>
+                <p class="stat-title">Transaksi Lunas</p>
+            </div>
+            <div class="stat">
+                <p class="stat-value" id="kpiPendingCount" style="color: var(--warning) !important;">0</p>
+                <p class="stat-title">Menunggu Bayar</p>
+            </div>
+            <div class="stat">
+                <p class="stat-value" id="kpiNeedProvCount" style="color: var(--danger) !important;">0</p>
+                <p class="stat-title">Lunas Belum Provision</p>
+            </div>
+        </section>
+
+        <section class="box">
+            <div class="box-header">
+                <h3><i class="ri-file-list-3-line" aria-hidden="true"></i> Daftar Transaksi Toko</h3>
+                <span class="mono" id="orderListCount" style="font-size:12px; color:var(--muted);">Memuat...</span>
+            </div>
+
+            <div class="toolbar-row">
+                <div class="search-box">
+                    <i class="ri-search-line" aria-hidden="true"></i>
+                    <input type="text" id="orderSearch" placeholder="Cari invoice, produk, username, voucher, atau pembayar..." oninput="renderOrders()">
+                </div>
+                <select id="orderStatusFilter" aria-label="Filter status pembayaran" onchange="renderOrders()">
+                    <option value="all">Semua Status</option>
+                    <option value="paid">Lunas (Paid)</option>
+                    <option value="pending">Pending QRIS</option>
+                    <option value="need_prov">Lunas Belum Provision</option>
+                    <option value="failed">Expired / Dibatalkan</option>
+                </select>
+                <select id="orderTypeFilter" aria-label="Filter tipe transaksi" onchange="renderOrders()">
+                    <option value="all">Semua Tipe</option>
+                    <option value="new">Pembelian Baru</option>
+                    <option value="renew">Perpanjangan</option>
+                    <option value="upgrade">Upgrade RAM</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Waktu &amp; Invoice</th>
+                            <th>Produk &amp; Tipe</th>
+                            <th>Target / Pembeli</th>
+                            <th>Nominal</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <tr><td colspan="6" class="table-loading-cell">Memuat daftar transaksi...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="modalOrderDetail" class="system-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+        <div class="system-modal-popup" style="max-width: 520px; text-align:left;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+                <h3 id="detailModalTitle" style="margin:0; font-size:16px; color:var(--primary);">Detail Transaksi</h3>
+                <button type="button" class="btn-mini" style="min-width:44px; padding:0;" onclick="tutupDetailModal()" aria-label="Tutup">&times;</button>
+            </div>
+            <div id="detailModalBody" class="detail-grid"></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+                <button type="button" class="btn-mini" onclick="tutupDetailModal()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js?v=80"></script>
+    <script src="ui-confirm.js?v=79"></script>
+    <script src="db-bridge.js?v=78"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            const role = (localStorage.getItem('role') || localStorage.getItem('panel_role') || '').trim().toLowerCase();
+            if (!localStorage.getItem('fzb_token') || role !== 'pemilik') {
+                window.location.replace('dashboard.html');
+                return;
+            }
+
+            const PAID_STATUSES = ['settlement', 'paid', 'success', 'completed'];
+            let allOrders = [];
+
+            function esc(v) {
+                return String(v ?? '').replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+            }
+            function formatRp(n) {
+                return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+            }
+            function formatTime(ms) {
+                if (!ms) return '-';
+                return new Date(Number(ms)).toLocaleString('id-ID', {
+                    timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                }) + ' WIB';
+            }
+
+            function getFilteredOrders() {
+                const q = (document.getElementById('orderSearch')?.value || '').trim().toLowerCase();
+                const stFilter = document.getElementById('orderStatusFilter')?.value || 'all';
+                const typeFilter = document.getElementById('orderTypeFilter')?.value || 'all';
+
+                return allOrders.filter((o) => {
+                    const st = String(o.status || '').toLowerCase();
+                    const isPaid = PAID_STATUSES.includes(st);
+                    const provDone = o.provision?.status === 'done';
+                    const ordType = o.orderType || 'new';
+
+                    if (stFilter === 'paid' && !isPaid) return false;
+                    if (stFilter === 'pending' && st !== 'pending') return false;
+                    if (stFilter === 'need_prov' && !(isPaid && !provDone)) return false;
+                    if (stFilter === 'failed' && !['expired', 'cancel', 'cancelled', 'failed'].includes(st)) return false;
+                    if (typeFilter !== 'all' && ordType !== typeFilter) return false;
+
+                    if (q) {
+                        const hay = [
+                            o.id, o.invoice, o.productName, o.voucherCode,
+                            o.paid_by, o.issuer, o.provision?.username, o.provision?.phone,
+                            o.renewTarget?.username, o.upgradeTarget?.username, o.referral?.code
+                        ].join(' ').toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+            }
+
+            function updateKpis() {
+                let paidRevenue = 0, paidCount = 0, pendingCount = 0, needProvCount = 0;
+                allOrders.forEach((o) => {
+                    const st = String(o.status || '').toLowerCase();
+                    if (PAID_STATUSES.includes(st)) {
+                        paidCount++;
+                        paidRevenue += Number(o.total ?? o.amount ?? 0);
+                        if (o.provision?.status !== 'done') needProvCount++;
+                    } else if (st === 'pending') {
+                        pendingCount++;
+                    }
+                });
+                document.getElementById('kpiPaidRevenue').textContent = formatRp(paidRevenue);
+                document.getElementById('kpiPaidCount').textContent = String(paidCount);
+                document.getElementById('kpiPendingCount').textContent = String(pendingCount);
+                document.getElementById('kpiNeedProvCount').textContent = String(needProvCount);
+            }
+
+            window.renderOrders = function () {
+                const tbody = document.getElementById('ordersTableBody');
+                const countEl = document.getElementById('orderListCount');
+                if (!tbody) return;
+                const list = getFilteredOrders();
+                if (countEl) countEl.textContent = `${list.length} dari ${allOrders.length} transaksi`;
+                if (!list.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">Tidak ada order yang cocok dengan filter.</td></tr>';
+                    return;
+                }
+                const typeBadgeMap = { new: 'BARU', renew: 'PERPANJANG', upgrade: 'UPGRADE' };
+                tbody.innerHTML = list.map((o) => {
+                    const st = String(o.status || 'pending').toLowerCase();
+                    const isPaid = PAID_STATUSES.includes(st);
+                    const provDone = o.provision?.status === 'done';
+                    const targetUser = o.provision?.username || o.renewTarget?.username || o.upgradeTarget?.username || '-';
+                    const targetPhone = o.provision?.phone || o.renewTarget?.phone || o.upgradeTarget?.phone || '';
+                    const statusBadge = isPaid
+                        ? (provDone
+                            ? '<span class="status-pill st-paid">LUNAS · AKTIF</span>'
+                            : '<span class="status-pill st-fail">LUNAS · BELUM PROVISION</span>')
+                        : (st === 'pending'
+                            ? '<span class="status-pill st-pending">PENDING QRIS</span>'
+                            : `<span class="status-pill st-muted">${esc(st.toUpperCase())}</span>`);
+
+                    const voucherNote = o.voucherCode
+                        ? `<div style="font-size:11px;color:var(--success);margin-top:3px;">Voucher: ${esc(o.voucherCode)} (-${formatRp(o.discountAmount || 0)})</div>`
+                        : '';
+                    const refNote = o.referral?.code
+                        ? `<div style="font-size:11px;color:var(--primary);margin-top:2px;">Ref: ${esc(o.referral.code)}</div>`
+                        : '';
+                    const safeId = esc(o.id);
+                    const actionButtons = [
+                        `<button type="button" class="btn-mini" onclick="lihatDetailOrder('${safeId}')">Detail</button>`,
+                        `<button type="button" class="btn-mini" onclick="jalankanAksiOrder('${safeId}', 'sync')">Sync</button>`,
+                    ];
+                    if (isPaid && !provDone) {
+                        actionButtons.push(`<button type="button" class="btn-mini is-warn" onclick="jalankanAksiOrder('${safeId}', 'reprovision')">Proses Ulang</button>`);
+                        actionButtons.push(`<button type="button" class="btn-mini is-ok" onclick="tandaiManualSelesai('${safeId}')">Tandai Selesai</button>`);
+                    }
+                    return `<tr>
+                        <td>
+                            <div class="mono" style="font-weight:700;color:var(--ink);">${esc(o.invoice || o.id)}</div>
+                            <div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(formatTime(o.createdAt))}</div>
+                            ${o.test ? '<span class="status-pill st-muted" style="margin-top:4px;">SANDBOX</span>' : ''}
+                        </td>
+                        <td>
+                            <div style="font-weight:600;color:var(--ink);">${esc(o.productName || '-')}</div>
+                            <span class="status-pill st-muted" style="margin-top:4px;">${esc(typeBadgeMap[o.orderType || 'new'] || 'BARU')}</span>
+                        </td>
+                        <td>
+                            <div class="mono" style="color:var(--primary);font-weight:600;">${esc(targetUser)}</div>
+                            ${targetPhone ? `<div style="font-size:11.5px;color:var(--muted);">WA: ${esc(targetPhone)}</div>` : ''}
+                            ${o.paid_by ? `<div style="font-size:11px;color:var(--muted);">By: ${esc(o.paid_by)}</div>` : ''}
+                            ${refNote}
+                        </td>
+                        <td>
+                            <div class="mono" style="font-weight:700;color:var(--ink);">${formatRp(o.total ?? o.amount)}</div>
+                            ${voucherNote}
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td><div class="action-group">${actionButtons.join('')}</div></td>
+                    </tr>`;
+                }).join('');
+            };
+
+            window.muatOrders = async function () {
+                const tbody = document.getElementById('ordersTableBody');
+                if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="table-loading-cell">Menyinkronkan data order...</td></tr>';
+                try {
+                    const snap = await database.ref('store_orders').once('value');
+                    const raw = snap.val() || {};
+                    allOrders = Object.entries(raw)
+                        .map(([id, val]) => ({ id, ...(val || {}) }))
+                        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+                    updateKpis();
+                    renderOrders();
+                } catch (err) {
+                    if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--danger);padding:28px;">Gagal memuat order: ${esc(err.message)}</td></tr>`;
+                }
+            };
+
+            window.jalankanAksiOrder = async function (orderId, action) {
+                try {
+                    const token = localStorage.getItem('fzb_token') || '';
+                    const res = await GlobalConfig.workerFetch('/admin/order-action', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                        body: JSON.stringify({ orderId, action })
+                    });
+                    const data = await res.json().catch(() => null);
+                    if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+                    if (window.ZeroixToast) {
+                        ZeroixToast(action === 'sync' ? `Status diperbarui: ${data.status}` : (data.message || 'Berhasil diproses.'), 'success');
+                    }
+                    await muatOrders();
+                } catch (err) {
+                    if (window.ZeroixConfirm) {
+                        await ZeroixConfirm.alert({ title: 'Operasi Gagal', message: err.message, tone: 'danger' });
+                    } else {
+                        alert(err.message);
+                    }
+                }
+            };
+
+            window.tandaiManualSelesai = async function (orderId) {
+                const ok = window.ZeroixConfirm
+                    ? await ZeroixConfirm.confirm({
+                        title: 'Tandai Order Selesai Manual',
+                        message: 'Gunakan opsi ini hanya jika layanan untuk order ini sudah Anda aktifkan secara manual di panel.',
+                        confirmText: 'Tandai Selesai'
+                    })
+                    : confirm('Tandai order ini selesai manual?');
+                if (!ok) return;
+                try {
+                    const token = localStorage.getItem('fzb_token') || '';
+                    const res = await GlobalConfig.workerFetch('/admin/order-action', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                        body: JSON.stringify({ orderId, action: 'mark_done', note: 'Diselesaikan manual oleh Owner via Manajemen Order' })
+                    });
+                    const data = await res.json().catch(() => null);
+                    if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+                    if (window.ZeroixToast) ZeroixToast('Order ditandai selesai.', 'success');
+                    await muatOrders();
+                } catch (err) {
+                    if (window.ZeroixToast) ZeroixToast(err.message, 'error');
+                }
+            };
+
+            window.lihatDetailOrder = function (orderId) {
+                const o = allOrders.find((x) => x.id === orderId);
+                if (!o) return;
+                const body = document.getElementById('detailModalBody');
+                const rows = [
+                    ['Order ID', o.id],
+                    ['Invoice', o.invoice || '-'],
+                    ['Tipe', (o.orderType || 'new').toUpperCase()],
+                    ['Produk', o.productName || '-'],
+                    ['Status Gateway', String(o.status || '-').toUpperCase()],
+                    ['Nominal Dasar', formatRp(o.baseAmount ?? o.amount)],
+                    ['Diskon Voucher', o.voucherCode ? `${o.voucherCode} (-${formatRp(o.discountAmount || 0)})` : '-'],
+                    ['Total Tagihan', formatRp(o.total ?? o.amount)],
+                    ['Kode Unik', formatRp(o.unique_code || 0)],
+                    ['Pembayar / Issuer', [o.paid_by, o.issuer].filter(Boolean).join(' · ') || '-'],
+                    ['Referral Partner', o.referral?.code ? `${o.referral.code} (Komisi: ${formatRp(o.referralCommission || 0)})` : '-'],
+                    ['Status Provision', o.provision?.status ? String(o.provision.status).toUpperCase() : 'BELUM DIPROSES'],
+                    ['Username Target', o.provision?.username || o.renewTarget?.username || o.upgradeTarget?.username || '-'],
+                    ['WhatsApp', o.provision?.phone || o.renewTarget?.phone || o.upgradeTarget?.phone || '-'],
+                    ['Dibuat', formatTime(o.createdAt)],
+                ];
+                body.innerHTML = rows.map(([k, v]) =>
+                    `<div class="detail-row"><span>${esc(k)}</span><span class="mono">${esc(v)}</span></div>`
+                ).join('') + (o.receipt_url
+                    ? `<div class="detail-row"><span>Struk Gateway</span><a href="${esc(o.receipt_url)}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">Buka Struk</a></div>`
+                    : '');
+                document.getElementById('modalOrderDetail').style.display = 'flex';
+            };
+
+            window.tutupDetailModal = function () {
+                document.getElementById('modalOrderDetail').style.display = 'none';
+            };
+
+            window.exportOrdersCsv = function () {
+                const list = getFilteredOrders();
+                if (!list.length) {
+                    if (window.ZeroixToast) ZeroixToast('Tidak ada data order untuk diekspor.', 'warning');
+                    return;
+                }
+                const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                const header = ['OrderId', 'Invoice', 'Tanggal', 'Tipe', 'Produk', 'Status', 'Provision', 'Username', 'WhatsApp', 'Voucher', 'Diskon', 'Total', 'Referral'];
+                const lines = [header.join(',')];
+                list.forEach((o) => {
+                    lines.push([
+                        o.id,
+                        o.invoice || '',
+                        formatTime(o.createdAt),
+                        o.orderType || 'new',
+                        o.productName || '',
+                        o.status || '',
+                        o.provision?.status || 'pending',
+                        o.provision?.username || o.renewTarget?.username || o.upgradeTarget?.username || '',
+                        o.provision?.phone || o.renewTarget?.phone || o.upgradeTarget?.phone || '',
+                        o.voucherCode || '',
+                        Number(o.discountAmount || 0),
+                        Number(o.total ?? o.amount ?? 0),
+                        o.referral?.code || ''
+                    ].map(csvEsc).join(','));
+                });
+                const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `zeroix-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            };
+
+            muatOrders();
+        })();
+    </script>
+    <script defer src="motion-fx.js?v=2"></script>
+</body>
+</html>

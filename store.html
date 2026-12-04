@@ -353,6 +353,75 @@
             background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); box-shadow: none;
         }
         .btn-beli:disabled, .btn-beli.is-unavailable:disabled { cursor: not-allowed; opacity: 0.7; }
+        .card-sub-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+        .btn-compare-card {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            min-height: 44px; padding: 8px 12px; border-radius: 10px; flex: 1;
+            background: #08101e; border: 1px solid var(--line); color: var(--muted);
+            font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color 150ms ease, color 150ms ease;
+        }
+        .btn-compare-card:hover { border-color: var(--a1); color: var(--ink); }
+        .btn-compare-card.is-selected { border-color: var(--a1); color: var(--a1); background: rgba(56, 189, 248, 0.12); }
+        .wa-ask-link {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            min-height: 44px; padding: 8px 12px; border-radius: 10px; flex: 1;
+            font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid transparent;
+        }
+        .wa-ask-link:hover { color: var(--a1); border-color: var(--line); }
+
+        .store-quick-filters {
+            max-width: 1200px; margin: -12px auto 18px; padding: 0 5%;
+            display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        }
+        .btn-qfilter {
+            display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px;
+            border-radius: 8px; border: 1px solid var(--line); background: #08101e; color: var(--muted);
+            font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color 150ms ease, color 150ms ease;
+        }
+        .btn-qfilter:hover { border-color: var(--line-strong); color: var(--ink); }
+        .btn-qfilter.active { border-color: var(--a1); color: var(--a1); background: rgba(56, 189, 248, 0.12); }
+
+        .pw-field-wrap { position: relative; display: flex; align-items: center; }
+        .pw-field-wrap input { padding-right: 48px !important; }
+        .pw-toggle-btn {
+            position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+            width: 44px; height: 44px; border: none; background: transparent; color: var(--muted);
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 17px; border-radius: 8px;
+        }
+        .pw-toggle-btn:hover { color: var(--a1); }
+
+        .voucher-box {
+            background: var(--input-bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+        }
+        .voucher-row { display: flex; gap: 8px; align-items: center; }
+        .voucher-row input { flex: 1; min-width: 0; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+        .voucher-btn {
+            min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-strong);
+            background: var(--surface-2); color: var(--a1); font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap;
+        }
+        .voucher-btn:hover { border-color: var(--a1); }
+        .voucher-msg { font-size: 12px; margin-top: 6px; color: var(--muted); }
+        .voucher-msg.is-ok { color: var(--success); }
+        .voucher-msg.is-err { color: var(--a3); }
+
+        .compare-bar {
+            position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+            z-index: 9400; width: min(640px, calc(100vw - 24px));
+            background: #0c1526; border: 1px solid var(--a1); border-radius: 14px;
+            padding: 12px 14px; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+            display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        }
+        .compare-bar.show { display: flex; }
+        .compare-bar-info { font-size: 12.5px; color: var(--ink); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .compare-bar-actions { display: flex; gap: 8px; align-items: center; }
+        .compare-bar-actions button { min-height: 44px; padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink); }
+        .compare-bar-actions .btn-cmp-go { background: var(--glossy-btn); color: var(--btn-ink); border-color: #7dd3fc; }
+        .compare-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 10px; }
+        .compare-table { width: 100%; border-collapse: collapse; min-width: 480px; text-align: left; font-size: 12.5px; }
+        .compare-table th, .compare-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+        .compare-table th { background: var(--surface-2); color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; width: 130px; }
+        .compare-table tr:last-child th, .compare-table tr:last-child td { border-bottom: none; }
+        .footer-links-row a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
 
         /* Live Node Availability Strip & Card Badges */
         .node-status-bar {
@@ -453,8 +522,8 @@
         }
         .pay-proof-mini-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
         .pay-proof-mini-actions button {
-            display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
-            padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+            padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
             border: 1px solid var(--line); background: var(--surface-2); color: var(--a1);
         }
         .pay-proof-mini-actions button:hover { border-color: var(--a1); }
@@ -556,15 +625,15 @@
         .store-search-wrap { flex: 1 1 260px; position: relative; }
         .store-search-wrap > i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; pointer-events: none; }
         .store-search-wrap input {
-            width: 100%; min-height: 44px; padding: 10px 38px 10px 40px; border-radius: 10px;
+            width: 100%; min-height: 44px; padding: 10px 46px 10px 40px; border-radius: 10px;
             background: var(--input-bg); border: 1px solid var(--line-strong); color: var(--ink);
             font-family: inherit; font-size: 13.5px; transition: border-color 150ms ease;
         }
         .store-search-clear {
-            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-            width: 32px; height: 32px; border-radius: 8px; border: none;
-            background: var(--surface-2); color: var(--muted); cursor: pointer;
-            display: none; align-items: center; justify-content: center; font-size: 16px;
+            position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+            width: 44px; height: 44px; border-radius: 8px; border: none;
+            background: transparent; color: var(--muted); cursor: pointer;
+            display: none; align-items: center; justify-content: center; font-size: 18px;
         }
         .store-search-clear.show { display: inline-flex; }
         .store-search-clear:hover { color: var(--a1); }
@@ -602,7 +671,7 @@
         }
         .ref-banner-inner button {
             background: transparent; border: none; color: var(--muted); cursor: pointer;
-            min-width: 32px; min-height: 32px; font-size: 16px;
+            min-width: 44px; min-height: 44px; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px;
         }
         .portal-card-meta {
             display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
@@ -655,7 +724,8 @@
             }
             .store-nav-drawer.open { display: flex; }
             .store-nav-drawer .btn-nav-home,
-            .store-nav-drawer .btn-login { width: 100%; justify-content: center; }
+            .store-nav-drawer .btn-login,
+            .store-nav-drawer .zx-cmd-trigger { width: 100%; justify-content: center; }
         }
         @media (max-width: 720px) {
             .specs-grid { grid-template-columns: 1fr; }
@@ -674,8 +744,8 @@
         }
         @media (max-width: 540px) {
             .navbar { padding: 12px 4%; }
-            .nav-actions { gap: 8px; }
-            .brand { font-size: 1.08rem; gap: 8px; }
+            .nav-actions { gap: 10px; }
+            .brand { font-size: 1.05rem; gap: 8px; }
             .btn-nav-orders { padding: 8px 12px; font-size: 12.5px; }
             .hero { padding: 26px 4% 20px; }
             .btn-category { padding: 9px 14px; font-size: 12.5px; }
@@ -698,13 +768,13 @@
             <span>Zeroix<b>Dark</b></span>
         </a>
         <nav class="nav-actions" aria-label="Navigasi Toko">
-            <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i><kbd>Ctrl+K</kbd></button>
             <button type="button" class="btn-nav-orders" onclick="bukaModalRiwayat()" title="Lihat riwayat transaksi dan data panel saya">
                 <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
                 <span class="nav-text">Pesanan</span>
                 <span class="order-badge" id="orderBadge" style="display:none;">0</span>
             </button>
             <div class="store-nav-drawer" id="storeNavDrawer">
+                <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i> <span>Cari Cepat</span> <kbd>Ctrl+K</kbd></button>
                 <a href="/status" class="btn-nav-home" title="Status Node"><i class="ri-pulse-line" aria-hidden="true"></i> <span>Status</span></a>
                 <a href="/" class="btn-nav-home"><i class="ri-home-5-line" aria-hidden="true"></i> <span>Beranda</span></a>
                 <a href="/login" class="btn-login"><i class="ri-shield-keyhole-line" aria-hidden="true"></i> <span>Login Panel</span></a>
@@ -850,6 +920,15 @@
             <button type="button" class="btn-category active" onclick="filterKategori('Semua', this)">Semua Layanan</button>
         </div>
 
+        <div class="store-quick-filters" id="storeQuickFilters" aria-label="Filter cepat node dan ketersediaan">
+            <button type="button" class="btn-qfilter active" data-qf="all" onclick="setQuickFilter('all', this)">Semua Node</button>
+            <button type="button" class="btn-qfilter" data-qf="ready" onclick="setQuickFilter('ready', this)"><i class="ri-checkbox-circle-line" aria-hidden="true"></i> Siap Order</button>
+            <button type="button" class="btn-qfilter" data-qf="private" onclick="setQuickFilter('private', this)">Private</button>
+            <button type="button" class="btn-qfilter" data-qf="public" onclick="setQuickFilter('public', this)">Public</button>
+            <button type="button" class="btn-qfilter" data-qf="public_v2" onclick="setQuickFilter('public_v2', this)">Public V2</button>
+            <button type="button" class="btn-qfilter" data-qf="role" onclick="setQuickFilter('role', this)">Role Web</button>
+        </div>
+
         <div class="container">
             <div class="node-status-bar" id="nodeStatusBar">
                 <div class="node-pills" id="nodeStatusPills">
@@ -910,12 +989,23 @@
                 <button type="button" class="btn-close-circle" onclick="tutupModalPerpanjang()" aria-label="Tutup">&times;</button>
             </div>
             <div class="pay-form" style="margin-bottom: 10px;">
-                <label>Pilih Paket Perpanjangan
-                    <select id="renewProductSelect"></select>
-                </label>
                 <label>Username Akun atau Panel
-                    <input type="text" id="renewUsername" placeholder="Masukkan username akun..." autocomplete="off" autocapitalize="none">
+                    <div class="voucher-row">
+                        <input type="text" id="renewUsername" placeholder="Masukkan username akun..." autocomplete="off" autocapitalize="none">
+                        <button type="button" class="voucher-btn" id="btnRenewLookup" onclick="cekPaketAkunPerpanjang()">Cek Akun</button>
+                    </div>
                 </label>
+                <label>Pilih Paket Perpanjangan
+                    <select id="renewProductSelect" onchange="resetVoucherState('renew')"></select>
+                </label>
+                <div class="voucher-box">
+                    <label for="renewVoucherInput" style="margin-bottom:6px;">Kode Promo / Voucher (Opsional)</label>
+                    <div class="voucher-row">
+                        <input type="text" id="renewVoucherInput" placeholder="CONTOH: HEMAT10" maxlength="32" autocomplete="off">
+                        <button type="button" class="voucher-btn" onclick="terapkanVoucher('renew')">Pakai</button>
+                    </div>
+                    <div class="voucher-msg" id="renewVoucherMsg"></div>
+                </div>
                 <div id="renewCheckInfo" class="pay-spec" hidden></div>
                 <div id="renewError" class="pay-form-error"></div>
             </div>
@@ -952,8 +1042,16 @@
                     </label>
                     <div id="upgradeCurrentSpec" class="pay-spec" style="margin-bottom:10px;"></div>
                     <label>Pilih Target Paket Upgrade
-                        <select id="upgradeTargetSelect"></select>
+                        <select id="upgradeTargetSelect" onchange="resetVoucherState('upgrade')"></select>
                     </label>
+                    <div class="voucher-box" style="margin-top:10px;">
+                        <label for="upgradeVoucherInput" style="margin-bottom:6px;">Kode Promo / Voucher (Opsional)</label>
+                        <div class="voucher-row">
+                            <input type="text" id="upgradeVoucherInput" placeholder="CONTOH: HEMAT10" maxlength="32" autocomplete="off">
+                            <button type="button" class="voucher-btn" onclick="terapkanVoucher('upgrade')">Pakai</button>
+                        </div>
+                        <div class="voucher-msg" id="upgradeVoucherMsg"></div>
+                    </div>
                 </div>
                 <div id="upgradeError" class="pay-form-error"></div>
             </div>
@@ -1063,7 +1161,12 @@
                     <small class="pay-lock-hint"><i class="ri-lock-2-line" aria-hidden="true"></i> Ditentukan langsung oleh sistem sesuai paket yang Anda beli.</small>
                 </label>
                 <label><span id="pfUsernameLabel">Username</span><input type="text" id="pfUsername" placeholder="huruf kecil tanpa spasi" autocomplete="off" autocapitalize="off" maxlength="30"></label>
-                <label><span id="pfPasswordLabel">Password</span><input type="text" id="pfPassword" placeholder="minimal 8 karakter" autocomplete="off" maxlength="72"></label>
+                <label><span id="pfPasswordLabel">Password</span>
+                    <div class="pw-field-wrap">
+                        <input type="password" id="pfPassword" placeholder="minimal 8 karakter" autocomplete="new-password" maxlength="72">
+                        <button type="button" class="pw-toggle-btn" id="pfPassToggle" onclick="toggleCheckoutPass()" aria-label="Tampilkan atau sembunyikan password"><i class="ri-eye-line" aria-hidden="true"></i></button>
+                    </div>
+                </label>
                 <label id="pfServerRow">Nama Server<input type="text" id="pfServer" placeholder="Contoh: Bot WhatsApp" autocomplete="off" maxlength="50"></label>
                 <label>Nomor WhatsApp<input type="tel" id="pfPhone" placeholder="08xxxxxxxxxx" inputmode="numeric" autocomplete="tel" maxlength="16"></label>
                 <label id="pfEggRow">Lingkungan Server
@@ -1072,6 +1175,14 @@
                         <option value="20">Python (Bot / Server)</option>
                     </select>
                 </label>
+                <div class="voucher-box" id="pfVoucherWrap">
+                    <label for="pfVoucherInput" style="margin-bottom:6px;">Kode Promo / Voucher (Opsional)</label>
+                    <div class="voucher-row">
+                        <input type="text" id="pfVoucherInput" placeholder="MASUKKAN KODE PROMO" maxlength="32" autocomplete="off">
+                        <button type="button" class="voucher-btn" id="pfVoucherBtn" onclick="terapkanVoucher('new')">Pakai</button>
+                    </div>
+                    <div class="voucher-msg" id="pfVoucherMsg"></div>
+                </div>
                 <div class="pay-form-error" id="pfError"></div>
                 <div class="pay-actions"><button type="button" class="pay-primary" id="pfSubmit">Lanjut ke Pembayaran QRIS</button></div>
             </div>
@@ -1101,6 +1212,31 @@
         </div>
     </div>
 
+    <div class="compare-bar" id="compareBar" role="region" aria-label="Perbandingan paket">
+        <div class="compare-bar-info"><i class="ri-scales-3-line" style="color:var(--a1);" aria-hidden="true"></i> <span id="compareBarText">0 paket dipilih</span></div>
+        <div class="compare-bar-actions">
+            <button type="button" onclick="resetBandingkan()">Reset</button>
+            <button type="button" class="btn-cmp-go" onclick="bukaModalBandingkan()">Bandingkan Sekarang</button>
+        </div>
+    </div>
+
+    <div class="pay-overlay" id="modalCompare" role="dialog" aria-modal="true" aria-label="Perbandingan Spesifikasi Paket">
+        <div class="pay-box" style="max-width: 720px; text-align: left;">
+            <div class="history-header" style="margin-bottom: 14px; padding-bottom: 12px;">
+                <div>
+                    <h3 style="font-size: 1.15rem;"><i class="ri-scales-3-line" style="color:var(--a1);" aria-hidden="true"></i> Perbandingan Paket</h3>
+                    <p class="history-subtitle">Bandingkan spesifikasi RAM, Disk, CPU, dan harga hingga 3 layanan</p>
+                </div>
+                <button type="button" class="btn-close-circle" onclick="tutupModalBandingkan()" aria-label="Tutup">&times;</button>
+            </div>
+            <div class="compare-table-wrap" id="compareTableWrap"></div>
+            <div class="history-footer" style="gap: 10px;">
+                <button type="button" class="btn-history-close" onclick="resetBandingkan(); tutupModalBandingkan();">Hapus Pilihan</button>
+                <button type="button" class="btn-history-close" onclick="tutupModalBandingkan()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
     <footer>
         <div style="max-width:1180px; margin:0 auto; padding: 32px 20px; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center;">
             <a class="brand" href="/" style="display:inline-flex;">
@@ -1112,7 +1248,7 @@
                 <span>Zeroix<b>Dark</b></span>
             </a>
             <p style="color:var(--muted); font-size:13px; max-width:480px; margin:0;">Marketplace resmi panel Pterodactyl &amp; akun reseller dengan aktivasi otomatis QRIS.</p>
-            <div style="display:flex; gap:18px; flex-wrap:wrap; justify-content:center; font-size:13px; color:var(--muted);">
+            <div class="footer-links-row" style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; font-size:13px; color:var(--muted);">
                 <a href="/" style="color:var(--ink);">Beranda</a>
                 <a href="/status" style="color:var(--ink);">Status Node</a>
                 <a href="/syarat-ketentuan" style="color:var(--ink);">Syarat &amp; Ketentuan</a>
@@ -1208,10 +1344,12 @@
                 const renewUser = String(qs.get('renew') || '').trim();
                 const upgradeUser = String(qs.get('upgrade') || '').trim();
                 const portalUser = String(qs.get('portal') || '').trim();
+                const productId = String(qs.get('product') || '').trim();
                 const mode = String(qs.get('mode') || '').trim().toLowerCase();
                 if (renewUser) pendingDeepLink = { action: 'renew', username: renewUser, mode };
                 else if (upgradeUser) pendingDeepLink = { action: 'upgrade', username: upgradeUser, mode };
                 else if (portalUser) pendingDeepLink = { action: 'portal', username: portalUser, mode };
+                else if (productId) pendingDeepLink = { action: 'product', productId };
             } catch {}
             renderReferralBanner();
         })();
@@ -1512,6 +1650,95 @@
             } catch {}
         })();
 
+        let activeQuickFilter = 'all';
+        let compareIds = [];
+
+        function setQuickFilter(qf, btn) {
+            activeQuickFilter = qf || 'all';
+            document.querySelectorAll('#storeQuickFilters .btn-qfilter').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            window.__zxCatalogAnimated = false;
+            renderDenganFilterAktif();
+        }
+
+        function updateCompareBar() {
+            const bar = document.getElementById('compareBar');
+            const txt = document.getElementById('compareBarText');
+            if (!bar || !txt) return;
+            if (!compareIds.length) {
+                bar.classList.remove('show');
+                return;
+            }
+            txt.textContent = `${compareIds.length} dari 3 paket dipilih untuk dibandingkan`;
+            bar.classList.add('show');
+        }
+
+        window.toggleBandingkan = function(productId) {
+            const idx = compareIds.indexOf(productId);
+            if (idx >= 0) {
+                compareIds.splice(idx, 1);
+            } else {
+                if (compareIds.length >= 3) {
+                    if (window.ZeroixToast) ZeroixToast('Maksimal 3 paket dapat dibandingkan sekaligus.', 'warning');
+                    return;
+                }
+                compareIds.push(productId);
+            }
+            updateCompareBar();
+            renderDenganFilterAktif();
+        };
+
+        window.resetBandingkan = function() {
+            compareIds = [];
+            updateCompareBar();
+            renderDenganFilterAktif();
+        };
+
+        window.bukaModalBandingkan = function() {
+            const items = compareIds.map(id => globalProducts.find(p => p.id === id)).filter(Boolean);
+            if (!items.length) return;
+            const wrap = document.getElementById('compareTableWrap');
+            if (!wrap) return;
+            const fmtMem = (v) => v === 0 ? 'Unlimited' : (v ? `${(v / 1024).toFixed(1).replace(/\.0$/, '')} GB` : '-');
+            const specs = items.map(p => ({ p, sp: GlobalConfig.jenisProduk(p) }));
+            wrap.innerHTML = `
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>Spesifikasi</th>
+                            ${specs.map(({ p }) => `<td style="font-weight:700;color:var(--ink);">${escapeHtml(p.nama)}</td>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Kategori</th>
+                            ${specs.map(({ p }) => `<td>${escapeHtml(p.kategori || '-')}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <th>Infrastruktur</th>
+                            ${specs.map(({ sp }) => `<td>${sp?.type === 'panel' ? escapeHtml(PANEL_LABEL[sp.mode] || sp.mode) : (sp?.type === 'role' ? 'Akun Web (' + escapeHtml(ROLE_LABEL[sp.role] || sp.role) + ')' : 'Manual / Custom')}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <th>RAM / Disk / CPU</th>
+                            ${specs.map(({ sp }) => `<td>${sp?.type === 'panel' ? `RAM ${fmtMem(Number(sp.ram || 0))} · Disk ${fmtMem(Number(sp.disk || 0))} · CPU ${sp.cpu ? sp.cpu + '%' : 'Unlimited'}` : (sp?.type === 'role' ? 'Akses 30 Hari' : '-')}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <th>Harga</th>
+                            ${specs.map(({ p }) => `<td class="mono" style="color:var(--a1);font-weight:700;">${formatRupiah(p.harga)}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <th>Aksi</th>
+                            ${specs.map(({ p }) => `<td><button type="button" class="btn-hist-action btn-hist-primary" style="width:100%;justify-content:center;" onclick="tutupModalBandingkan(); bayarProduk('${escapeHtml(p.id)}')">Pilih Paket</button></td>`).join('')}
+                        </tr>
+                    </tbody>
+                </table>`;
+            document.getElementById('modalCompare')?.classList.add('show');
+        };
+
+        window.tutupModalBandingkan = function() {
+            document.getElementById('modalCompare')?.classList.remove('show');
+        };
+
         function renderDenganFilterAktif() {
             renderProducts(getActiveKategori());
         }
@@ -1536,6 +1763,22 @@
                 filteredProducts = filteredProducts.filter(p =>
                     `${p.nama || ''} ${p.kategori || ''} ${p.deskripsi || ''}`.toLowerCase().includes(q)
                 );
+            }
+
+            if (activeQuickFilter !== 'all') {
+                filteredProducts = filteredProducts.filter(p => {
+                    const spec = GlobalConfig.jenisProduk(p);
+                    const mode = GlobalConfig.getPanelModeForSpec(spec);
+                    const nodeInfo = (mode && nodeStatusLoaded) ? nodeStatusMap[mode] : null;
+                    if (activeQuickFilter === 'ready') {
+                        if (!nodeInfo) return true;
+                        if (!nodeInfo.online) return false;
+                        if (spec?.type === 'panel' && Number(nodeInfo.freePorts || 0) <= 0) return false;
+                        return true;
+                    }
+                    if (activeQuickFilter === 'role') return spec?.type === 'role';
+                    return spec?.type === 'panel' && spec?.mode === activeQuickFilter;
+                });
             }
 
             const sortMode = document.getElementById('storeSort')?.value || 'default';
@@ -1614,7 +1857,13 @@
                     <button class="btn-beli${isUnavailable ? ' is-unavailable' : ''}"${isUnavailable ? ' disabled aria-disabled="true"' : ''} onclick="bayarProduk('${escapeHtml(p.id)}')">
                         ${btnInner}
                     </button>
-                    <a href="${linkWA}" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:10px; font-size:12px; color:var(--text-sub);">Tanya dulu via WhatsApp</a>
+                    <div class="card-sub-actions">
+                        <button type="button" class="btn-compare-card${compareIds.includes(p.id) ? ' is-selected' : ''}" onclick="toggleBandingkan('${escapeHtml(p.id)}')">
+                            <i class="${compareIds.includes(p.id) ? 'ri-check-line' : 'ri-scales-3-line'}" aria-hidden="true"></i>
+                            ${compareIds.includes(p.id) ? 'Dipilih' : 'Bandingkan'}
+                        </button>
+                        <a href="${linkWA}" target="_blank" rel="noopener" class="wa-ask-link"><i class="ri-whatsapp-line" aria-hidden="true"></i> Tanya WA</a>
+                    </div>
                 </div>`;
             });
 
@@ -1879,31 +2128,179 @@
             }
         }
 
-        function bukaModalPerpanjang(prefillUsername = '', prefillMode = '') {
-            const sel = document.getElementById('renewProductSelect');
-            const err = document.getElementById('renewError');
-            const info = document.getElementById('renewCheckInfo');
-            if (err) err.innerText = '';
-            if (info) info.hidden = true;
-            const autoProducts = globalProducts.filter(p => !!GlobalConfig.jenisProduk(p));
-            if (!autoProducts.length) {
-                beritahu({ judul: 'Memuat Produk', pesan: 'Daftar paket perpanjangan belum siap. Coba beberapa detik lagi.', tipe: 'info' });
+        const voucherState = { new: null, renew: null, upgrade: null };
+
+        window.toggleCheckoutPass = function() {
+            const inp = document.getElementById('pfPassword');
+            const btn = document.getElementById('pfPassToggle');
+            if (!inp || !btn) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            const icon = btn.querySelector('i');
+            if (icon) icon.className = show ? 'ri-eye-off-line' : 'ri-eye-line';
+        };
+
+        window.resetVoucherState = function(scope = 'new') {
+            voucherState[scope] = null;
+            const msgId = scope === 'renew' ? 'renewVoucherMsg' : (scope === 'upgrade' ? 'upgradeVoucherMsg' : 'pfVoucherMsg');
+            const msgEl = document.getElementById(msgId);
+            if (msgEl) { msgEl.className = 'voucher-msg'; msgEl.textContent = ''; }
+            if (scope === 'new' && payDraft?.produk) {
+                payEl('payAmount').innerText = formatRupiah(payDraft.produk.harga);
+            }
+        };
+
+        window.terapkanVoucher = async function(scope = 'new') {
+            const inpId = scope === 'renew' ? 'renewVoucherInput' : (scope === 'upgrade' ? 'upgradeVoucherInput' : 'pfVoucherInput');
+            const msgId = scope === 'renew' ? 'renewVoucherMsg' : (scope === 'upgrade' ? 'upgradeVoucherMsg' : 'pfVoucherMsg');
+            const inp = document.getElementById(inpId);
+            const msgEl = document.getElementById(msgId);
+            const rawCode = String(inp?.value || '').trim().toUpperCase();
+            if (!rawCode) {
+                resetVoucherState(scope);
+                if (msgEl) { msgEl.className = 'voucher-msg is-err'; msgEl.textContent = 'Masukkan kode voucher terlebih dahulu.'; }
                 return;
             }
-            sel.innerHTML = autoProducts.map(p => {
+            let productId = '';
+            let amount = 0;
+            if (scope === 'new') {
+                productId = payDraft?.productId || '';
+                amount = Number(payDraft?.produk?.harga || 0);
+            } else if (scope === 'renew') {
+                productId = document.getElementById('renewProductSelect')?.value || '';
+                const prod = globalProducts.find(p => p.id === productId);
+                amount = prod ? GlobalConfig.getRenewalPrice(prod, roleRenewPrices) : 0;
+            } else if (scope === 'upgrade') {
+                productId = document.getElementById('upgradeTargetSelect')?.value || '';
+                const srvId = parseInt(document.getElementById('upgradeServerSelect')?.value || '0', 10);
+                const srv = upgradeCheckState?.servers?.find(s => s.id === srvId);
+                const opt = srv?.upgradeOptions?.find(o => o.productId === productId);
+                amount = Number(opt?.upgradePrice || 0);
+            }
+            if (!productId || !(amount > 0)) {
+                if (msgEl) { msgEl.className = 'voucher-msg is-err'; msgEl.textContent = 'Pilih paket terlebih dahulu sebelum memakai voucher.'; }
+                return;
+            }
+            if (msgEl) { msgEl.className = 'voucher-msg'; msgEl.textContent = 'Memeriksa kode voucher...'; }
+            try {
+                const res = await payRequest('voucher-check', { code: rawCode, productId, amount, orderType: scope });
+                voucherState[scope] = res;
+                if (inp) inp.value = res.code;
+                if (msgEl) {
+                    msgEl.className = 'voucher-msg is-ok';
+                    msgEl.textContent = `${res.label} aktif! Hemat ${formatRupiah(res.discount)} · Total bayar ${formatRupiah(res.finalAmount)}`;
+                }
+                if (scope === 'new') {
+                    payEl('payAmount').innerHTML = `<span style="font-size:0.7em;color:var(--muted);text-decoration:line-through;margin-right:8px;">${formatRupiah(res.baseAmount)}</span>${formatRupiah(res.finalAmount)}`;
+                }
+            } catch (e) {
+                voucherState[scope] = null;
+                if (msgEl) { msgEl.className = 'voucher-msg is-err'; msgEl.textContent = e.message || 'Kode voucher tidak berlaku.'; }
+                if (scope === 'new' && payDraft?.produk) {
+                    payEl('payAmount').innerText = formatRupiah(payDraft.produk.harga);
+                }
+            }
+        };
+
+        function populateRenewSelect(autoProducts, filterFn = null, prefillMode = '') {
+            const sel = document.getElementById('renewProductSelect');
+            if (!sel) return;
+            const list = filterFn ? autoProducts.filter(filterFn) : autoProducts;
+            const finalList = list.length ? list : autoProducts;
+            sel.innerHTML = finalList.map(p => {
                 const renewHarga = GlobalConfig.getRenewalPrice(p, roleRenewPrices);
                 return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama)} - ${formatRupiah(renewHarga)}</option>`;
             }).join('');
             if (prefillMode) {
-                const matchOpt = autoProducts.find(p => {
+                const matchOpt = finalList.find(p => {
                     const sp = GlobalConfig.jenisProduk(p);
                     if (prefillMode === 'website' || prefillMode === 'role') return sp?.type === 'role';
                     return sp?.type === 'panel' && sp?.mode === prefillMode;
                 });
                 if (matchOpt) sel.value = matchOpt.id;
             }
+        }
+
+        window.cekPaketAkunPerpanjang = async function() {
+            const username = document.getElementById('renewUsername').value.trim().toLowerCase();
+            const sel = document.getElementById('renewProductSelect');
+            const err = document.getElementById('renewError');
+            const info = document.getElementById('renewCheckInfo');
+            const btn = document.getElementById('btnRenewLookup');
+            if (err) err.innerText = '';
+            if (!username) {
+                if (err) err.innerText = 'Masukkan username akun/panel terlebih dahulu.';
+                return;
+            }
+            const curProd = globalProducts.find(p => p.id === sel.value);
+            const curSpec = GlobalConfig.jenisProduk(curProd);
+            const guessType = curSpec?.type === 'role' ? 'role' : 'panel';
+            const guessMode = guessType === 'role' ? 'website' : (curSpec?.mode || 'public');
+            if (btn) { btn.disabled = true; btn.textContent = 'Cek...'; }
+            try {
+                let check = null;
+                try {
+                    check = await payRequest('renew-check', { targetType: guessType, mode: guessMode, username });
+                } catch {
+                    const fallbackModes = ['public', 'public_v2', 'private'];
+                    for (const m of fallbackModes) {
+                        if (m === guessMode) continue;
+                        try { check = await payRequest('renew-check', { targetType: 'panel', mode: m, username }); break; } catch {}
+                    }
+                    if (!check) {
+                        try { check = await payRequest('renew-check', { targetType: 'role', mode: 'website', username }); } catch {}
+                    }
+                }
+                if (!check) throw new Error(`Username "${username}" tidak ditemukan di panel maupun akun website.`);
+
+                const autoProducts = globalProducts.filter(p => !!GlobalConfig.jenisProduk(p));
+                populateRenewSelect(autoProducts, (p) => {
+                    const sp = GlobalConfig.jenisProduk(p);
+                    if (!sp) return false;
+                    if (check.targetType === 'role') {
+                        return sp.type === 'role' && (!check.role || sp.role === String(check.role).toLowerCase());
+                    }
+                    if (sp.type !== 'panel' || sp.mode !== check.mode) return false;
+                    if (!check.hasServers) return true;
+                    const pRam = parseInt(sp.ram || 0, 10) || 0;
+                    if (check.maxRam === 0) return pRam === 0;
+                    return pRam === 0 || pRam >= check.maxRam;
+                }, check.mode);
+
+                const specDesc = check.targetType === 'role'
+                    ? `Role Web: ${ROLE_LABEL[check.role] || check.role || '-'}`
+                    : (check.hasServers
+                        ? `Panel ${PANEL_LABEL[check.mode] || check.mode} · Server maks ${check.maxRam === 0 ? 'Unlimited' : Math.round(check.maxRam / 1024) + ' GB RAM'}`
+                        : `Panel ${PANEL_LABEL[check.mode] || check.mode}`);
+                if (info) {
+                    info.hidden = false;
+                    info.innerText = `${specDesc}\n${check.currentExpiredAt ? 'Expired saat ini: ' + tanggalWIB(check.currentExpiredAt) : 'Masa aktif akan diset +30 hari setelah bayar.'}`;
+                }
+                resetVoucherState('renew');
+            } catch (e) {
+                if (err) err.innerText = e.message || 'Gagal memeriksa akun.';
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Cek Akun'; }
+            }
+        };
+
+        function bukaModalPerpanjang(prefillUsername = '', prefillMode = '') {
+            const err = document.getElementById('renewError');
+            const info = document.getElementById('renewCheckInfo');
+            const vInp = document.getElementById('renewVoucherInput');
+            if (err) err.innerText = '';
+            if (info) info.hidden = true;
+            if (vInp) vInp.value = '';
+            resetVoucherState('renew');
+            const autoProducts = globalProducts.filter(p => !!GlobalConfig.jenisProduk(p));
+            if (!autoProducts.length) {
+                beritahu({ judul: 'Memuat Produk', pesan: 'Daftar paket perpanjangan belum siap. Coba beberapa detik lagi.', tipe: 'info' });
+                return;
+            }
+            populateRenewSelect(autoProducts, null, prefillMode);
             document.getElementById('renewUsername').value = prefillUsername ? String(prefillUsername).trim() : '';
             document.getElementById('modalRenew').classList.add('show');
+            if (prefillUsername) setTimeout(() => cekPaketAkunPerpanjang(), 80);
         }
 
         function tutupModalPerpanjang() {
@@ -1940,9 +2337,11 @@
 
                 btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '') + ' <span>Membuat QRIS...</span>';
                 const refCode = getActiveReferralCode();
+                const vCode = voucherState.renew?.code || '';
                 const data = await payRequest('renew-create', {
                     productId, targetType, mode, username,
                     ...(refCode ? { referralCode: refCode } : {}),
+                    ...(vCode ? { voucherCode: vCode } : {}),
                 });
                 tutupModalPerpanjang();
                 payOrder = { ...data, productId };
@@ -1961,12 +2360,17 @@
 
         function resetHasilUpgrade() {
             upgradeCheckState = null;
+            voucherState.upgrade = null;
             const resBox = document.getElementById('upgradeResultBox');
             const err = document.getElementById('upgradeError');
             const btn = document.getElementById('btnUpgradeAction');
+            const vInp = document.getElementById('upgradeVoucherInput');
+            const vMsg = document.getElementById('upgradeVoucherMsg');
             if (resBox) resBox.hidden = true;
             if (err) err.innerText = '';
             if (btn) btn.innerText = 'Cek Server & Harga Upgrade';
+            if (vInp) vInp.value = '';
+            if (vMsg) { vMsg.className = 'voucher-msg'; vMsg.textContent = ''; }
         }
 
         window.bukaModalUpgrade = function(prefillMode = '', prefillUsername = '') {
@@ -2050,9 +2454,11 @@
             btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '') + ' <span>Membuat Tagihan QRIS...</span>';
             try {
                 const refCode = getActiveReferralCode();
+                const vCode = voucherState.upgrade?.code || '';
                 const order = await payRequest('upgrade-create', {
                     mode, username, serverId, targetProductId,
                     ...(refCode ? { referralCode: refCode } : {}),
+                    ...(vCode ? { voucherCode: vCode } : {}),
                 });
                 tutupModalUpgrade();
                 payOrder = { ...order, productId: targetProductId };
@@ -2632,6 +3038,8 @@
             payEl('pfSubmit').disabled = false;
             payEl('pfSubmit').innerText = 'Lanjut ke Pembayaran QRIS';
             payEl('payForm').hidden = false;
+            const vWrap = payEl('pfVoucherWrap');
+            if (vWrap) vWrap.hidden = false;
             setPayStatus(`Langkah 1 dari 3 · Lengkapi data ${d.isRole ? 'akun website (Role Panel)' : 'panel'} Anda sebelum transaksi QRIS. ${d.isRole ? 'Role' : 'RAM dan spesifikasi'} ditentukan otomatis oleh sistem.`);
         }
 
@@ -2754,6 +3162,8 @@
                         waBtn.hidden = false;
                     }
                     payEl('payForm').hidden = false;
+                    const vWrap = payEl('pfVoucherWrap');
+                    if (vWrap) vWrap.hidden = true;
                     setPayStatus(o.provisionError
                         ? 'Pembayaran Anda sudah lunas, silakan periksa atau ubah data di bawah lalu klik Buat Sekarang.'
                         : `Pembayaran berhasil.\nIsi data ${isRole ? 'akun website' : 'panel'} di bawah, ${isRole ? 'akun' : 'panel'} akan dibuat otomatis.`,
@@ -2846,10 +3256,12 @@
             payEl('payQr').innerHTML = '';
             payEl('pfError').innerText = '';
             // Reset input form jika ada sisa sebelumnya
-            ['pfUsername', 'pfPassword', 'pfServer', 'pfPhone'].forEach(id => {
+            ['pfUsername', 'pfPassword', 'pfServer', 'pfPhone', 'pfVoucherInput'].forEach(id => {
                 const el = payEl(id);
                 if (el) el.value = '';
             });
+            if (payEl('pfPassword')) payEl('pfPassword').type = 'password';
+            resetVoucherState('new');
             payEl('pfEgg').value = '15';
             payEl('payModal').classList.add('show');
             tampilkanPesanan();
@@ -2992,10 +3404,12 @@
             payOrder = null;
             payDraft = null;
             const seq = ++paySeq;
-            ['pfUsername', 'pfPassword', 'pfServer', 'pfPhone'].forEach(id => {
+            ['pfUsername', 'pfPassword', 'pfServer', 'pfPhone', 'pfVoucherInput'].forEach(id => {
                 const el = payEl(id);
                 if (el) el.value = '';
             });
+            if (payEl('pfPassword')) payEl('pfPassword').type = 'password';
+            resetVoucherState('new');
             payEl('pfEgg').value = '15';
 
             // Langkah 1: Untuk produk panel/role otomatis, minta data lengkap DULU sebelum buat QRIS
@@ -3064,7 +3478,13 @@
                 btn.innerHTML = (window.ZeroixLoader ? ZeroixLoader.spinner() : '') + ' <span>Memeriksa data &amp; membuat QRIS...</span>';
                 try {
                     const refCode = getActiveReferralCode();
-                    const data = await payRequest('create', { productId: draftProductId, prefill: input, ...(refCode ? { referralCode: refCode } : {}) });
+                    const vCode = voucherState.new?.code || '';
+                    const data = await payRequest('create', {
+                        productId: draftProductId,
+                        prefill: input,
+                        ...(refCode ? { referralCode: refCode } : {}),
+                        ...(vCode ? { voucherCode: vCode } : {}),
+                    });
                     if (seq !== paySeq) return;
                     payDraft = null;
                     payOrder = { ...data, productId: draftProductId, spec: draftSpec, prefill: input, password: input.password };
@@ -3333,6 +3753,10 @@
                 }
                 if (dl.action === 'portal') {
                     bukaModalPortal(dl.username, dl.mode);
+                    return;
+                }
+                if (dl.action === 'product' && dl.productId) {
+                    bayarProduk(dl.productId);
                     return;
                 }
             }

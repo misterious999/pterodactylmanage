@@ -142,15 +142,15 @@
         .pass-input-wrapper { position: relative; margin-bottom: 16px; }
         .pass-input-wrapper input { margin-bottom: 0; padding-right: 48px; text-align: left; }
         .btn-toggle-eye {
-            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+            position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
             background: none; border: none; cursor: pointer; color: var(--text-sub);
-            min-width: 36px; min-height: 36px; padding: 6px; display: flex; align-items: center; justify-content: center; border-radius: 6px;
+            min-width: 44px; min-height: 44px; padding: 6px; display: flex; align-items: center; justify-content: center; border-radius: 8px;
         }
         .btn-toggle-eye:hover { color: var(--primary); background: rgba(255, 255, 255, 0.08); }
         .btn-toggle-eye svg { width: 18px; height: 18px; fill: currentColor; }
         .btn-tool-pass {
             background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-color); color: var(--text-main);
-            font-size: 12px; font-weight: 700; padding: 8px 12px; min-height: 40px; border-radius: 8px;
+            font-size: 12px; font-weight: 700; padding: 8px 12px; min-height: 44px; border-radius: 8px;
             cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
         }
         .btn-tool-pass:hover { background: var(--primary-glow); border-color: var(--primary); color: #ffffff; }
@@ -726,7 +726,7 @@
         let delId = ""; 
         function hapusAkunWeb(id, n) { 
             delId = id; 
-            document.getElementById('teksKonfirmasi').innerHTML = `Hancurkan permanen akun untuk <b style="color:var(--danger);">${n}</b>?<br><br>Operasi ini akan menghapus akun login secara permanen beserta <b>SELURUH server dan user Pterodactyl</b> yang pernah dibuat oleh user tersebut!`; 
+            document.getElementById('teksKonfirmasi').innerHTML = `Hancurkan permanen akun untuk <b style="color:var(--danger);">${escapeHtml(n)}</b>?<br><br>Operasi ini akan menghapus akun login secara permanen beserta <b>SELURUH server dan user Pterodactyl</b> yang pernah dibuat oleh user tersebut!`; 
             document.getElementById('modalKonfirmasi').style.display = 'flex'; 
         }
         function tutupKonfirmasi(){ document.getElementById('modalKonfirmasi').style.display = 'none'; }
@@ -963,6 +963,31 @@
         }
 
         ambilDataWebUsers();
+        (function initPanelUsersNavTimer() {
+            const timerNav = document.getElementById('expiryTimerNav');
+            if (!timerNav || !currentUserId) return;
+            const roleLow = String(myRole || '').trim().toLowerCase();
+            if (roleLow === 'pemilik') {
+                timerNav.style.display = 'inline-flex';
+                timerNav.innerHTML = '<span class="timer-unlimited">∞ Unlimited</span>';
+                return;
+            }
+            database.ref('users/' + currentUserId + '/expiredAt').on('value', (snap) => {
+                const exp = Number(snap.val() || 0);
+                if (!exp) return;
+                timerNav.style.display = 'inline-flex';
+                const left = exp - Date.now();
+                if (left <= 0) {
+                    timerNav.classList.add('expired');
+                    timerNav.innerHTML = '<span class="timer-countdown" style="color:var(--danger);font-weight:800;">EXPIRED</span>';
+                    return;
+                }
+                const d = Math.floor(left / 86400000);
+                const h = Math.floor((left % 86400000) / 3600000);
+                timerNav.innerHTML = `<span class="timer-countdown">Sisa: ${d}h ${h}j</span>`;
+            });
+        })();
     </script>
+    <script defer src="motion-fx.js?v=2"></script>
 </body>
 </html>

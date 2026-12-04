@@ -1,5 +1,5 @@
 /* ZeroixDark PWA Service Worker */
-const CACHE_NAME = 'zeroixdark-v95';
+const CACHE_NAME = 'zeroixdark-v96';
 
 const PRECACHE_ASSETS = [
     '/manifest.json',
@@ -8,6 +8,8 @@ const PRECACHE_ASSETS = [
     '/default-product.svg',
     '/config.js?v=80',
     '/ui-confirm.js?v=79',
+    '/db-bridge.js?v=78',
+    '/api-services.js?v=78',
     '/page-loader.js?v=80',
     '/motion-fx.js?v=2',
     '/ptero-ui.css?v=9.7',
@@ -145,7 +147,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     // Gambar atau ikon lokal: Cache-first dengan refresh di latar
-    if (/\.(svg|png|ico|webp)$/i.test(p)) {
+    if (/\.(svg|png|jpe?g|ico|webp)$/i.test(p)) {
         event.respondWith(
             caches.match(req).then((cached) => {
                 const net = fetch(req).then((res) => {

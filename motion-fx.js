@@ -76,7 +76,7 @@
             '.zx-cmd-head i { color: #38bdf8; font-size: 18px; flex-shrink: 0; }',
             '.zx-cmd-input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #f1f5f9; font-family: inherit; font-size: 14.5px; font-weight: 500; min-height: 36px; }',
             '.zx-cmd-input::placeholder { color: #64748b; }',
-            '.zx-cmd-esc { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #94a3b8; background: #132038; border: 1px solid #1d2f4d; padding: 4px 8px; border-radius: 6px; cursor: pointer; min-height: 32px; }',
+            '.zx-cmd-esc { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #94a3b8; background: #132038; border: 1px solid #1d2f4d; padding: 6px 10px; border-radius: 8px; cursor: pointer; min-height: 44px; min-width: 44px; }',
             '.zx-cmd-list { max-height: min(56dvh, 380px); overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }',
             '.zx-cmd-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; min-height: 46px; padding: 10px 12px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #f1f5f9; font-family: inherit; cursor: pointer; text-decoration: none; transition: background-color 120ms ease, border-color 120ms ease; }',
             '.zx-cmd-item:hover, .zx-cmd-item.is-active { background: #132038; border-color: #2d4a78; }',
@@ -408,6 +408,19 @@
                 { icon: 'ri-file-text-line', title: 'Syarat & Ketentuan', sub: 'Aturan layanan, masa aktif & refund', tag: 'Legal', run: function () { window.location.href = '/syarat-ketentuan'; } },
                 { icon: 'ri-lock-2-line', title: 'Kebijakan Privasi', sub: 'Perlindungan data & enkripsi kredensial', tag: 'Legal', run: function () { window.location.href = '/privasi'; } }
             ];
+            try {
+                if (localStorage.getItem('fzb_token')) {
+                    var admRole = String(localStorage.getItem('role') || localStorage.getItem('panel_role') || '').trim().toLowerCase();
+                    items.unshift({ icon: 'ri-dashboard-3-line', title: 'Control Center Dashboard', sub: 'Ringkasan node, referral & manajemen', tag: 'Admin', run: function () { window.location.href = '/dashboard.html'; } });
+                    if (admRole === 'pemilik') {
+                        items.splice(1, 0,
+                            { icon: 'ri-bill-line', title: 'Manajemen Order & Invoice', sub: 'Pantau QRIS, export CSV & re-provision', tag: 'Admin', run: function () { window.location.href = '/manage_orders.html'; } },
+                            { icon: 'ri-store-3-line', title: 'Kelola Produk & Voucher', sub: 'Etalase produk, harga role & kode promo', tag: 'Admin', run: function () { window.location.href = '/manage_products.html'; } },
+                            { icon: 'ri-eye-line', title: 'Log Audit Sistem', sub: 'Riwayat aktivitas otorisasi panel', tag: 'Admin', run: function () { window.location.href = '/activity_logs.html'; } }
+                        );
+                    }
+                }
+            } catch {}
             if (typeof window.bukaModalRiwayat === 'function') {
                 items.unshift({ icon: 'ri-receipt-line', title: 'Buka Pesanan Saya', sub: 'Cek status QRIS atau ambil struk panel', tag: 'Aksi', run: function () { closePalette(); window.bukaModalRiwayat(); } });
             }

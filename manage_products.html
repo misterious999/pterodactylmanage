@@ -118,7 +118,8 @@
         table { width: 100%; border-collapse: collapse; margin-top: 10px; min-width: 700px; }
         th, td { text-align: left; padding: 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
         td { overflow-wrap: anywhere; }
-        td:first-child, td:last-child { white-space: nowrap; overflow-wrap: normal; }
+        td:first-child { white-space: nowrap; overflow-wrap: normal; }
+        td:last-child { white-space: normal; min-width: 200px; }
         th { color: var(--text-sub); font-weight: 700; background: #132038; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
         tbody tr:hover { background: rgba(56, 189, 248, 0.04); }
 
@@ -239,6 +240,78 @@
             </div>
         </div>
 
+        <div class="card" id="voucherCard">
+            <h2 style="color: var(--success); border-bottom-color: rgba(74, 222, 128, 0.3);">
+                <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:var(--success); width:18px;"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/></svg>
+                Kode Voucher &amp; Promo Checkout
+            </h2>
+            <p style="font-size: 12px; color: var(--text-sub); margin-top: -8px; margin-bottom: 16px; line-height: 1.5;">
+                Buat kode diskon otomatis untuk transaksi QRIS di Store (beli baru, perpanjang, atau upgrade RAM).
+            </p>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="vCode">Kode Voucher</label>
+                    <input type="text" id="vCode" placeholder="CONTOH: HEMAT10" maxlength="32" autocomplete="off" style="text-transform:uppercase;">
+                </div>
+                <div class="form-group">
+                    <label for="vType">Jenis Diskon</label>
+                    <select id="vType">
+                        <option value="percent">Persentase (%)</option>
+                        <option value="fixed">Potongan Nominal (Rp)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="vValue">Nilai Diskon (% atau Rp)</label>
+                    <input type="number" id="vValue" min="1" placeholder="10 atau 5000">
+                </div>
+                <div class="form-group">
+                    <label for="vMinAmount">Minimal Belanja (Rp, 0 = Bebas)</label>
+                    <input type="number" id="vMinAmount" min="0" value="0" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label for="vMaxDiscount">Maks Diskon (Rp, khusus %, 0 = Bebas)</label>
+                    <input type="number" id="vMaxDiscount" min="0" value="0" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label for="vMaxUses">Kuota Pemakaian (0 = Unlimited)</label>
+                    <input type="number" id="vMaxUses" min="0" value="0" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label for="vAppliesTo">Berlaku Untuk</label>
+                    <select id="vAppliesTo">
+                        <option value="all">Semua Transaksi</option>
+                        <option value="new">Pembelian Baru Saja</option>
+                        <option value="renew">Perpanjangan Saja</option>
+                        <option value="upgrade">Upgrade RAM Saja</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="vExpiresAt">Kedaluwarsa (Opsional)</label>
+                    <input type="date" id="vExpiresAt">
+                </div>
+            </div>
+            <button type="button" class="btn-save" style="width: auto; margin-bottom: 18px;" onclick="simpanVoucher()">
+                <svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px; fill:#051314;"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg> Simpan Kode Voucher
+            </button>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kode</th>
+                            <th>Diskon</th>
+                            <th>Cakupan &amp; Syarat</th>
+                            <th>Kuota</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="voucherTableBody">
+                        <tr><td colspan="6" class="table-loading-cell">Memuat daftar voucher...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <div class="card">
             <h2 id="formTitle">
                 <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:var(--primary); width:18px;"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
@@ -304,8 +377,8 @@
                     <div class="form-group full-width">
                         <label for="urlGambar">Media Produk (URL Gambar, Artwork Lokal, atau Upload via Worker)</label>
                         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 10px;">
-                            <input type="text" id="urlGambar" placeholder="Tempel URL gambar https://... atau /default-product.svg" autocomplete="off" style="flex:1; min-width:220px;">
-                            <button type="button" onclick="const u=document.getElementById('urlGambar'); u.value='/default-product.svg'; u.dispatchEvent(new Event('input'));" style="padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--primary-glow); color:var(--primary); font-size:12px; font-weight:700; cursor:pointer;">Pakai Artwork Lokal</button>
+                            <input type="text" id="urlGambar" placeholder="Tempel URL gambar https://... atau /default-product.svg" autocomplete="off" style="flex:1 1 200px; min-width:0;">
+                            <button type="button" onclick="const u=document.getElementById('urlGambar'); u.value='/default-product.svg'; u.dispatchEvent(new Event('input'));" style="min-height:44px; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--primary-glow); color:var(--primary); font-size:12px; font-weight:700; cursor:pointer;">Pakai Artwork Lokal</button>
                         </div>
                         <input type="file" id="fileGambar" aria-label="Upload file gambar produk" accept="image/*">
                         <div class="image-preview-container">
@@ -773,7 +846,7 @@
             Object.keys(data).forEach(key => {
                 const item = data[key];
                 const fallbackImg = `https://ui-avatars.com/api/?name=${encodeURIComponent(item.nama || 'P')}&background=1e3a5f&color=3b82f6`;
-                const imgDisplay = (item.gambar && /^https?:\/\//i.test(item.gambar)) ? item.gambar : fallbackImg;
+                const imgDisplay = (item.gambar && /^(https?:\/\/|\/)/i.test(item.gambar)) ? item.gambar : fallbackImg;
                 
                 const diskonBadge = item.diskon ? `<br><span style="display:inline-block; margin-top:5px; background: rgba(245, 158, 11, 0.2); color: #f59e0b; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight:bold;">${escapeHtml(item.diskon)}</span>` : '';
                 const isRoleProd = GlobalConfig.isRolePanelProduct(item);
@@ -792,9 +865,11 @@
                     <td><span class="kategori-badge">${kategoriTeks}</span>${panelBadge}</td>
                     <td><strong style="color:var(--success); font-size:14px;">${formatRupiah(item.harga)}</strong>${renewBadge}${diskonBadge}</td>
                     <td>
-                        <button class="btn-action btn-edit" onclick="editProduct('${safeKey}')">Modifikasi</button>
-                        <button class="btn-action btn-clone" onclick="cloneProduct('${safeKey}')">Duplikat</button>
-                        <button class="btn-action btn-delete" onclick="deleteProduct('${safeKey}')">Cabut</button>
+                        <div class="action-group">
+                            <button type="button" class="btn-action btn-edit" onclick="editProduct('${safeKey}')">Modifikasi</button>
+                            <button type="button" class="btn-action btn-clone" onclick="cloneProduct('${safeKey}')">Duplikat</button>
+                            <button type="button" class="btn-action btn-delete" onclick="deleteProduct('${safeKey}')">Cabut</button>
+                        </div>
                     </td>
                 `;
                 tableBody.appendChild(tr);
@@ -818,7 +893,7 @@
 
             try {
                 const urlInputVal = (document.getElementById('urlGambar')?.value || '').trim();
-                if (urlInputVal && /^https?:\/\//i.test(urlInputVal)) {
+                if (urlInputVal && (/^https?:\/\//i.test(urlInputVal) || /^\/[a-zA-Z0-9_.-]+/.test(urlInputVal))) {
                     finalImageUrl = urlInputVal;
                 } else if (fotoDataFinal && fotoDataFinal.startsWith('data:image')) {
                     btnSubmit.innerHTML = `${spinnerSvg} Mengunggah via Worker...`;
@@ -927,7 +1002,7 @@
                     togglePanelSpec();
                     
                     document.getElementById('fileGambar').value = '';
-                    document.getElementById('urlGambar').value = (data.gambar && /^https?:\/\//i.test(data.gambar)) ? data.gambar : '';
+                    document.getElementById('urlGambar').value = (data.gambar && (/^https?:\/\//i.test(data.gambar) || data.gambar.startsWith('/'))) ? data.gambar : '';
                     
                     const previewImg = document.getElementById('previewGambar');
                     const previewTeks = document.getElementById('previewTeks');
@@ -1026,6 +1101,115 @@
             btnSubmit.style.boxShadow = "none";
             btnCancelEdit.style.display = "none";
         }
+
+        // --- MANAJEMEN KODE VOUCHER & PROMO ---
+        const voucherRef = database.ref('store_vouchers');
+        let currentVouchersMap = {};
+
+        function renderVoucherTable() {
+            const tbody = document.getElementById('voucherTableBody');
+            if (!tbody) return;
+            const entries = Object.entries(currentVouchersMap || {}).sort((a, b) => Number(b[1]?.createdAt || 0) - Number(a[1]?.createdAt || 0));
+            if (!entries.length) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-sub);padding:24px;">Belum ada kode voucher promo.</td></tr>';
+                return;
+            }
+            const now = Date.now();
+            const scopeLabel = { all: 'Semua', new: 'Baru', renew: 'Perpanjang', upgrade: 'Upgrade' };
+            tbody.innerHTML = entries.map(([code, v]) => {
+                const isExpired = v.expiresAt && Number(v.expiresAt) > 0 && now > Number(v.expiresAt);
+                const isActive = v.active !== false && !isExpired;
+                const discText = v.type === 'fixed' ? formatRupiah(v.value) : `${v.value}%${v.maxDiscount > 0 ? ' (maks ' + formatRupiah(v.maxDiscount) + ')' : ''}`;
+                const used = parseInt(v.usedCount || 0, 10) || 0;
+                const max = parseInt(v.maxUses || 0, 10) || 0;
+                const quotaText = max > 0 ? `${used} / ${max}` : `${used} / ∞`;
+                const statusBadge = isExpired
+                    ? '<span class="kategori-badge" style="color:#f87171;border-color:rgba(248,113,113,0.4);background:rgba(248,113,113,0.12);">Kedaluwarsa</span>'
+                    : (isActive
+                        ? '<span class="kategori-badge" style="color:var(--success);border-color:rgba(74,222,128,0.4);background:rgba(74,222,128,0.12);">Aktif</span>'
+                        : '<span class="kategori-badge" style="color:var(--warning);border-color:rgba(251,191,36,0.4);background:rgba(251,191,36,0.12);">Nonaktif</span>');
+                const safeCode = escapeHtml(code);
+                return `<tr>
+                    <td><strong class="mono" style="color:var(--primary);">${safeCode}</strong></td>
+                    <td class="mono">${escapeHtml(discText)}</td>
+                    <td><span style="font-size:12px;">${escapeHtml(scopeLabel[v.appliesTo] || 'Semua')} · Min ${formatRupiah(v.minAmount || 0)}</span></td>
+                    <td class="mono">${quotaText}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <div class="action-group">
+                            <button type="button" class="btn-action btn-edit" onclick="toggleVoucherActive('${safeCode}')">${v.active !== false ? 'Matikan' : 'Aktifkan'}</button>
+                            <button type="button" class="btn-action btn-delete" onclick="hapusVoucher('${safeCode}')">Hapus</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        voucherRef.on('value', (snap) => {
+            currentVouchersMap = snap.val() || {};
+            renderVoucherTable();
+        });
+
+        window.simpanVoucher = async function() {
+            const code = String(document.getElementById('vCode')?.value || '').trim().toUpperCase();
+            const type = document.getElementById('vType')?.value === 'fixed' ? 'fixed' : 'percent';
+            const value = parseInt(document.getElementById('vValue')?.value || '0', 10);
+            const minAmount = parseInt(document.getElementById('vMinAmount')?.value || '0', 10) || 0;
+            const maxDiscount = parseInt(document.getElementById('vMaxDiscount')?.value || '0', 10) || 0;
+            const maxUses = parseInt(document.getElementById('vMaxUses')?.value || '0', 10) || 0;
+            const appliesTo = document.getElementById('vAppliesTo')?.value || 'all';
+            const expDateStr = document.getElementById('vExpiresAt')?.value || '';
+            const expiresAt = expDateStr ? new Date(expDateStr + 'T23:59:59+07:00').getTime() : 0;
+
+            if (!/^[A-Z0-9_-]{2,32}$/.test(code)) {
+                openSysModal('error', 'KODE TIDAK VALID', 'Kode voucher wajib 2–32 karakter huruf besar, angka, strip (-), atau underscore (_).');
+                return;
+            }
+            if (!(value > 0) || (type === 'percent' && value > 95)) {
+                openSysModal('error', 'NILAI TIDAK VALID', type === 'percent' ? 'Diskon persentase harus antara 1% hingga 95%.' : 'Nominal potongan harus lebih dari Rp 0.');
+                return;
+            }
+            const existing = currentVouchersMap[code] || {};
+            const payload = {
+                code, type, value, minAmount, maxDiscount, maxUses, appliesTo,
+                expiresAt: Number.isFinite(expiresAt) ? expiresAt : 0,
+                active: true,
+                usedCount: parseInt(existing.usedCount || 0, 10) || 0,
+                createdAt: existing.createdAt || Date.now(),
+                updatedAt: Date.now(),
+            };
+            try {
+                await voucherRef.child(code).set(payload);
+                document.getElementById('vCode').value = '';
+                document.getElementById('vValue').value = '';
+                openSysModal('success', 'VOUCHER TERSIMPAN', `Kode promo <b>${escapeHtml(code)}</b> berhasil disimpan dan siap dipakai di Store.`);
+            } catch (err) {
+                openSysModal('error', 'GAGAL MENYIMPAN', err.message || 'Gagal menyimpan voucher.');
+            }
+        };
+
+        window.toggleVoucherActive = async function(code) {
+            const cur = currentVouchersMap[code];
+            if (!cur) return;
+            try {
+                await voucherRef.child(code).update({ active: cur.active === false, updatedAt: Date.now() });
+                if (window.ZeroixToast) ZeroixToast(`Voucher ${code} ${cur.active === false ? 'diaktifkan' : 'dinonaktifkan'}.`, 'success');
+            } catch (err) {
+                openSysModal('error', 'GAGAL', err.message);
+            }
+        };
+
+        window.hapusVoucher = function(code) {
+            openSysModal('confirm', 'HAPUS VOUCHER', `Hapus permanen kode voucher <b>${escapeHtml(code)}</b>?`, async () => {
+                try {
+                    await voucherRef.child(code).remove();
+                    openSysModal('success', 'VOUCHER DIHAPUS', `Kode ${escapeHtml(code)} telah dihapus.`);
+                } catch (err) {
+                    openSysModal('error', 'GAGAL', err.message);
+                }
+            });
+        };
     </script>
+    <script defer src="motion-fx.js?v=2"></script>
 </body>
 </html>

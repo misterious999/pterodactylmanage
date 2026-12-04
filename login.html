@@ -163,8 +163,9 @@
         }
         .input-group label i { color: var(--accent); font-size: 14px; }
         .forgot-link {
-            font-size: 12px; font-weight: 600; color: var(--accent);
-            background: none; border: none; padding: 4px 2px; cursor: pointer; font-family: inherit;
+            font-size: 12px; font-weight: 600; color: var(--accent); min-height: 44px;
+            background: none; border: none; padding: 6px 4px; cursor: pointer; font-family: inherit;
+            display: inline-flex; align-items: center;
         }
         .forgot-link:hover { text-decoration: underline; }
 
@@ -180,9 +181,9 @@
         .password-wrapper { position: relative; display: flex; align-items: center; }
         .password-wrapper input { padding-right: 48px; }
         .btn-eye {
-            position: absolute; right: 4px;
-            min-width: 38px; min-height: 38px;
-            background: none; border: none; border-radius: 6px;
+            position: absolute; right: 2px;
+            min-width: 44px; min-height: 44px;
+            background: none; border: none; border-radius: 8px;
             cursor: pointer; color: var(--muted);
             display: flex; align-items: center; justify-content: center;
             font-size: 18px;
@@ -223,8 +224,8 @@
         }
         .login-footer-info a { color: var(--accent); text-decoration: none; font-weight: 600; }
         .login-footer-info a:hover { text-decoration: underline; }
-        .footer-sub-links { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 12px; }
-        .footer-sub-links a { color: var(--muted); font-weight: 500; }
+        .footer-sub-links { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; font-size: 12px; }
+        .footer-sub-links a { color: var(--muted); font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; }
         .footer-sub-links a:hover { color: var(--accent); }
 
         .system-modal-overlay {

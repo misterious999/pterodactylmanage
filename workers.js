@@ -480,7 +480,8 @@ async function authorizeDbWrite(rel, method, body, sess, env) {
         if (method === 'DELETE') return seg.length === 1 ? (isPemilik ? { ok: true, body: undefined } : { error: 'Mengosongkan semua notifikasi hanya oleh pemilik.', status: 403 }) : { ok: true, body: undefined };
         return isPemilik ? { ok: true, body } : { error: 'Hanya pemilik yang boleh mengatur notifikasi.', status: 403 };
     }
-    if (top === 'store_products' || top === 'store_settings') return isPemilik ? { ok: true, body } : { error: 'Hanya pemilik yang boleh mengatur toko.', status: 403 };
+    if (top === 'store_products' || top === 'store_settings' || top === 'store_vouchers') return isPemilik ? { ok: true, body } : { error: 'Hanya pemilik yang boleh mengatur toko & voucher.', status: 403 };
+    if (top === 'referrals' || top === 'referrals_by_user') return isPemilik ? { ok: true, body } : { error: 'Hanya pemilik yang boleh memperbarui data referral.', status: 403 };
     if (top === 'store_stats') return isPemilik ? { ok: true, body } : { error: 'Statistik dikunci.', status: 403 };
     if (PTERO_BOOKKEEPING_NODES.has(top)) {
         return sess.r === 'demo' ? { error: 'Sesi Demo tidak memiliki otorisasi modifikasi.', status: 403 } : { ok: true, body };
@@ -504,8 +505,8 @@ async function handleDb(pathname, request, env, cors) {
             const sess = await verifySession(env, request);
             if (!sess) return reply('Sesi berakhir, silakan login.', 401, cors);
             const sessRole = String(sess.r || '').toLowerCase();
-            if (node === 'referrals' && sessRole !== 'pemilik') {
-                return reply('Hanya pemilik yang dapat membaca seluruh data referral.', 403, cors);
+            if ((node === 'referrals' || node === 'store_orders' || node === 'store_vouchers') && sessRole !== 'pemilik') {
+                return reply('Akses data ini hanya untuk pemilik.', 403, cors);
             }
             if (node === 'referrals_by_user') {
                 const segUid = rel.split('/')[1] || '';
@@ -615,6 +616,9 @@ async function coreGateway(request, env, origin, cors) {
         }
         if (pathname === '/admin/upload-image' && request.method === 'POST') {
             return handleAdminImageUpload(request, env, cors);
+        }
+        if (pathname === '/admin/order-action' && request.method === 'POST') {
+            return handleAdminOrderAction(request, env, cors);
         }
         if (pathname.startsWith('/pay/')) {
             return handlePayment(pathname, request, env, cors);
@@ -1388,6 +1392,158 @@ async function handleAdminImageUpload(request, env, cors) {
     return jsonHttp({ ok: true, url: json.data.url }, 200, cors);
 }
 
+async function evaluateVoucher(env, rawCode, { baseAmount, productId = '', orderType = 'new' } = {}) {
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (!code) return null;
+    if (!/^[A-Z0-9_-]{2,32}$/.test(code)) {
+        throw new PayError('Format kode voucher tidak valid (gunakan huruf/angka, 2-32 karakter).', 400);
+    }
+    const v = await firebaseRest(env, `store_vouchers/${encodeURIComponent(code)}`).catch(() => null);
+    if (!v || v.active === false) {
+        throw new PayError(`Kode voucher "${code}" tidak ditemukan atau sudah tidak aktif.`, 404);
+    }
+    const now = Date.now();
+    if (v.expiresAt && Number(v.expiresAt) > 0 && now > Number(v.expiresAt)) {
+        throw new PayError(`Kode voucher "${code}" sudah kedaluwarsa.`, 400);
+    }
+    const maxUses = parseInt(v.maxUses || 0, 10) || 0;
+    const usedCount = parseInt(v.usedCount || 0, 10) || 0;
+    if (maxUses > 0 && usedCount >= maxUses) {
+        throw new PayError(`Kuota kode voucher "${code}" sudah habis.`, 400);
+    }
+    const appliesTo = String(v.appliesTo || 'all').toLowerCase();
+    if (appliesTo !== 'all' && appliesTo !== String(orderType || 'new').toLowerCase()) {
+        throw new PayError(`Voucher "${code}" hanya berlaku untuk transaksi ${appliesTo.toUpperCase()}.`, 400);
+    }
+    if (v.productIds && Array.isArray(v.productIds) && v.productIds.length > 0 && productId && !v.productIds.includes(productId)) {
+        throw new PayError(`Voucher "${code}" tidak berlaku untuk produk ini.`, 400);
+    }
+    const base = Number(baseAmount || 0);
+    const minAmt = parseInt(v.minAmount || 0, 10) || 0;
+    if (minAmt > 0 && base < minAmt) {
+        throw new PayError(`Minimal pembelian untuk voucher "${code}" adalah ${formatRpWorker(minAmt)}.`, 400);
+    }
+    if (base <= 1000) {
+        throw new PayError('Nominal pesanan sudah mencapai batas minimum transaksi QRIS (Rp 1.000).', 400);
+    }
+    const type = String(v.type || 'percent').toLowerCase() === 'fixed' ? 'fixed' : 'percent';
+    const val = Number(v.value || 0);
+    if (!(val > 0)) {
+        throw new PayError(`Konfigurasi nominal voucher "${code}" tidak valid.`, 400);
+    }
+    let discount = type === 'percent'
+        ? Math.round((base * Math.min(100, val)) / 100)
+        : Math.round(val);
+    const maxDisc = parseInt(v.maxDiscount || 0, 10) || 0;
+    if (type === 'percent' && maxDisc > 0) {
+        discount = Math.min(discount, maxDisc);
+    }
+    discount = Math.max(0, Math.min(discount, base - 1000));
+    if (discount <= 0) {
+        throw new PayError(`Voucher "${code}" tidak memberikan potongan pada nominal ini.`, 400);
+    }
+    return {
+        code,
+        type,
+        value: val,
+        discount,
+        baseAmount: base,
+        finalAmount: base - discount,
+        label: type === 'percent' ? `Diskon ${Math.min(100, val)}%` : `Potongan ${formatRpWorker(discount)}`,
+    };
+}
+
+async function markVoucherUsedIfNeeded(env, nexId, order) {
+    const code = String(order?.voucherCode || '').trim().toUpperCase();
+    if (!code || order?.voucherCounted) return;
+    const v = await firebaseRest(env, `store_vouchers/${encodeURIComponent(code)}`).catch(() => null);
+    if (!v) return;
+    const nextUsed = (parseInt(v.usedCount || 0, 10) || 0) + 1;
+    await firebaseRest(env, '', 'PATCH', {
+        [`store_vouchers/${code}/usedCount`]: nextUsed,
+        [`store_vouchers/${code}/lastUsedAt`]: Date.now(),
+        [`store_orders/${nexId}/voucherCounted`]: true,
+    }).catch(() => {});
+}
+
+function extractPhoneFromEmail(email) {
+    const local = String(email || '').trim().split('@')[0] || '';
+    const base = local.split('+')[0] || '';
+    const digits = normalizePhoneDigits(base);
+    return digits.length >= 9 ? digits : '';
+}
+
+async function handleAdminOrderAction(request, env, cors) {
+    const sess = await verifySession(env, request);
+    if (!sess) return reply('Sesi berakhir, silakan login.', 401, cors);
+    if (String(sess.r || '').toLowerCase() !== 'pemilik') {
+        return reply('Hanya pemilik yang dapat mengelola order.', 403, cors);
+    }
+    let input;
+    try { input = await request.json(); } catch { return reply('Invalid JSON', 400, cors); }
+    const nexId = String(input.orderId || input.id || '').trim();
+    const action = String(input.action || '').trim().toLowerCase();
+    if (!ORDER_ID_RE.test(nexId)) return reply('ID order tidak valid.', 400, cors);
+    const order = await firebaseRest(env, `store_orders/${nexId}`);
+    if (!order) return reply('Order tidak ditemukan.', 404, cors);
+
+    if (action === 'sync') {
+        if (!getPayKey(env)) return reply('Payment key JagoBayar belum dikonfigurasi.', 500, cors);
+        const live = await payApi(env, `/orders/${encodeURIComponent(nexId)}`, undefined, 'GET', Boolean(order.test));
+        const nextStatus = payStatus(live) || order.status;
+        const patch = { status: nextStatus, updatedAt: Date.now() };
+        if (live?.receipt_url) patch.receipt_url = live.receipt_url;
+        if (live?.issuer) patch.issuer = live.issuer;
+        if (live?.paid_by) patch.paid_by = live.paid_by;
+        if (live?.transaction_id) patch.transaction_id = live.transaction_id;
+        if (live?.paid_at) patch.paid_at = live.paid_at;
+        await firebaseRest(env, `store_orders/${nexId}`, 'PATCH', patch);
+        if (PAID_STATUSES.includes(nextStatus)) {
+            await markVoucherUsedIfNeeded(env, nexId, order);
+        }
+        return jsonHttp({ ok: true, status: nextStatus, order: { ...order, ...patch } }, 200, cors);
+    }
+
+    if (action === 'reprovision') {
+        if (order.provision?.status === 'done') {
+            return jsonHttp({ ok: true, message: 'Order ini sudah selesai di-provision.', provision: order.provision }, 200, cors);
+        }
+        try {
+            let res;
+            if (order.orderType === 'renew') {
+                res = await applyRenewalOrder(env, nexId, order);
+            } else if (order.orderType === 'upgrade') {
+                res = await applyUpgradeOrder(env, nexId, order);
+            } else {
+                res = await provisionPanel(env, nexId, order, input.provisionInput || {});
+            }
+            return jsonHttp({ ok: true, message: 'Provisioning berhasil diproses ulang.', provision: res }, 200, cors);
+        } catch (err) {
+            return reply(err.message || 'Gagal memproses ulang order.', err.status || 502, cors);
+        }
+    }
+
+    if (action === 'mark_done') {
+        const note = String(input.note || 'Diselesaikan manual oleh Admin').trim().slice(0, 300);
+        const now = Date.now();
+        const prov = {
+            status: 'done',
+            kind: 'manual',
+            note,
+            updatedBy: sess.u || 'Admin',
+            createdAt: now,
+        };
+        await firebaseRest(env, '', 'PATCH', {
+            [`store_orders/${nexId}/provision`]: prov,
+            [`store_orders/${nexId}/updatedAt`]: now,
+            [`activity_logs/ord_${now}`]: { uid: sess.uid, username: sess.u, role: sess.r, action: `Menandai order ${order.invoice || nexId} selesai manual (${note}).`, timestamp: now },
+        });
+        return jsonHttp({ ok: true, provision: prov }, 200, cors);
+    }
+
+    return reply('Aksi order tidak dikenal.', 400, cors);
+}
+
 async function getStoreSettings(env) {
     return (await firebaseRest(env, 'store_settings').catch(() => null)) || {};
 }
@@ -1491,7 +1647,7 @@ async function creditReferralCommission(env, nexId, order, buyerUsername = '') {
     const pct = Math.min(50, Math.max(0, Number.isFinite(Number(rawPct)) && rawPct !== undefined && rawPct !== '' ? Number(rawPct) : 5));
     if (pct <= 0) return null;
 
-    const baseAmt = Number(order.baseAmount ?? order.amount ?? 0);
+    const baseAmt = Math.max(0, Number(order.baseAmount ?? order.amount ?? 0) - Number(order.discountAmount || 0));
     if (!(baseAmt > 0)) return null;
     const commission = Math.round((baseAmt * pct) / 100);
     if (commission <= 0) return null;
@@ -1547,6 +1703,7 @@ async function findRenewTarget(env, targetType, mode, username) {
             uid,
             username: u.username,
             role: u.role,
+            phone: normalizePhoneDigits(u.phone),
             currentExpiredAt: saneTs(u.expiredAt),
         };
     }
@@ -1556,17 +1713,31 @@ async function findRenewTarget(env, targetType, mode, username) {
     const apiKey = env[panel.key];
     if (!apiKey) throw new PayError('Panel API key not configured in Worker', 500);
     const ptero = pteroClient(panel, apiKey);
-    const res = await ptero(`/users?filter[username]=${encodeURIComponent(cleanUser)}`);
+    const res = await ptero(`/users?filter[username]=${encodeURIComponent(cleanUser)}&include=servers`);
     const match = (res?.data || []).find(u => String(u.attributes?.username || '').trim().toLowerCase() === cleanUser);
     if (!match) throw new PayError(`User "${cleanUser}" tidak ditemukan di panel ${mode}.`, 404);
     const pteroUserId = match.attributes.id;
     const domainKey = panel.host.replace(/\./g, '_');
     const expRec = await firebaseRest(env, `ptero_users_expired/${domainKey}/${pteroUserId}`).catch(() => null);
+    const servers = (match.attributes?.relationships?.servers?.data || []).map(s => ({
+        id: s.attributes.id,
+        name: s.attributes.name || `Server #${s.attributes.id}`,
+        ram: Number(s.attributes.limits?.memory ?? 0),
+        disk: Number(s.attributes.limits?.disk ?? 0),
+        cpu: Number(s.attributes.limits?.cpu ?? 0),
+    }));
+    const hasUnlimited = servers.some(s => s.ram === 0);
+    const maxRam = hasUnlimited ? 0 : servers.reduce((m, s) => Math.max(m, s.ram), 0);
     return {
         targetType: 'panel',
         mode,
         pteroUserId,
         username: match.attributes.username,
+        email: match.attributes.email || '',
+        phone: extractPhoneFromEmail(match.attributes.email),
+        servers,
+        hasServers: servers.length > 0,
+        maxRam,
         currentExpiredAt: saneTs(expRec?.expiredAt),
     };
 }
@@ -1637,6 +1808,7 @@ async function handlePayment(pathname, request, env, cors) {
                 if (data.paid_at) patch.paid_at = data.paid_at;
                 await firebaseRest(env, `store_orders/${orderId}`, 'PATCH', patch);
                 if (!PAID_STATUSES.includes(curStatus) && PAID_STATUSES.includes(nextStatus)) {
+                    await markVoucherUsedIfNeeded(env, orderId, existing);
                     await sendTelegramOwnerAlert(env,
                         `💰 <b>QRIS LUNAS (Webhook)</b>\n` +
                         `• Produk: <b>${escapeHtmlTg(existing.productName || '-')}</b>\n` +
@@ -1685,6 +1857,30 @@ async function handlePayment(pathname, request, env, cors) {
             return ok200(res);
         }
 
+        // ---------- CEK KODE VOUCHER / PROMO ----------
+        if (pathname === '/pay/voucher-check') {
+            const productId = String(input.productId || '').trim();
+            const orderType = String(input.orderType || 'new').trim().toLowerCase();
+            let baseAmount = parseInt(input.amount, 10) || 0;
+            if (productId && /^[A-Za-z0-9_-]{1,128}$/.test(productId)) {
+                const product = await firebaseRest(env, `store_products/${productId}`).catch(() => null);
+                if (product && parseInt(product.harga, 10) > 0 && !(baseAmount > 0 && orderType === 'upgrade')) {
+                    baseAmount = parseInt(product.harga, 10);
+                    if (orderType === 'renew' && isRolePanelProduct(product)) {
+                        const roleRenewMap = await firebaseRest(env, 'store_settings/roleRenewPrices').catch(() => null);
+                        const customMap = parseInt(roleRenewMap?.[productId], 10);
+                        const customField = parseInt(product?.hargaPerpanjang ?? product?.renewPrice, 10);
+                        if (Number.isFinite(customMap) && customMap > 0) baseAmount = customMap;
+                        else if (Number.isFinite(customField) && customField > 0) baseAmount = customField;
+                    }
+                }
+            }
+            if (!(baseAmount > 0)) return reply('Nominal dasar pesanan tidak valid.', 400, cors);
+            const vRes = await evaluateVoucher(env, input.code || input.voucherCode, { baseAmount, productId, orderType });
+            if (!vRes) return reply('Masukkan kode voucher terlebih dahulu.', 400, cors);
+            return ok200({ valid: true, ...vRes });
+        }
+
         // ---------- SELF-SERVICE UPGRADE SPESIFIKASI SERVER ----------
         if (pathname === '/pay/upgrade-check') {
             const mode = String(input.mode || 'public').trim().toLowerCase();
@@ -1707,7 +1903,12 @@ async function handlePayment(pathname, request, env, cors) {
             const opt = srv.upgradeOptions.find(o => o.productId === targetProductId);
             if (!opt) return reply('Paket upgrade tersebut tidak tersedia untuk kapasitas server saat ini.', 400, cors);
 
-            const amount = Number(opt.upgradePrice);
+            const baseAmount = Number(opt.upgradePrice);
+            if (!(baseAmount >= 1000)) return reply('Nominal upgrade tidak memenuhi batas minimal transaksi.', 400, cors);
+            const voucher = input.voucherCode
+                ? await evaluateVoucher(env, input.voucherCode, { baseAmount, productId: targetProductId, orderType: 'upgrade' })
+                : null;
+            const amount = voucher ? voucher.finalAmount : baseAmount;
             if (!(amount >= 1000)) return reply('Nominal upgrade tidak memenuhi batas minimal transaksi.', 400, cors);
 
             const refObj = await resolveReferrer(env, input.referralCode, info.username);
@@ -1734,7 +1935,9 @@ async function handlePayment(pathname, request, env, cors) {
                 orderType: 'upgrade',
                 productId: targetProductId,
                 productName: `Upgrade: ${srv.name} → ${opt.productName}`,
-                baseAmount: amount,
+                baseAmount,
+                discountAmount: voucher ? voucher.discount : 0,
+                ...(voucher ? { voucherCode: voucher.code } : {}),
                 amount: chargeAmount,
                 total: chargeAmount,
                 unique_code: uniqueCode,
@@ -1751,6 +1954,7 @@ async function handlePayment(pathname, request, env, cors) {
                     mode,
                     username: info.username,
                     pteroUserId: info.pteroUserId,
+                    phone: info.phone || '',
                     serverId,
                     serverName: srv.name,
                     fromRam: srv.memory,
@@ -1769,7 +1973,9 @@ async function handlePayment(pathname, request, env, cors) {
                 id: nexId,
                 invoice: order.invoice,
                 productName: order.productName,
-                baseAmount: amount,
+                baseAmount,
+                discountAmount: voucher ? voucher.discount : 0,
+                voucherCode: voucher ? voucher.code : null,
                 amount: chargeAmount,
                 total: chargeAmount,
                 unique_code: uniqueCode,
@@ -1794,6 +2000,10 @@ async function handlePayment(pathname, request, env, cors) {
                 targetType: target.targetType,
                 mode: target.mode,
                 username: target.username,
+                role: target.role || null,
+                servers: target.servers || [],
+                hasServers: Boolean(target.hasServers),
+                maxRam: Number(target.maxRam || 0),
                 currentExpiredAt: target.currentExpiredAt,
                 isGracePeriod: !!(target.currentExpiredAt && target.currentExpiredAt <= now && target.currentExpiredAt + GRACE_MS > now),
             });
@@ -1808,21 +2018,41 @@ async function handlePayment(pathname, request, env, cors) {
             if (!product || !(buyAmount > 0)) return reply('Produk tidak ditemukan', 404, cors);
 
             const spec = jenisProduk(product);
-            let amount = buyAmount;
+            let baseAmount = buyAmount;
             if (isRolePanelProduct(product)) {
                 const roleRenewMap = await firebaseRest(env, 'store_settings/roleRenewPrices').catch(() => null);
                 const customMap = parseInt(roleRenewMap?.[productId], 10);
                 const customField = parseInt(product?.hargaPerpanjang ?? product?.renewPrice, 10);
                 if (Number.isFinite(customMap) && customMap > 0) {
-                    amount = customMap;
+                    baseAmount = customMap;
                 } else if (Number.isFinite(customField) && customField > 0) {
-                    amount = customField;
+                    baseAmount = customField;
                 }
             }
 
             const targetType = spec?.type === 'role' ? 'role' : 'panel';
             const mode = targetType === 'role' ? 'website' : (spec?.mode || String(input.mode || 'private'));
             const target = await findRenewTarget(env, targetType, mode, input.username);
+            if (targetType === 'role') {
+                const targetRole = String(target.role || '').toLowerCase();
+                if (spec?.role && targetRole && spec.role !== targetRole) {
+                    return reply(`Paket "${product.nama}" tidak cocok dengan role akun (${target.role}). Pilih paket perpanjangan yang sesuai.`, 400, cors);
+                }
+            } else if (target.hasServers) {
+                const prodRam = parseInt(spec?.ram ?? 0, 10) || 0;
+                if (target.maxRam === 0 && prodRam !== 0) {
+                    return reply(`Server Anda berkapasitas Unlimited, sehingga wajib memperpanjang menggunakan paket Unlimited pada panel ${mode}.`, 400, cors);
+                }
+                if (target.maxRam > 0 && prodRam !== 0 && prodRam < target.maxRam) {
+                    const needGb = Math.round(target.maxRam / 1024);
+                    return reply(`Server Anda memakai kapasitas ${needGb} GB RAM. Pilih paket perpanjangan minimal ${needGb} GB pada panel ${mode}.`, 400, cors);
+                }
+            }
+
+            const voucher = input.voucherCode
+                ? await evaluateVoucher(env, input.voucherCode, { baseAmount, productId, orderType: 'renew' })
+                : null;
+            const amount = voucher ? voucher.finalAmount : baseAmount;
             const refObj = await resolveReferrer(env, input.referralCode, target.username);
 
             const sandbox = isSandboxMode(env);
@@ -1848,7 +2078,9 @@ async function handlePayment(pathname, request, env, cors) {
                 orderType: 'renew',
                 productId,
                 productName: `Perpanjang: ${product.nama || '-'}`,
-                baseAmount: amount,
+                baseAmount,
+                discountAmount: voucher ? voucher.discount : 0,
+                ...(voucher ? { voucherCode: voucher.code } : {}),
                 amount: chargeAmount,
                 total: chargeAmount,
                 unique_code: uniqueCode,
@@ -1867,6 +2099,7 @@ async function handlePayment(pathname, request, env, cors) {
                     username: target.username,
                     uid: target.uid || null,
                     pteroUserId: target.pteroUserId || null,
+                    phone: target.phone || '',
                 },
                 sig: await signOrder(env, nexId, productId, chargeAmount, renewTag, isTestOrder),
             };
@@ -1877,7 +2110,9 @@ async function handlePayment(pathname, request, env, cors) {
                 id: nexId,
                 invoice: order.invoice,
                 productName: order.productName,
-                baseAmount: amount,
+                baseAmount,
+                discountAmount: voucher ? voucher.discount : 0,
+                voucherCode: voucher ? voucher.code : null,
                 amount: chargeAmount,
                 total: chargeAmount,
                 unique_code: uniqueCode,
@@ -1928,7 +2163,18 @@ async function handlePayment(pathname, request, env, cors) {
             const settings = await getStoreSettings(env);
             const instantUnlock = Boolean(settings?.instantUnlock);
             if (prov && prov.status === 'done') {
-                const provPhone = normalizePhoneDigits(prov.phone);
+                let provPhone = normalizePhoneDigits(
+                    prov.phone || order.phone || order.renewTarget?.phone || order.upgradeTarget?.phone
+                );
+                if (!provPhone && (order.orderType === 'renew' || order.orderType === 'upgrade')) {
+                    const targetMeta = order.renewTarget || order.upgradeTarget;
+                    if (targetMeta?.username) {
+                        const tType = targetMeta.targetType === 'role' ? 'role' : 'panel';
+                        const tMode = tType === 'role' ? 'website' : (targetMeta.mode || 'public');
+                        const resolved = await findRenewTarget(env, tType, tMode, targetMeta.username).catch(() => null);
+                        provPhone = normalizePhoneDigits(resolved?.phone);
+                    }
+                }
                 if (!phone || !provPhone || phone !== provPhone) {
                     return reply('Nomor WhatsApp tidak cocok dengan data pesanan ini.', 403, cors);
                 }
@@ -1982,8 +2228,13 @@ async function handlePayment(pathname, request, env, cors) {
             const productId = String(input.productId || '');
             if (!/^[A-Za-z0-9_-]{1,128}$/.test(productId)) return reply('Produk tidak valid', 400, cors);
             const product = await firebaseRest(env, `store_products/${productId}`);
-            const amount = parseInt(product?.harga, 10);
-            if (!product || !(amount > 0)) return reply('Produk tidak ditemukan', 404, cors);
+            const baseAmount = parseInt(product?.harga, 10);
+            if (!product || !(baseAmount > 0)) return reply('Produk tidak ditemukan', 404, cors);
+
+            const voucher = input.voucherCode
+                ? await evaluateVoucher(env, input.voucherCode, { baseAmount, productId, orderType: 'new' })
+                : null;
+            const amount = voucher ? voucher.finalAmount : baseAmount;
 
             // Validasi data panel & cek username + kapasitas node sebelum membuat tagihan QRIS
             const spec = jenisProduk(product);
@@ -2061,7 +2312,9 @@ async function handlePayment(pathname, request, env, cors) {
             const order = {
                 productId,
                 productName: product.nama || '-',
-                baseAmount: amount,
+                baseAmount,
+                discountAmount: voucher ? voucher.discount : 0,
+                ...(voucher ? { voucherCode: voucher.code } : {}),
                 amount: chargeAmount,
                 total: chargeAmount,
                 unique_code: uniqueCode,
@@ -2085,7 +2338,9 @@ async function handlePayment(pathname, request, env, cors) {
                 id: nexId,
                 invoice: order.invoice,
                 productName: order.productName,
-                baseAmount: amount,
+                baseAmount,
+                discountAmount: voucher ? voucher.discount : 0,
+                voucherCode: voucher ? voucher.code : null,
                 amount: chargeAmount,
                 total: chargeAmount,
                 unique_code: uniqueCode,
@@ -2158,6 +2413,9 @@ async function handlePayment(pathname, request, env, cors) {
             if (data.transaction_id) patch.transaction_id = data.transaction_id;
             if (data.paid_at) patch.paid_at = data.paid_at;
             await firebaseRest(env, `store_orders/${nexId}`, 'PATCH', patch);
+            if (PAID_STATUSES.includes(status)) {
+                await markVoucherUsedIfNeeded(env, nexId, order);
+            }
             return ok200({
                 nexpay_transaction_id: nexId,
                 id: nexId,
@@ -2214,6 +2472,9 @@ async function handlePayment(pathname, request, env, cors) {
             if (data.transaction_id) patch.transaction_id = data.transaction_id;
             if (data.paid_at) patch.paid_at = data.paid_at;
             await firebaseRest(env, `store_orders/${nexId}`, 'PATCH', patch);
+            if (PAID_STATUSES.includes(status)) {
+                await markVoucherUsedIfNeeded(env, nexId, order);
+            }
         }
         const settings = await getStoreSettings(env);
         const instantUnlock = Boolean(settings?.instantUnlock);
@@ -2249,7 +2510,7 @@ const PANEL_AUTHOR = 'admin';
 const DEPLOY = { locationId: 1, nestId: 5 }; // sama dengan GlobalConfig.getDefaultDeploy()
 const EGG_IMAGES = { 15: 'ghcr.io/parkervcp/yolks:nodejs_20', 20: 'ghcr.io/parkervcp/yolks:python_3.9' };
 // Sama persis dengan startup di manage_ptero_users.html
-const STARTUP = "if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == \"1\" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi; if [[ ! -z${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then vars=$(echo${CUSTOM_ENVIRONMENT_VARIABLES} | tr \";\" \"\\n\"); for line in $vars; do export$line; done fi; /usr/local/bin/${CMD_RUN};";
+const STARTUP = "if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == \"1\" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi; if [[ ! -z ${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then vars=$(echo ${CUSTOM_ENVIRONMENT_VARIABLES} | tr \";\" \"\\n\"); for line in $vars; do export $line; done fi; /usr/local/bin/${CMD_RUN};";
 const PROVISION_LOCK_MS = 3 * 60 * 1000; // kunci "processing" dianggap macet setelah 3 menit
 const WEB_LOGIN_URL = 'https://zeroixdarkmarket.web.id/login';
 
@@ -2284,6 +2545,7 @@ async function applyRenewalOrder(env, nexId, order) {
                 kind: 'renew_role',
                 username: target.username,
                 role: target.role,
+                phone: target.phone || rt.phone || '',
                 loginUrl: WEB_LOGIN_URL,
                 receiptUrl,
                 createdAt: now,
@@ -2307,6 +2569,7 @@ async function applyRenewalOrder(env, nexId, order) {
             if (pay.transaction_id) patch[`store_orders/${nexId}/transaction_id`] = pay.transaction_id;
             if (pay.paid_at) patch[`store_orders/${nexId}/paid_at`] = pay.paid_at;
             await firebaseRest(env, '', 'PATCH', patch);
+            await markVoucherUsedIfNeeded(env, nexId, order);
             await creditReferralCommission(env, nexId, order, target.username);
             await sendTelegramOwnerAlert(env,
                 `🔄 <b>PERPANJANGAN ROLE WEB</b>\n` +
@@ -2355,6 +2618,7 @@ async function applyRenewalOrder(env, nexId, order) {
             kind: 'renew_panel',
             username: target.username,
             mode: rt.mode,
+            phone: target.phone || rt.phone || '',
             panelUrl: `https://${panel.host}`,
             serversCount: servers.length,
             receiptUrl,
@@ -2373,6 +2637,7 @@ async function applyRenewalOrder(env, nexId, order) {
         updates[`notifikasi/${now}_toko`] = { tipe: 'toko', pesan, maker: PANEL_AUTHOR, timestamp: now };
 
         await firebaseRest(env, '', 'PATCH', updates);
+        await markVoucherUsedIfNeeded(env, nexId, order);
         await creditReferralCommission(env, nexId, order, target.username);
         await sendTelegramOwnerAlert(env,
             `🔄 <b>PERPANJANGAN PANEL OTOMATIS</b>\n` +
@@ -2669,6 +2934,7 @@ async function getPanelUpgradeOptions(env, mode, username, requestedServerId = n
         mode,
         pteroUserId: match.attributes.id,
         username: match.attributes.username,
+        phone: extractPhoneFromEmail(match.attributes.email),
         panelUrl: `https://${panel.host}`,
         servers: filtered.length ? filtered : servers,
     };
@@ -2726,6 +2992,7 @@ async function applyUpgradeOrder(env, nexId, order) {
             kind: 'upgrade_panel',
             username: ut.username,
             mode: ut.mode,
+            phone: ut.phone || '',
             serverId: ut.serverId,
             serverName: ut.serverName || sAttr.name,
             fromRam: ut.fromRam,
@@ -2751,6 +3018,7 @@ async function applyUpgradeOrder(env, nexId, order) {
         if (pay.paid_at) updates[`store_orders/${nexId}/paid_at`] = pay.paid_at;
 
         await firebaseRest(env, '', 'PATCH', updates);
+        await markVoucherUsedIfNeeded(env, nexId, order);
         await creditReferralCommission(env, nexId, order, ut.username);
         await sendTelegramOwnerAlert(env,
             `⚡ <b>UPGRADE SERVER OTOMATIS</b>\n` +
@@ -2882,6 +3150,7 @@ async function buatAkunWebsite(env, nexId, order, jenis, { username, password, p
         throw new PayError(`Akun sudah dibuat tapi gagal dicatat. Hubungi admin dengan invoice ${order.invoice}.`, 500);
     }
     const settings = await getStoreSettings(env);
+    await markVoucherUsedIfNeeded(env, nexId, order);
     await creditReferralCommission(env, nexId, order, username);
     await sendTelegramOwnerAlert(env,
         `🛡️ <b>AKUN ROLE WEB BARU</b>\n` +
@@ -3139,6 +3408,7 @@ async function provisionPanel(env, nexId, order, input) {
             [`notifikasi/${createdAt}_toko`]: { tipe: 'toko', pesan, maker: PANEL_AUTHOR, timestamp: createdAt },
         });
         const settings = await getStoreSettings(env);
+        await markVoucherUsedIfNeeded(env, nexId, order);
         await creditReferralCommission(env, nexId, order, username);
         await sendTelegramOwnerAlert(env,
             `🚀 <b>PANEL BARU TERDEPLOY</b>\n` +
