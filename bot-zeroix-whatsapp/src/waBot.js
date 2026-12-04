@@ -10,18 +10,28 @@ const {
     default: makeWASocket,
     useMultiFileAuthState,
     fetchLatestBaileysVersion,
-    Browsers,
     DisconnectReason,
+    jidDecode,
+    proto,
 } = require('./baileysLoader');
 
 const config = require('./config');
-const { parseIncomingMessage, sendButtons, btnReply, btnCopy, formatRp } = require('./waUi');
+const {
+    parseIncomingMessage,
+    sendButtons,
+    btnReply,
+    btnCopy,
+    formatRp,
+    trackOutgoingId,
+    takePendingAckFallback,
+} = require('./waUi');
 const { dispatchMessage, formatCredentialsText } = require('./handlers');
 const bridge = require('./zeroixBridge');
 
 let activeSocket = null;
 let reconnecting = false;
 let watcherTimer = null;
+let antiSleepTimer = null;
 const knownPaidIds = new Set();
 let watcherBootstrapped = false;
 const sentMessageStore = new Map();
@@ -138,15 +148,16 @@ function startOrderWatcher() {
 
 async function startWhatsAppBot() {
     const { state, saveCreds } = await useMultiFileAuthState(config.sessionDir);
-    let waVersion = [2, 3000, 1015901307];
+    let waVersion = [2, 3000, 1045649367];
     try {
         const latest = await fetchLatestBaileysVersion();
         if (latest?.version) waVersion = latest.version;
     } catch {}
 
+    // Samakan pola konfigurasi socket dengan bot referensi yang stabil (browser Ubuntu/Chrome, timeout 0, preview aktif)
     const sock = makeWASocket({
         logger: Pino({ level: 'silent' }),
-        browser: Browsers.ubuntu('Chrome'),
+        browser: ['Ubuntu', 'Chrome', '20.0.04'],
         auth: state,
         version: waVersion,
         printQRInTerminal: false,
@@ -155,10 +166,18 @@ async function startWhatsAppBot() {
         defaultQueryTimeoutMs: 0,
         markOnlineOnConnect: true,
         syncFullHistory: false,
-        emitOwnEvents: false,
-        generateHighQualityLinkPreview: false,
+        generateHighQualityLinkPreview: true,
         getMessage: async (key) => (key?.id ? sentMessageStore.get(key.id) : undefined),
     });
+
+    sock.decodeJid = (jid) => {
+        if (!jid) return jid;
+        if (/:\d+@/gi.test(jid) && typeof jidDecode === 'function') {
+            const decoded = jidDecode(jid) || {};
+            return decoded.user && decoded.server ? `${decoded.user}@${decoded.server}` : jid;
+        }
+        return jid;
+    };
 
     sock.__zeroixCacheSent = rememberSentMessage;
     activeSocket = sock;
@@ -209,6 +228,13 @@ async function startWhatsAppBot() {
 
         if (connection === 'open') {
             console.log(chalk.green.bold(`\n[ONLINE] Bot WhatsApp ZeroixDark terhubung sebagai ${sock.user?.id || 'bot'}`));
+            sock.sendPresenceUpdate('available').catch(() => {});
+            if (antiSleepTimer) clearInterval(antiSleepTimer);
+            antiSleepTimer = setInterval(() => {
+                if (activeSocket && activeSocket.user) {
+                    activeSocket.sendPresenceUpdate('available').catch(() => {});
+                }
+            }, 180000);
             startOrderWatcher();
         }
 
@@ -227,6 +253,27 @@ async function startWhatsAppBot() {
                     startWhatsAppBot().catch((e) => console.error('[RECONNECT ERR]', e.message));
                 }, 4000);
             }
+        }
+    });
+
+    const errStatus = proto?.WebMessageInfo?.Status?.ERROR ?? 0;
+    sock.ev.on('messages.update', async (updates) => {
+        if (!Array.isArray(updates)) return;
+        for (const item of updates) {
+            const msgId = item?.key?.id;
+            const status = item?.update?.status;
+            const hasErrStub = Array.isArray(item?.update?.messageStubParameters) && item.update.messageStubParameters.length > 0;
+            if (!msgId || (status !== errStatus && !hasErrStub)) continue;
+            const fb = takePendingAckFallback(msgId);
+            if (!fb) continue;
+            console.warn(
+                chalk.yellow(`[WA ACK FALLBACK] Interactive ditolak client (${item?.update?.messageStubParameters?.[0] || status}), kirim versi teks.`)
+            );
+            try {
+                const sent = await sock.sendMessage(fb.chatJid, { text: fb.text }, fb.quoted ? { quoted: fb.quoted } : {});
+                trackOutgoingId(sent?.key?.id);
+                rememberSentMessage(sent);
+            } catch {}
         }
     });
 
@@ -271,9 +318,12 @@ async function startWhatsAppBot() {
 
                 const preview = (msg.buttonId || msg.text || '').replace(/\s+/g, ' ').slice(0, 60);
                 console.log(
-                    chalk.cyan(`[MSG]`) +
-                        ` Dari: +${msg.senderDigits || msg.sender} (${msg.isOwner ? 'OWNER' : 'USER'}, ${msg.isGroup ? 'Grup' : 'DM'}${msg.fromMe ? ', self' : ''}) | Teks: "${preview}"`
+                    chalk.black.bgYellow('[ SENSOR ]') +
+                        ` Dari: ${(msg.senderDigits || msg.chat).split('@')[0]} (${msg.isOwner ? 'OWNER' : 'USER'}, ${msg.isGroup ? 'Grup' : 'DM'}${msg.fromMe ? ', self' : ''}) | Teks: "${preview}"`
                 );
+                if (!msg.fromMe) {
+                    sock.readMessages([raw.key]).catch(() => {});
+                }
                 await dispatchMessage(sock, msg);
             } catch (err) {
                 console.error(chalk.red('[HANDLER ERR]'), err.message);

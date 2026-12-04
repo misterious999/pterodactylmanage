@@ -396,7 +396,7 @@ async function dispatchMessage(sock, msg) {
 
         if (btn === 'zx:unlock:toggle') {
             const cur = await bridge.getStoreSettings();
-            const next = !Boolean(cur.instantUnlock);
+            const next = !cur.instantUnlock;
             await bridge.setInstantUnlock(next);
             return sendOwnerHome(sock, msg.chat, msg.raw);
         }
@@ -521,6 +521,10 @@ async function dispatchMessage(sock, msg) {
     const cleanCmd = low.replace(/^[./!#]+/, '').trim();
     const isMenuCmd = ['menu', 'start', 'help', 'admin', 'owner', 'panel', 'toko'].includes(cleanCmd);
     if (msg.isGroup && !isMenuCmd && !extractedId) return;
+
+    if (msg.raw?.key) {
+        sock.sendMessage(msg.chat, { react: { text: '✅', key: msg.raw.key } }).catch(() => {});
+    }
 
     if (msg.isOwner && (isMenuCmd || !msg.isGroup)) {
         if (cleanCmd === 'node' || cleanCmd === 'status') return sendNodeStatusCard(sock, msg.chat, true, msg.raw);

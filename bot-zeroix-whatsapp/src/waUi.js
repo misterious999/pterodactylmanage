@@ -12,7 +12,9 @@ const {
 const config = require('./config');
 
 const MAX_TRACKED_SENT_IDS = 2000;
+const MAX_PENDING_FALLBACKS = 200;
 const sentMessageIds = new Set();
+const pendingAckFallbacks = new Map();
 const CONTAINER_WRAPPERS = [
     'viewOnceMessage',
     'viewOnceMessageV2',
@@ -33,6 +35,70 @@ function trackOutgoingId(id) {
         if (first) sentMessageIds.delete(first);
     }
     sentMessageIds.add(key);
+}
+
+function registerPendingAckFallback(id, payload) {
+    if (!id || !payload) return;
+    const key = String(id);
+    if (pendingAckFallbacks.size >= MAX_PENDING_FALLBACKS) {
+        const first = pendingAckFallbacks.keys().next().value;
+        if (first) pendingAckFallbacks.delete(first);
+    }
+    pendingAckFallbacks.set(key, { ...payload, createdAt: Date.now() });
+}
+
+function takePendingAckFallback(id) {
+    if (!id) return null;
+    const key = String(id);
+    const entry = pendingAckFallbacks.get(key) || null;
+    pendingAckFallbacks.delete(key);
+    if (entry && Date.now() - entry.createdAt > 60000) return null;
+    return entry;
+}
+
+function buildMenuQuoted(sock, subtitle = '', fallback = undefined) {
+    try {
+        const raw = sock?.user?.id || sock?.authState?.creds?.me?.id || '0';
+        const digits = String(raw).split(':')[0].split('@')[0].replace(/\D/g, '') || '0';
+        const jid = `${digits}@s.whatsapp.net`;
+        const label = subtitle ? `${config.store.name} · ${subtitle}` : config.store.name;
+        return {
+            key: { participant: jid, remoteJid: 'status@broadcast' },
+            message: {
+                orderMessage: {
+                    itemCount: 1,
+                    status: 1,
+                    surface: 1,
+                    message: `❀ ${label}`,
+                    sellerJid: jid,
+                },
+            },
+        };
+    } catch {
+        return fallback;
+    }
+}
+
+function formatFallbackText({ title = '', body = '', buttons = [], rows = [] }) {
+    const lines = [title ? `*${title}*` : '', body].filter(Boolean);
+    if (Array.isArray(rows) && rows.length) {
+        lines.push('', '*Pilihan Menu:*');
+        rows.slice(0, 12).forEach((r, i) => {
+            if (r?.title) lines.push(`${i + 1}. ${r.title}`);
+        });
+    }
+    if (Array.isArray(buttons) && buttons.length) {
+        lines.push('');
+        buttons.forEach((b) => {
+            try {
+                const p = JSON.parse(b.buttonParamsJson || '{}');
+                if (p.display_text) {
+                    lines.push(p.url ? `• ${p.display_text}: ${p.url}` : `• ${p.display_text}`);
+                }
+            } catch {}
+        });
+    }
+    return lines.join('\n').trim();
 }
 
 function unwrapMessageContainer(rawMessage) {
@@ -137,8 +203,13 @@ async function sendButtons(sock, chatJid, options = {}) {
     }
 
     const selfJid = sock.user?.id || sock.authState?.creds?.me?.id || '';
-    const genOpts = quoted ? { quoted, ...(selfJid ? { userJid: selfJid } : {}) } : {};
+    const mentionTarget = quoted?.key?.participant || quoted?.key?.remoteJid || chatJid;
+    const safeQuoted = buildMenuQuoted(sock, subtitle || title || sectionTitle, quoted) || quoted;
+    const genOpts = safeQuoted ? { quoted: safeQuoted, ...(selfJid ? { userJid: selfJid } : {}) } : {};
+    const bodyText = title ? `*${title}*\n\n${String(body || '')}` : String(body || '');
+    const fallbackText = formatFallbackText({ title, body, buttons, rows });
 
+    let pendingId = '';
     try {
         const msg = generateWAMessageFromContent(
             chatJid,
@@ -147,41 +218,35 @@ async function sendButtons(sock, chatJid, options = {}) {
                     message: {
                         messageContextInfo: { deviceListMetadata: {}, deviceListMetadataVersion: 2 },
                         interactiveMessage: proto.Message.InteractiveMessage.create({
-                            body: proto.Message.InteractiveMessage.Body.create({ text: String(body || '') }),
+                            body: proto.Message.InteractiveMessage.Body.create({ text: bodyText }),
                             footer: proto.Message.InteractiveMessage.Footer.create({ text: String(footer || '') }),
                             header: proto.Message.InteractiveMessage.Header.create({
-                                title: String(title || ''),
-                                subtitle: String(subtitle || ''),
+                                title: '',
+                                subtitle: '',
                                 hasMediaAttachment: Boolean(imageMessage),
                                 ...(imageMessage ? { imageMessage } : {}),
                             }),
                             nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.create({
                                 buttons: flowButtons,
                             }),
+                            contextInfo: {
+                                mentionedJid: mentionTarget && !String(mentionTarget).endsWith('@g.us') ? [mentionTarget] : [],
+                            },
                         }),
                     },
                 },
             },
             genOpts
         );
-        trackOutgoingId(msg?.key?.id);
+        pendingId = msg?.key?.id || '';
+        trackOutgoingId(pendingId);
+        registerPendingAckFallback(pendingId, { chatJid, text: fallbackText, quoted: quoted || undefined });
         if (typeof sock.__zeroixCacheSent === 'function') sock.__zeroixCacheSent(msg);
         return await sock.relayMessage(chatJid, msg.message, { messageId: msg.key.id });
     } catch (err) {
+        if (pendingId) takePendingAckFallback(pendingId);
         console.warn('[UI FALLBACK]', err?.message || err);
-        const fallbackLines = [title ? `*${title}*` : '', body].filter(Boolean);
-        if (buttons.length) {
-            fallbackLines.push('');
-            buttons.forEach((b) => {
-                try {
-                    const p = JSON.parse(b.buttonParamsJson || '{}');
-                    if (p.display_text) {
-                        fallbackLines.push(p.url ? `• ${p.display_text}: ${p.url}` : `• ${p.display_text}`);
-                    }
-                } catch {}
-            });
-        }
-        const sent = await sock.sendMessage(chatJid, { text: fallbackLines.join('\n') }, quoted ? { quoted } : {});
+        const sent = await sock.sendMessage(chatJid, { text: fallbackText }, safeQuoted ? { quoted: safeQuoted } : {});
         trackOutgoingId(sent?.key?.id);
         if (typeof sock.__zeroixCacheSent === 'function') sock.__zeroixCacheSent(sent);
         return sent;
@@ -290,4 +355,6 @@ module.exports = {
     sendButtons,
     parseIncomingMessage,
     trackOutgoingId,
+    buildMenuQuoted,
+    takePendingAckFallback,
 };

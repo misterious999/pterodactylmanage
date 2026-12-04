@@ -44,6 +44,9 @@ Module._load = function (request, parent, isMain) {
             prepareWAMessageMedia: async () => ({}),
             generateWAMessageFromContent: (jid, message) => ({ key: { id: 'MSG_' + Date.now(), remoteJid: jid }, message }),
             proto: {
+                WebMessageInfo: {
+                    Status: { ERROR: 0, PENDING: 1, SERVER_ACK: 2, DELIVERY_ACK: 3, READ: 4, PLAYED: 5 },
+                },
                 Message: {
                     InteractiveMessage: {
                         create: (x) => x,
@@ -109,19 +112,21 @@ Module._load = function (request, parent, isMain) {
 process.env.FIREBASE_SECRET = 'test_secret_value';
 process.env.WA_OWNER_NUMBERS = '62895416479539';
 
-const { parseIncomingMessage, trackOutgoingId } = require(path.join(ROOT, 'src/waUi'));
+const { parseIncomingMessage, trackOutgoingId, buildMenuQuoted, takePendingAckFallback } = require(path.join(ROOT, 'src/waUi'));
 const { dispatchMessage, formatCredentialsText } = require(path.join(ROOT, 'src/handlers'));
 
 async function run() {
+    let lastRelayedId = '';
     const mockSock = {
         user: { id: '628111111111:1@s.whatsapp.net', lid: '999888777666@lid' },
         waUploadToServer: async () => ({}),
-        relayMessage: async (jid, message) => {
-            sentMessages.push({ type: 'interactive', jid, message });
-            return { key: { id: 'OUT_1' } };
+        relayMessage: async (jid, message, opts = {}) => {
+            lastRelayedId = opts?.messageId || '';
+            sentMessages.push({ type: 'interactive', jid, message, id: lastRelayedId });
+            return { key: { id: lastRelayedId || 'OUT_1' } };
         },
         sendMessage: async (jid, content) => {
-            sentMessages.push({ type: 'text', jid, content });
+            sentMessages.push({ type: content?.react ? 'react' : 'text', jid, content });
             return { key: { id: 'OUT_2' } };
         },
     };
@@ -200,6 +205,19 @@ async function run() {
         message: { conversation: 'echo' },
     });
     assert.strictEqual(botEchoMsg.isBaileys, true, 'ID keluar milik bot sendiri harus difilter agar tidak looping');
+
+    // 8. Uji orderMessage fake quoted & ACK error fallback payload
+    const quotedCard = buildMenuQuoted(mockSock, 'Dashboard');
+    assert.ok(quotedCard?.message?.orderMessage?.sellerJid?.endsWith('@s.whatsapp.net'));
+    assert.ok(lastRelayedId, 'Harus menghasilkan messageId untuk relayMessage');
+    const fb = takePendingAckFallback(lastRelayedId);
+    assert.ok(fb && fb.text.includes('DASHBOARD OWNER'), 'Fallback ACK error harus menyimpan versi teks');
+    assert.strictEqual(takePendingAckFallback(lastRelayedId), null, 'Fallback hanya boleh diambil sekali');
+
+    const lastInteractive = [...sentMessages].reverse().find((m) => m.type === 'interactive');
+    const im = lastInteractive?.message?.viewOnceMessage?.message?.interactiveMessage;
+    assert.strictEqual(im?.header?.title, '', 'Header title harus kosong seperti pola website menu.js');
+    assert.ok(Array.isArray(im?.contextInfo?.mentionedJid) && im.contextInfo.mentionedJid.length === 1);
 
     console.log('ALL_WA_BOT_SMOKE_TESTS_OK');
 }

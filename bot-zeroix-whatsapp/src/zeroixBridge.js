@@ -20,20 +20,24 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 12000) {
     }
 }
 
-async function workerRequest(path, method = 'GET', body = undefined) {
+async function workerRequest(path, method = 'GET', body = undefined, timeoutMs = 12000) {
     const bases = [config.firebase.workerUrl, config.firebase.workerFallbackUrl].filter(Boolean);
     let lastError = null;
     for (const base of bases) {
         try {
-            const res = await fetchJsonWithTimeout(`${base}${path}`, {
-                method,
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    Origin: config.firebase.workerOrigin,
+            const res = await fetchJsonWithTimeout(
+                `${base}${path}`,
+                {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        Origin: config.firebase.workerOrigin,
+                    },
+                    body: body !== undefined ? JSON.stringify(body) : undefined,
                 },
-                body: body !== undefined ? JSON.stringify(body) : undefined,
-            });
+                timeoutMs
+            );
             if (res.ok) return res.data;
             const errMsg = res.data?.error || `Worker HTTP ${res.status}`;
             const err = new Error(errMsg);
@@ -66,15 +70,27 @@ async function firebaseRest(relPath, method = 'GET', body = undefined, query = '
     return res.data;
 }
 
-async function getStoreSettings() {
+let cachedSettings = null;
+let cachedSettingsAt = 0;
+
+async function getStoreSettings(opts = {}) {
+    const { force = false, timeoutMs = 4500 } = opts;
+    if (!force && cachedSettings && Date.now() - cachedSettingsAt < 10000) {
+        return cachedSettings;
+    }
     if (config.firebase.secret) {
-        return (await firebaseRest('store_settings')) || {};
+        const data = (await firebaseRest('store_settings')) || {};
+        cachedSettings = data;
+        cachedSettingsAt = Date.now();
+        return data;
     }
     try {
-        const data = await workerRequest('/db/store_settings', 'GET');
-        return data || {};
+        const data = (await workerRequest('/db/store_settings', 'GET', undefined, timeoutMs)) || {};
+        cachedSettings = data;
+        cachedSettingsAt = Date.now();
+        return data;
     } catch {
-        return {};
+        return cachedSettings || {};
     }
 }
 
@@ -82,7 +98,10 @@ async function setInstantUnlock(enabled) {
     if (!config.firebase.secret) {
         throw new Error('FIREBASE_SECRET belum diisi di .env sehingga bot tidak bisa mengubah store_settings.');
     }
-    return firebaseRest('store_settings', 'PATCH', { instantUnlock: Boolean(enabled) });
+    const res = await firebaseRest('store_settings', 'PATCH', { instantUnlock: Boolean(enabled) });
+    cachedSettings = { ...cachedSettings, instantUnlock: Boolean(enabled) };
+    cachedSettingsAt = Date.now();
+    return res;
 }
 
 async function setReferralPercent(percent) {
@@ -90,7 +109,10 @@ async function setReferralPercent(percent) {
         throw new Error('FIREBASE_SECRET belum diisi di .env sehingga bot tidak bisa mengubah store_settings.');
     }
     const clamped = Math.min(50, Math.max(0, Number(percent) || 0));
-    return firebaseRest('store_settings', 'PATCH', { referralPercent: clamped });
+    const res = await firebaseRest('store_settings', 'PATCH', { referralPercent: clamped });
+    cachedSettings = { ...cachedSettings, referralPercent: clamped };
+    cachedSettingsAt = Date.now();
+    return res;
 }
 
 async function getNodeStatus() {
