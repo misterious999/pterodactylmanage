@@ -1,0 +1,195 @@
+{
+  "name": "zeroixdark-loading-animation",
+  "brand": "ZeroixDark",
+  "theme": "Midnight Slate Blue",
+  "standalone": true,
+  "palette": {
+    "canvas": "#060b16",
+    "surface": "#0c1526",
+    "track": "#08101e",
+    "shimmerBase": "#0b1526",
+    "shimmerHighlight": "#182c4f",
+    "beamStart": "#0284c7",
+    "primarySolid": "#0ea5e9",
+    "accent": "#38bdf8",
+    "accentLight": "#7dd3fc",
+    "sheen": "#bae6fd",
+    "tipCore": "#e0f2fe",
+    "ink": "#f1f5f9",
+    "muted": "#94a3b8"
+  },
+  "emblemMotif": {
+    "viewBox": "0 0 64 64",
+    "topBladePath": "M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z",
+    "bottomBladePath": "M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z",
+    "core": {
+      "cx": 32,
+      "cy": 32,
+      "r": 2.2
+    }
+  },
+  "keyframes": {
+    "zxSpinCW": {
+      "100%": { "transform": "rotate(360deg)" }
+    },
+    "zxSpinCCW": {
+      "100%": { "transform": "rotate(-360deg)" }
+    },
+    "zxCorePulse": {
+      "0%, 100%": { "transform": "scale(0.82)", "opacity": 0.7 },
+      "50%": { "transform": "scale(1.12)", "opacity": 1 }
+    },
+    "zxShimmerSweep": {
+      "0%": { "backgroundPosition": "200% 0" },
+      "100%": { "backgroundPosition": "-200% 0" }
+    },
+    "zxWaveDot": {
+      "0%, 80%, 100%": { "transform": "translateY(0) scale(0.78)", "opacity": 0.4 },
+      "40%": { "transform": "translateY(-4px) scale(1.1)", "opacity": 1 }
+    },
+    "zxIndetSweep": {
+      "0%": { "transform": "translateX(-110%)" },
+      "100%": { "transform": "translateX(260%)" }
+    },
+    "zxRadarPing": {
+      "0%": { "transform": "scale(0.95)", "boxShadow": "0 0 0 0 rgba(56, 189, 248, 0.55)" },
+      "70%": { "transform": "scale(1.06)", "boxShadow": "0 0 0 10px rgba(56, 189, 248, 0)" },
+      "100%": { "transform": "scale(0.95)", "boxShadow": "0 0 0 0 rgba(56, 189, 248, 0)" }
+    },
+    "zxFadeRise": {
+      "0%": { "opacity": 0, "transform": "translateY(6px)" },
+      "100%": { "opacity": 1, "transform": "translateY(0)" }
+    }
+  },
+  "animations": {
+    "dualRingOrbital": {
+      "description": "Animasi utama ZeroixDark: dua cincin orbital berputar berlawanan arah mengelilingi inti sky-azure yang berdenyut.",
+      "sizesPx": { "sm": 28, "md": 46, "lg": 58 },
+      "outerRing": {
+        "borderWidthPx": 2.5,
+        "colors": ["#38bdf8", "rgba(56, 189, 248, 0.35)"],
+        "glow": "drop-shadow(0 0 6px rgba(56, 189, 248, 0.45))",
+        "keyframe": "zxSpinCW",
+        "durationMs": 950,
+        "easing": "linear",
+        "iterationCount": "infinite"
+      },
+      "innerRing": {
+        "insetPx": { "default": 6, "sm": 4 },
+        "borderWidthPx": 2.5,
+        "colors": ["#7dd3fc", "rgba(125, 211, 252, 0.28)"],
+        "keyframe": "zxSpinCCW",
+        "durationMs": 1450,
+        "easing": "linear",
+        "iterationCount": "infinite"
+      },
+      "core": {
+        "sizePx": { "default": 8, "sm": 5 },
+        "color": "#38bdf8",
+        "boxShadow": "0 0 12px #38bdf8",
+        "keyframe": "zxCorePulse",
+        "durationMs": 1300,
+        "easing": "ease-in-out",
+        "iterationCount": "infinite"
+      }
+    },
+    "topProgressBeam": {
+      "description": "Garis progres navigasi atas dengan ujung cahaya sky-azure dan efek trickle bertahap.",
+      "heightPx": 3,
+      "trackBackground": "rgba(14, 165, 233, 0.08)",
+      "fillGradient": "linear-gradient(90deg, #0284c7 0%, #38bdf8 65%, #bae6fd 100%)",
+      "fillGlow": "0 0 12px rgba(56, 189, 248, 0.75)",
+      "tip": {
+        "sizePx": 8,
+        "color": "#e0f2fe",
+        "boxShadow": "0 0 12px 3px #38bdf8"
+      },
+      "timing": {
+        "initialPercent": 16,
+        "navigationStartPercent": 28,
+        "trickleIntervalMs": 160,
+        "fastThresholdPercent": 72,
+        "fastIncrementPercent": 12,
+        "slowIncrementPercent": 3,
+        "maxTricklePercent": 92,
+        "widthTransition": "260ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "closeHoldMs": 110,
+        "fadeOutMs": 240,
+        "safetyTimeoutMs": 2400
+      }
+    },
+    "networkPulseBar": {
+      "description": "Garis sapuan jaringan indeterminate saat request latar belakang berlangsung.",
+      "heightPx": 2,
+      "beamWidthPercent": 36,
+      "gradient": "linear-gradient(90deg, transparent, #38bdf8, #bae6fd, transparent)",
+      "glow": "0 0 10px rgba(56, 189, 248, 0.65)",
+      "showDelayMs": 120,
+      "keyframe": "zxIndetSweep",
+      "durationMs": 1150,
+      "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "iterationCount": "infinite"
+    },
+    "inlineButtonSpinner": {
+      "description": "Spinner ringkas di dalam tombol aksi saat memproses permintaan.",
+      "sizesPx": { "default": 15, "lg": 22 },
+      "borderWidthPx": { "default": 2, "lg": 2.5 },
+      "trackColor": "rgba(255, 255, 255, 0.28)",
+      "activeColor": "currentColor",
+      "keyframe": "zxSpinCW",
+      "durationMs": 720,
+      "easing": "linear",
+      "iterationCount": "infinite"
+    },
+    "waveDots": {
+      "description": "Tiga titik gelombang sky-azure berurutan untuk indikator muat teks/tabel.",
+      "count": 3,
+      "dotSizePx": 5,
+      "gapPx": 4,
+      "color": "#38bdf8",
+      "keyframe": "zxWaveDot",
+      "durationMs": 1150,
+      "easing": "ease-in-out",
+      "iterationCount": "infinite",
+      "staggerDelaysMs": [0, 160, 320]
+    },
+    "midnightShimmerSkeleton": {
+      "description": "Efek kilau shimmer Midnight Slate untuk kartu dan baris tabel yang sedang dimuat.",
+      "gradient": "linear-gradient(110deg, #0b1526 22%, #182c4f 45%, #0b1526 68%)",
+      "backgroundSize": "220% 100%",
+      "keyframe": "zxShimmerSweep",
+      "durationMs": 1350,
+      "easing": "ease-in-out",
+      "iterationCount": "infinite"
+    },
+    "telemetrySweepBar": {
+      "description": "Sapuan bar telemetri indeterminate di atas jalur gelap.",
+      "beamWidthPercent": 42,
+      "trackColor": "#08101e",
+      "gradient": "linear-gradient(90deg, transparent, #0ea5e9, #7dd3fc, transparent)",
+      "keyframe": "zxIndetSweep",
+      "durationMs": 1350,
+      "easing": "ease-in-out",
+      "iterationCount": "infinite"
+    },
+    "radarPingMarker": {
+      "description": "Denyut radar status pengecekan node secara langsung.",
+      "color": "#38bdf8",
+      "keyframe": "zxRadarPing",
+      "durationMs": 1400,
+      "easing": "ease",
+      "iterationCount": "infinite"
+    },
+    "entranceReveal": {
+      "description": "Transisi kemunculan konten setelah fase loading selesai.",
+      "keyframe": "zxFadeRise",
+      "durationMs": 260,
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "fillMode": "both"
+    }
+  },
+  "accessibility": {
+    "prefersReducedMotion": "disable-animations",
+    "liteModeClass": "lite-mode"
+  }
+}
