@@ -1,0 +1,361 @@
+/*
+ * ZeroixDark · Esports HUD Pro Player Theme (Template 33)
+ * Diterapkan seragam ke seluruh halaman publik, toko, status, login, dashboard, dan admin.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg: #0a0f14 !important;
+    --bg-color: #0a0f14 !important;
+    --bg-dark: #0a0f14 !important;
+    --surface: #101822 !important;
+    --surface-2: #15212e !important;
+    --card: #101822 !important;
+    --card-bg: #101822 !important;
+    --card-solid: #101822 !important;
+    --card-hover: #172433 !important;
+    --input-bg: #080d12 !important;
+    --line: #223240 !important;
+    --line-strong: #2d4458 !important;
+    --border: #223240 !important;
+    --border-color: #223240 !important;
+    --border-strong: #2d4458 !important;
+    --ink: #e8f1f2 !important;
+    --text-main: #e8f1f2 !important;
+    --muted: #8aa0a8 !important;
+    --text-sub: #8aa0a8 !important;
+    --accent: #20e3b2 !important;
+    --accent-solid: #16c498 !important;
+    --accent-hi: #6cf5cf !important;
+    --primary: #20e3b2 !important;
+    --primary-solid: #16c498 !important;
+    --primary-hover: #6cf5cf !important;
+    --primary-glow: rgba(32, 227, 178, 0.18) !important;
+    --primary-soft: rgba(32, 227, 178, 0.10) !important;
+    --primary-line: rgba(32, 227, 178, 0.38) !important;
+    --a1: #20e3b2 !important;
+    --a2: #ff4655 !important;
+    --a3: #ffd166 !important;
+    --btn-ink: #ffffff !important;
+    --glossy-surface: linear-gradient(135deg, rgba(32, 227, 178, 0.06) 0%, rgba(255, 70, 85, 0.04) 55%, #0f1720 100%) !important;
+    --glossy-btn: linear-gradient(135deg, #ff4655 0%, #d92638 100%) !important;
+    --glossy-sheen: inset 0 1px 0 rgba(32, 227, 178, 0.14) !important;
+    --success: #20e3b2 !important;
+    --danger: #ff4655 !important;
+    --warning: #ffd166 !important;
+    --radius: 2px !important;
+}
+
+html {
+    background-color: #0a0f14 !important;
+}
+
+body {
+    font-family: 'Chakra Petch', system-ui, -apple-system, sans-serif !important;
+    background-color: #0a0f14 !important;
+    background-image:
+        radial-gradient(ellipse at 78% 10%, rgba(255, 70, 85, 0.14), transparent 52%),
+        radial-gradient(ellipse at 14% 85%, rgba(32, 227, 178, 0.11), transparent 54%),
+        linear-gradient(transparent 97%, rgba(32, 227, 178, 0.055) 97%) !important;
+    background-size: 100% 100%, 100% 100%, 100% 40px !important;
+    background-attachment: fixed !important;
+    color: #e8f1f2 !important;
+}
+
+::selection {
+    background: rgba(32, 227, 178, 0.28) !important;
+    color: #ffffff !important;
+}
+
+/* Navbar & Header Tactical Strip */
+.navbar,
+.top-nav {
+    background: rgba(10, 15, 20, 0.94) !important;
+    border-bottom: 1px solid #223240 !important;
+    box-shadow: 0 6px 26px rgba(0, 0, 0, 0.55) !important;
+}
+
+.navbar::after,
+.top-nav::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #20e3b2 0%, rgba(32, 227, 178, 0.22) 48%, #ff4655 100%);
+    pointer-events: none;
+}
+
+.brand,
+.desk-logo,
+.mobile-logo {
+    font-family: 'Chakra Petch', system-ui, sans-serif !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.brand span b,
+.brand b {
+    color: #20e3b2 !important;
+}
+
+/* Sidebar Dashboard */
+.sidebar {
+    background: linear-gradient(180deg, #0e1620 0%, #090e14 100%) !important;
+    border-left-color: #223240 !important;
+}
+
+/* Headings HUD Typography */
+h1, h2, h3, .h2 {
+    font-family: 'Chakra Petch', system-ui, sans-serif !important;
+    letter-spacing: 0.02em;
+}
+
+h1 .hl-accent,
+.hl-accent {
+    color: #20e3b2 !important;
+}
+
+/* Chamfered Cards & Containers (Template 33 Polygon Cut) */
+.card,
+.box,
+.spec-card,
+.product-card,
+.cluster-panel,
+.node-card,
+.summary-banner,
+.doc-card,
+.menu-card,
+.menu-section,
+.stat,
+.login-showcase,
+main.login-box,
+.system-modal-popup,
+.select-picker-popup,
+.pay-modal {
+    border-radius: 2px !important;
+    background: var(--glossy-surface) !important;
+    border-color: #223240 !important;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+.card:hover,
+.spec-card:hover,
+.product-card:hover,
+.node-card:hover,
+.menu-card:hover {
+    border-color: #20e3b2 !important;
+}
+
+.spec-card.featured-node {
+    border-color: rgba(32, 227, 178, 0.55) !important;
+    border-left: 3px solid #20e3b2 !important;
+}
+
+/* Inner Rows & Badges */
+.cp-row,
+.showcase-list li,
+.info-detail-system {
+    border-radius: 2px !important;
+    background: #080d12 !important;
+    border-color: #223240 !important;
+}
+
+.hero-pill,
+.showcase-badge,
+.stat-badge,
+.cp-badge,
+.badge {
+    border-radius: 2px !important;
+    border-color: rgba(32, 227, 178, 0.36) !important;
+}
+
+.hero-pill-dot {
+    border-radius: 0 !important;
+    transform: rotate(45deg);
+    background: #20e3b2 !important;
+    box-shadow: 0 0 8px #20e3b2 !important;
+}
+
+/* Chamfered Buttons */
+.btn,
+.btn-top,
+.btn-nav-home,
+.btn-login,
+.btn-back,
+.back-btn,
+.btn-tambah,
+.btn-submit,
+.btn-primary-action,
+.btn-primary,
+.btn-save,
+.btn-sapu,
+.btn-hapus,
+.btn-danger-action,
+.btn-action-small,
+.btn-success,
+.btn-small-submit,
+.btn-mini,
+.btn-wa-reset,
+.btn-cta,
+.pay-primary,
+.burger,
+.store-burger,
+.status-burger,
+.btn-menu,
+.system-btn,
+.sidebar-btn {
+    border-radius: 2px !important;
+    font-family: 'Chakra Petch', system-ui, sans-serif !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+/* Primary CTA Buttons (Esports Crimson) */
+.btn.p,
+.btn.primary,
+.btn-login,
+.btn-tambah,
+.btn-submit,
+.btn-primary-action,
+.btn-primary,
+.btn-save,
+.btn-success,
+.btn-small-submit,
+.btn-mini.is-primary,
+.btn-wa-reset,
+.btn-cta.primary,
+.pay-primary,
+#promoIntro .dl-btn,
+.price-card.featured .p-tag {
+    background: var(--glossy-btn) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 70, 85, 0.78) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px -8px rgba(255, 70, 85, 0.55) !important;
+}
+
+.btn.p:hover,
+.btn.primary:hover,
+.btn-login:hover,
+.btn-tambah:hover,
+.btn-submit:hover,
+.btn-primary-action:hover,
+.btn-primary:hover,
+.btn-save:hover,
+.btn-success:hover,
+.btn-small-submit:hover,
+.btn-mini.is-primary:hover,
+.btn-wa-reset:hover,
+.btn-cta.primary:hover,
+.pay-primary:hover {
+    color: #ffffff !important;
+    border-color: #ff7a85 !important;
+    filter: brightness(1.08);
+}
+
+/* Secondary & Outline Buttons */
+.btn:not(.p):not(.primary):hover,
+.btn-top:hover,
+.btn-nav-home:hover,
+.btn-back:hover,
+.back-btn:hover,
+.burger:hover,
+.store-burger:hover,
+.status-burger:hover,
+.btn-menu:hover {
+    border-color: #20e3b2 !important;
+    color: #20e3b2 !important;
+}
+
+/* Inputs & Tables */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea,
+.custom-select-trigger {
+    border-radius: 2px !important;
+    background: #080d12 !important;
+    border-color: #2d4458 !important;
+    color: #e8f1f2 !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus,
+.custom-select-trigger.active {
+    border-color: #20e3b2 !important;
+    box-shadow: 0 0 0 2px rgba(32, 227, 178, 0.2) !important;
+    background: #0b131a !important;
+}
+
+.table-wrap {
+    border-radius: 2px !important;
+    border-color: #223240 !important;
+    background: #0d141c !important;
+}
+
+th {
+    background: #131e29 !important;
+    color: #8aa0a8 !important;
+}
+
+tr:hover td {
+    background: rgba(32, 227, 178, 0.05) !important;
+}
+
+/* Mobile drawers */
+@media (max-width: 1040px) {
+    .nav-links,
+    .store-nav-drawer,
+    .status-nav-drawer {
+        background: #0d151e !important;
+        border-color: #223240 !important;
+    }
+}
+
+/* Subtle non-blocking desktop HUD corner */
+.zx-web-hud-corner {
+    position: fixed;
+    left: 18px;
+    bottom: 16px;
+    z-index: 40;
+    pointer-events: none;
+    font-family: 'Chakra Petch', system-ui, sans-serif;
+    text-transform: uppercase;
+    background: rgba(10, 15, 20, 0.80);
+    border: 1px solid #223240;
+    border-left: 3px solid #20e3b2;
+    padding: 6px 12px;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    opacity: 0.82;
+}
+
+.zx-web-hud-corner b {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: #20e3b2;
+}
+
+.zx-web-hud-corner span {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #8aa0a8;
+}
+
+@media (max-width: 1023px) {
+    .zx-web-hud-corner {
+        display: none !important;
+    }
+}
+
+/* Scrollbar */
+*::-webkit-scrollbar-thumb {
+    background: #223240 !important;
+    border-radius: 2px !important;
+}
+*::-webkit-scrollbar-thumb:hover {
+    background: #20e3b2 !important;
+}
