@@ -304,7 +304,7 @@
                 <label id="lblEggId">Lingkungan Server (Egg)</label>
                 <select id="eggId" style="display: none;">
                     <option value="15" selected>NodeJS (Bot / Server)</option>
-                    <option value="20">Python (Bot / Server)</option>
+                    <option value="18">Python (Bot / Server)</option>
                 </select>
                 <button type="button" class="custom-select-trigger" id="trigger_eggId" aria-labelledby="lblEggId label_eggId" onclick="bukaModalSelect('eggId', 'PILIH LINGKUNGAN (EGG)', 'Runtime engine eksekusi server')">
                     <span id="label_eggId">NodeJS (Bot / Server)</span>
@@ -454,7 +454,7 @@
 
     <script src="config.js?v=80"></script>
     <script src="ui-confirm.js?v=79"></script>
-    <script src="api-services.js?v=78"></script>
+    <script src="api-services.js?v=79"></script>
     <script src="db-bridge.js?v=78"></script>
 
     <script>
@@ -989,31 +989,6 @@
             throw new Error('Server (Node) saat ini sedang penuh: semua slot / port sudah terpakai sehingga server baru belum bisa dibuat di panel ini.\n\nYang bisa Anda lakukan:\n- Coba pindah ke panel tipe lain di menu (misalnya Private, Public, atau Public V2) yang masih memiliki slot kosong.\n- Atau hubungi Admin untuk menambah kapasitas port di node.');
         }
 
-        async function getDynamicEnvironment(nestId, eggId) {
-            try {
-                let data = await apiPtero.getEggVariables(nestId, eggId);
-                let dynamicEnv = {};
-                let variables = data.attributes.relationships.variables.data;
-                
-                for (let v of variables) {
-                    let attr = v.attributes;
-                    let envKey = attr.env_variable;
-                    let isRequired = attr.rules.includes('required');
-
-                    if (envKey === 'PY_FILE') dynamicEnv[envKey] = 'app.py';
-                    else if (envKey === 'REQUIREMENTS_FILE') dynamicEnv[envKey] = 'requirements.txt';
-                    else if (envKey === 'MAIN_FILE') dynamicEnv[envKey] = 'index.js';
-                    else if (envKey === 'CMD_RUN') dynamicEnv[envKey] = 'npm start';
-                    else if (envKey === 'INST') dynamicEnv[envKey] = 'npm';
-                    else if (envKey === 'USER_UPLOAD' || envKey === 'AUTO_UPDATE') dynamicEnv[envKey] = '0';
-                    else if (isRequired) dynamicEnv[envKey] = attr.default_value || 'default'; 
-                }
-                return dynamicEnv;
-            } catch (e) {
-                return { "INST": "npm", "USER_UPLOAD": "0", "AUTO_UPDATE": "0", "CMD_RUN": "npm start" };
-            }
-        }
-
         // ============ SERVER CREATION ============
         async function buatServer() {
             let uId = document.getElementById('userSelect').value; 
@@ -1041,9 +1016,7 @@
                 let allocData = await getFreeNodeAndAllocation(locId);
 
                 btn.innerHTML = `${spinnerSvg} Loading Environment...`; 
-                let dynamicEnv = await getDynamicEnvironment(parseInt(nestId), parseInt(eggId));
-                let dockerImg = "ghcr.io/parkervcp/yolks:nodejs_20";
-                if(eggId === "20") dockerImg = "ghcr.io/parkervcp/yolks:python_3.9"; 
+                let deployCfg = await apiPtero.resolveEggDeployConfig(eggId, nestId);
                 
                 btn.innerHTML = `${spinnerSvg} Server Execution...`; 
                 let payload = { 
@@ -1053,10 +1026,10 @@
                     "allocation": {
                         "default": allocData.allocId
                     },
-                    "egg": parseInt(eggId), 
-                    "docker_image": dockerImg, 
-                    "startup": "if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == \"1\" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi; if [[ ! -z ${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then vars=$(echo ${CUSTOM_ENVIRONMENT_VARIABLES} | tr \";\" \"\\n\"); for line in $vars; do export $line; done fi; /usr/local/bin/${CMD_RUN};", 
-                    "environment": dynamicEnv, 
+                    "egg": deployCfg.eggId, 
+                    "docker_image": deployCfg.dockerImage, 
+                    "startup": deployCfg.startup, 
+                    "environment": deployCfg.environment, 
                     "limits": { "memory": parseInt(ram), "swap": 0, "disk": parseInt(disk), "io": 500, "cpu": parseInt(cpu) }, 
                     "feature_limits": { "databases": 5, "backups": 5, "allocations": 1 }
                 };

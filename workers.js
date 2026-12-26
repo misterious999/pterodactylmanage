@@ -2769,11 +2769,106 @@ function getOrderDurationMeta(order) {
 }
 const PANEL_AUTHOR = 'admin';
 const DEPLOY = { locationId: 1, nestId: 5 }; // sama dengan GlobalConfig.getDefaultDeploy()
-const EGG_IMAGES = { 15: 'ghcr.io/parkervcp/yolks:nodejs_20', 20: 'ghcr.io/parkervcp/yolks:python_3.9' };
-// Sama persis dengan startup di manage_ptero_users.html
-const STARTUP = "if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == \"1\" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi; if [[ ! -z ${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then vars=$(echo ${CUSTOM_ENVIRONMENT_VARIABLES} | tr \";\" \"\\n\"); for line in $vars; do export $line; done fi; /usr/local/bin/${CMD_RUN};";
+const NODE_STARTUP = "if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == \"1\" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi; if [[ ! -z ${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then vars=$(echo ${CUSTOM_ENVIRONMENT_VARIABLES} | tr \";\" \"\\n\"); for line in $vars; do export $line; done fi; /usr/local/bin/${CMD_RUN};";
+const PYTHON_STARTUP = "if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ ! -z \"{{PY_PACKAGES}}\" ]]; then pip install -U --prefix .local {{PY_PACKAGES}}; fi; if [[ -f /home/container/${REQUIREMENTS_FILE} ]]; then pip install -U --prefix .local -r ${REQUIREMENTS_FILE}; fi; /usr/local/bin/python /home/container/{{PY_FILE}}";
+const EGG_PROFILES = {
+    15: {
+        isPython: false,
+        nestId: 5,
+        eggId: 15,
+        image: 'ghcr.io/parkervcp/yolks:nodejs_20',
+        startup: NODE_STARTUP,
+        environment: { INST: 'npm', USER_UPLOAD: '0', AUTO_UPDATE: '0', CMD_RUN: 'npm start' },
+    },
+    18: {
+        isPython: true,
+        nestId: 6,
+        eggId: 18,
+        image: 'ghcr.io/ptero-eggs/yolks:python_3.13',
+        startup: PYTHON_STARTUP,
+        environment: { USER_UPLOAD: '0', AUTO_UPDATE: '0', PY_FILE: 'app.py', REQUIREMENTS_FILE: 'requirements.txt', PY_PACKAGES: '' },
+    },
+};
+EGG_PROFILES[20] = EGG_PROFILES[18]; // alias kompatibilitas untuk klien lama
 const PROVISION_LOCK_MS = 3 * 60 * 1000; // kunci "processing" dianggap macet setelah 3 menit
 const WEB_LOGIN_URL = 'https://zeroixdarkmarket.web.id/login';
+
+async function resolveWorkerEggConfig(ptero, requestedEggId) {
+    const reqId = parseInt(requestedEggId, 10) || 15;
+    const fallback = EGG_PROFILES[reqId] || EGG_PROFILES[15];
+    let resolvedNestId = fallback.nestId;
+    let resolvedEggId = fallback.eggId;
+
+    try {
+        const nestsRes = await ptero('/nests?include=eggs');
+        const candidates = [];
+        for (const n of nestsRes?.data || []) {
+            const nId = parseInt(n.attributes?.id, 10);
+            const nName = String(n.attributes?.name || '');
+            for (const e of n.relationships?.eggs?.data || []) {
+                candidates.push({
+                    nestId: nId,
+                    nestName: nName,
+                    eggId: parseInt(e.attributes?.id, 10),
+                    eggName: String(e.attributes?.name || ''),
+                });
+            }
+        }
+        const match = fallback.isPython
+            ? (candidates.find((c) => (c.eggId === 18 || c.eggId === reqId) && /python|phyton/i.test(`${c.eggName} ${c.nestName}`))
+                || candidates.find((c) => /python|phyton/i.test(c.eggName))
+                || candidates.find((c) => /python|phyton/i.test(c.nestName))
+                || candidates.find((c) => c.eggId === 18 || c.eggId === reqId))
+            : (candidates.find((c) => c.eggId === reqId && c.nestId === fallback.nestId)
+                || candidates.find((c) => c.eggId === reqId)
+                || candidates.find((c) => /node|bot|js|wa|tele/i.test(c.eggName)));
+        if (match) {
+            resolvedNestId = match.nestId;
+            resolvedEggId = match.eggId;
+        }
+    } catch {}
+
+    try {
+        const egg = await ptero(`/nests/${resolvedNestId}/eggs/${resolvedEggId}?include=variables`);
+        const eggAttr = egg?.attributes || {};
+        const preset = {
+            PY_FILE: 'app.py',
+            REQUIREMENTS_FILE: 'requirements.txt',
+            PY_PACKAGES: '',
+            MAIN_FILE: 'index.js',
+            CMD_RUN: 'npm start',
+            INST: 'npm',
+            USER_UPLOAD: '0',
+            AUTO_UPDATE: '0',
+        };
+        const environment = {};
+        for (const v of eggAttr.relationships?.variables?.data || []) {
+            const a = v.attributes || {};
+            const key = a.env_variable;
+            if (!key) continue;
+            if (key in preset) environment[key] = preset[key];
+            else if (String(a.rules || '').includes('required')) {
+                environment[key] = (a.default_value !== undefined && a.default_value !== null && a.default_value !== '') ? String(a.default_value) : 'default';
+            } else if (a.default_value !== undefined && a.default_value !== null && a.default_value !== '') {
+                environment[key] = String(a.default_value);
+            }
+        }
+        const dockerValues = Object.values(eggAttr.docker_images || {}).filter(Boolean);
+        let dockerImage = eggAttr.docker_image || dockerValues[0] || fallback.image;
+        if (!fallback.isPython && dockerValues.includes('ghcr.io/parkervcp/yolks:nodejs_20')) {
+            dockerImage = 'ghcr.io/parkervcp/yolks:nodejs_20';
+        }
+        return {
+            nestId: resolvedNestId,
+            eggId: resolvedEggId,
+            dockerImage,
+            startup: eggAttr.startup || fallback.startup,
+            environment: Object.keys(environment).length ? environment : fallback.environment,
+        };
+    } catch {
+        return fallback;
+    }
+}
 
 async function applyRenewalOrder(env, nexId, order) {
     if (order.orderType !== 'renew' || !order.renewTarget) {
@@ -3363,7 +3458,7 @@ function validateProvisionFields(spec, rawInput) {
         if (!serverName || serverName.length > 50) {
             throw new PayError('Nama server wajib diisi (maksimal 50 karakter).', 400);
         }
-        if (!EGG_IMAGES[eggId]) {
+        if (!EGG_PROFILES[eggId]) {
             throw new PayError('Lingkungan server tidak valid.', 400);
         }
     }
@@ -3625,18 +3720,8 @@ async function provisionPanel(env, nexId, order, input) {
         }
         if (!alloc) throw new PayError(`Maaf, server (node) untuk paket ini saat ini sedang penuh sehingga server belum bisa dibuat otomatis. Pembayaran Anda sudah lunas & tercatat aman (Invoice: ${order.invoice}) — silakan hubungi Admin lewat WhatsApp agar dibantu dipindahkan atau ditambah slotnya.`, 503);
 
-        // 6. Environment egg (sama dengan getDynamicEnvironment)
-        let environment = { INST: 'npm', USER_UPLOAD: '0', AUTO_UPDATE: '0', CMD_RUN: 'npm start' };
-        try {
-            const egg = await ptero(`/nests/${DEPLOY.nestId}/eggs/${eggId}?include=variables`);
-            const preset = { PY_FILE: 'app.py', REQUIREMENTS_FILE: 'requirements.txt', MAIN_FILE: 'index.js', CMD_RUN: 'npm start', INST: 'npm', USER_UPLOAD: '0', AUTO_UPDATE: '0' };
-            environment = {};
-            for (const v of egg.attributes.relationships.variables.data) {
-                const a = v.attributes;
-                if (a.env_variable in preset) environment[a.env_variable] = preset[a.env_variable];
-                else if (a.rules.includes('required')) environment[a.env_variable] = a.default_value || 'default';
-            }
-        } catch {}
+        // 6. Konfigurasi egg dinamis dari panel (nest, egg, docker_image, startup, environment)
+        const eggCfg = await resolveWorkerEggConfig(ptero, eggId);
 
         const server = await ptero('/servers', 'POST', {
             name: serverName,
@@ -3644,10 +3729,10 @@ async function provisionPanel(env, nexId, order, input) {
             user: userId,
             node: alloc.nodeId,
             allocation: { default: alloc.allocId },
-            egg: eggId,
-            docker_image: EGG_IMAGES[eggId],
-            startup: STARTUP,
-            environment,
+            egg: eggCfg.eggId,
+            docker_image: eggCfg.dockerImage,
+            startup: eggCfg.startup,
+            environment: eggCfg.environment,
             limits: { memory: parseInt(spec.ram) || 0, swap: 0, disk: parseInt(spec.disk) || 0, io: 500, cpu: parseInt(spec.cpu) || 0 },
             feature_limits: { databases: 5, backups: 5, allocations: 1 },
         });

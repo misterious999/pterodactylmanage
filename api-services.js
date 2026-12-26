@@ -196,6 +196,114 @@ class PteroAPI {
         return this._request(`/api/application/nests/${nestId}/eggs/${eggId}?include=variables`);
     }
 
+    /**
+     * Resolve nestId, eggId, docker_image, startup, dan environment secara dinamis dari panel
+     * berdasarkan ID egg yang diminta (15 = NodeJS, 18/20 = Python).
+     */
+    async resolveEggDeployConfig(requestedEggId, fallbackNestId = 5) {
+        const reqId = parseInt(requestedEggId, 10) || 15;
+        const isPython = reqId === 18 || reqId === 20 || String(requestedEggId || '').toLowerCase().includes('python');
+        const fallback = isPython
+            ? {
+                nestId: 6,
+                eggId: 18,
+                dockerImage: 'ghcr.io/ptero-eggs/yolks:python_3.13',
+                startup: 'if [[ -d .git ]] && [[ "{{AUTO_UPDATE}}" == "1" ]]; then git pull; fi; if [[ ! -z "{{PY_PACKAGES}}" ]]; then pip install -U --prefix .local {{PY_PACKAGES}}; fi; if [[ -f /home/container/${REQUIREMENTS_FILE} ]]; then pip install -U --prefix .local -r ${REQUIREMENTS_FILE}; fi; /usr/local/bin/python /home/container/{{PY_FILE}}',
+                environment: { USER_UPLOAD: '0', AUTO_UPDATE: '0', PY_FILE: 'app.py', REQUIREMENTS_FILE: 'requirements.txt', PY_PACKAGES: '' },
+            }
+            : {
+                nestId: parseInt(fallbackNestId, 10) || 5,
+                eggId: reqId || 15,
+                dockerImage: 'ghcr.io/parkervcp/yolks:nodejs_20',
+                startup: 'if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == "1" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi;  if [[ ! -z ${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then      vars=$(echo ${CUSTOM_ENVIRONMENT_VARIABLES} | tr ";" "\\n");      for line in $vars;     do export $line;     done fi;  /usr/local/bin/${CMD_RUN};',
+                environment: { INST: 'npm', USER_UPLOAD: '0', AUTO_UPDATE: '0', CMD_RUN: 'npm start' },
+            };
+
+        let resolvedNestId = fallback.nestId;
+        let resolvedEggId = fallback.eggId;
+
+        try {
+            const nestsRes = await this.getNests();
+            const nests = (nestsRes && nestsRes.data) ? nestsRes.data : [];
+            const candidates = [];
+            for (const n of nests) {
+                const nId = parseInt(n.attributes?.id, 10);
+                const nName = String(n.attributes?.name || '');
+                const eggs = n.relationships?.eggs?.data || [];
+                for (const e of eggs) {
+                    const eId = parseInt(e.attributes?.id, 10);
+                    const eName = String(e.attributes?.name || '');
+                    candidates.push({ nestId: nId, nestName: nName, eggId: eId, eggName: eName });
+                }
+            }
+
+            let match = null;
+            if (isPython) {
+                match = candidates.find(c => (c.eggId === 18 || c.eggId === reqId) && /python|phyton/i.test(`${c.eggName} ${c.nestName}`))
+                    || candidates.find(c => /python|phyton/i.test(c.eggName))
+                    || candidates.find(c => /python|phyton/i.test(c.nestName))
+                    || candidates.find(c => c.eggId === 18 || c.eggId === reqId);
+            } else {
+                match = candidates.find(c => c.eggId === reqId && c.nestId === fallback.nestId)
+                    || candidates.find(c => c.eggId === reqId)
+                    || candidates.find(c => /node|bot|js|wa|tele/i.test(c.eggName));
+            }
+            if (match) {
+                resolvedNestId = match.nestId;
+                resolvedEggId = match.eggId;
+            }
+        } catch (e) {
+            console.warn('[PteroAPI] Gagal memuat daftar nests, memakai fallback egg:', e?.message || e);
+        }
+
+        try {
+            const eggRes = await this.getEggVariables(resolvedNestId, resolvedEggId);
+            const eggAttr = eggRes?.attributes || {};
+            const variables = eggAttr.relationships?.variables?.data || [];
+            const preset = {
+                PY_FILE: 'app.py',
+                REQUIREMENTS_FILE: 'requirements.txt',
+                PY_PACKAGES: '',
+                MAIN_FILE: 'index.js',
+                CMD_RUN: 'npm start',
+                INST: 'npm',
+                USER_UPLOAD: '0',
+                AUTO_UPDATE: '0',
+            };
+            const environment = {};
+            for (const v of variables) {
+                const a = v.attributes || {};
+                const key = a.env_variable;
+                if (!key) continue;
+                if (Object.prototype.hasOwnProperty.call(preset, key)) {
+                    environment[key] = preset[key];
+                } else if (String(a.rules || '').includes('required')) {
+                    environment[key] = (a.default_value !== undefined && a.default_value !== null && a.default_value !== '') ? String(a.default_value) : 'default';
+                } else if (a.default_value !== undefined && a.default_value !== null && a.default_value !== '') {
+                    environment[key] = String(a.default_value);
+                }
+            }
+
+            const dockerImagesObj = eggAttr.docker_images || {};
+            const dockerValues = Object.values(dockerImagesObj).filter(Boolean);
+            let dockerImage = eggAttr.docker_image || dockerValues[0] || fallback.dockerImage;
+            if (!isPython && dockerValues.includes('ghcr.io/parkervcp/yolks:nodejs_20')) {
+                dockerImage = 'ghcr.io/parkervcp/yolks:nodejs_20';
+            }
+
+            return {
+                nestId: resolvedNestId,
+                eggId: resolvedEggId,
+                dockerImage,
+                startup: eggAttr.startup || fallback.startup,
+                environment: Object.keys(environment).length ? environment : fallback.environment,
+            };
+        } catch (e) {
+            console.warn('[PteroAPI] Gagal memuat detail egg, memakai fallback konfigurasi:', e?.message || e);
+            return fallback;
+        }
+    }
+
     // Ganti game (menukar egg server tanpa hardcode ID karena ID berbeda antar panel)
     async getNests() {
         return this._request('/api/application/nests?include=eggs');

@@ -1287,7 +1287,7 @@
                 <label id="pfEggRow">Lingkungan Server
                     <select id="pfEgg">
                         <option value="15">NodeJS (Bot / Server)</option>
-                        <option value="20">Python (Bot / Server)</option>
+                        <option value="18">Python (Bot / Server)</option>
                     </select>
                 </label>
                 <div class="voucher-box" id="pfVoucherWrap">
@@ -3917,7 +3917,8 @@
             fillIfEmpty('pfPhone', prefill.phone);
             if (prefill.eggId) {
                 const eggEl = payEl('pfEgg');
-                if (eggEl && document.activeElement !== eggEl) eggEl.value = String(prefill.eggId);
+                const normalizedEgg = String(prefill.eggId) === '20' ? '18' : String(prefill.eggId);
+                if (eggEl && document.activeElement !== eggEl) eggEl.value = normalizedEgg;
             }
         }
 
