@@ -16,8 +16,8 @@ const GlobalConfig = {
     // SOLUSI PERMANEN: pasang Custom Domain untuk Worker agar tidak kena blokir DNS ISP.
     //   Cloudflare Dashboard -> Workers & Pages -> zeroix-gatekeeper
     //   -> Settings -> Domains & Routes -> Add -> Custom domain
-    //   -> isi: api.domainmu.web.id  (tunggu status Active)
-    WORKER_URL_PRIMARY: 'workermu',
+    //   -> isi: api.zeroixdarkmarket.web.id  (tunggu status Active)
+    WORKER_URL_PRIMARY: 'https://api.zeroixdarkmarket.web.id',
 
     // Domain workers.dev LAMA sengaja dipertahankan sebagai cadangan otomatis
     // (lihat workerFetch di bawah). Jadi kalau custom domain belum dipasang,
@@ -25,7 +25,7 @@ const GlobalConfig = {
     // fallback ini agar situs tidak mati total hanya karena satu domain.
     // Di jaringan yang tidak memblokir (WiFi/kampus/VPN), cadangan ini tetap
     // berfungsi penuh.
-    WORKER_URL_FALLBACK: 'https://nama-workermu.workers.dev',
+    WORKER_URL_FALLBACK: 'https://zeroix-gatekeeper.benak211.workers.dev',
 
     // Override tanpa deploy ulang lewat console browser (dipakai untuk uji cepat):
     //   localStorage.setItem('zeroix_worker_url', 'https://api.zeroixdarkmarket.web.id')
@@ -81,21 +81,21 @@ const GlobalConfig = {
     },
 
     // Nomor WhatsApp fallback tunggal jika store_settings/whatsapp di DB belum disetel
-    getDefaultWhatsapp: () => "-",
+    getDefaultWhatsapp: () => "62895416479539",
 
     normalizeWhatsapp: (raw) => {
         const d = String(raw == null ? '' : raw).replace(/\D/g, '');
         return d ? d.replace(/^0/, '62') : '';
     },
 
-    getFirebaseUrl: () => "https://Linkdatabasefirebase-default-rtdb.firebaseio.com",
+    getFirebaseUrl: () => "https://cobaaja-ac5d0-default-rtdb.firebaseio.com",
     
     // Domain dipastikan bersih dari https://
     getPteroDomain: (mode = 'private') => {
         const domains = {
-            private: "domain priv",
-            public: "domain pub",
-            public_v2: "domain pub v2"
+            private: "zerosystempriv.bypstar7.web.id",
+            public: "assistantzeroix.bypstar7.online",
+            public_v2: "zeropublikv2.bypstar7.online"
         };
         return domains[mode] || "localhost";
     },

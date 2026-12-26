@@ -15,7 +15,7 @@ const os = require('os');
 const fs = require('fs');
 const { execSync } = require('child_process');
 
-const WORKER_URL = (process.env.WORKER_URL || 'https://api.zeroixmarket.web.id').replace(/\/+$/, '');
+const WORKER_URL = (process.env.WORKER_URL || 'https://api.zeroixdarkmarket.web.id').replace(/\/+$/, '');
 const VPS_MODE = String(process.env.VPS_MODE || '').trim().toLowerCase();
 const VPS_SECRET = String(process.env.VPS_AGENT_SECRET || '').trim();
 const INTERVAL_MS = Math.max(10000, parseInt(process.env.VPS_INTERVAL_MS || '30000', 10) || 30000);
