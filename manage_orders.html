@@ -197,7 +197,7 @@
                         const hay = [
                             o.id, o.invoice, o.productName, o.voucherCode,
                             o.paid_by, o.issuer, o.provision?.username, o.provision?.phone,
-                            o.renewTarget?.username, o.upgradeTarget?.username, o.referral?.code
+                            o.renewTarget?.username, o.upgradeTarget?.username
                         ].join(' ').toLowerCase();
                         if (!hay.includes(q)) return false;
                     }
@@ -251,9 +251,6 @@
                     const voucherNote = o.voucherCode
                         ? `<div style="font-size:11px;color:var(--success);margin-top:3px;">Voucher: ${esc(o.voucherCode)} (-${formatRp(o.discountAmount || 0)})</div>`
                         : '';
-                    const refNote = o.referral?.code
-                        ? `<div style="font-size:11px;color:var(--primary);margin-top:2px;">Ref: ${esc(o.referral.code)}</div>`
-                        : '';
                     const safeId = esc(o.id);
                     const actionButtons = [
                         `<button type="button" class="btn-mini" onclick="lihatDetailOrder('${safeId}')">Detail</button>`,
@@ -272,12 +269,12 @@
                         <td>
                             <div style="font-weight:600;color:var(--ink);">${esc(o.productName || '-')}</div>
                             <span class="status-pill st-muted" style="margin-top:4px;">${esc(typeBadgeMap[o.orderType || 'new'] || 'BARU')}</span>
+                            ${Number(o.durationMonths || 1) > 1 ? `<span class="status-pill st-paid" style="margin-top:4px;">${Number(o.durationMonths)} BLN</span>` : ''}
                         </td>
                         <td>
                             <div class="mono" style="color:var(--primary);font-weight:600;">${esc(targetUser)}</div>
                             ${targetPhone ? `<div style="font-size:11.5px;color:var(--muted);">WA: ${esc(targetPhone)}</div>` : ''}
                             ${o.paid_by ? `<div style="font-size:11px;color:var(--muted);">By: ${esc(o.paid_by)}</div>` : ''}
-                            ${refNote}
                         </td>
                         <td>
                             <div class="mono" style="font-weight:700;color:var(--ink);">${formatRp(o.total ?? o.amount)}</div>
@@ -362,13 +359,13 @@
                     ['Invoice', o.invoice || '-'],
                     ['Tipe', (o.orderType || 'new').toUpperCase()],
                     ['Produk', o.productName || '-'],
+                    ['Durasi & Pengingat', `${Number(o.durationMonths || 1)} Bulan (${Number(o.durationDays || 30)} Hari)${Array.isArray(o.reminderStages) && o.reminderStages.length ? ' · Notif: ' + o.reminderStages.join(', ').toUpperCase() : ''}`],
                     ['Status Gateway', String(o.status || '-').toUpperCase()],
                     ['Nominal Dasar', formatRp(o.baseAmount ?? o.amount)],
                     ['Diskon Voucher', o.voucherCode ? `${o.voucherCode} (-${formatRp(o.discountAmount || 0)})` : '-'],
                     ['Total Tagihan', formatRp(o.total ?? o.amount)],
                     ['Kode Unik', formatRp(o.unique_code || 0)],
                     ['Pembayar / Issuer', [o.paid_by, o.issuer].filter(Boolean).join(' · ') || '-'],
-                    ['Referral Partner', o.referral?.code ? `${o.referral.code} (Komisi: ${formatRp(o.referralCommission || 0)})` : '-'],
                     ['Status Provision', o.provision?.status ? String(o.provision.status).toUpperCase() : 'BELUM DIPROSES'],
                     ['Username Target', o.provision?.username || o.renewTarget?.username || o.upgradeTarget?.username || '-'],
                     ['WhatsApp', o.provision?.phone || o.renewTarget?.phone || o.upgradeTarget?.phone || '-'],
@@ -393,7 +390,7 @@
                     return;
                 }
                 const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-                const header = ['OrderId', 'Invoice', 'Tanggal', 'Tipe', 'Produk', 'Status', 'Provision', 'Username', 'WhatsApp', 'Voucher', 'Diskon', 'Total', 'Referral'];
+                const header = ['OrderId', 'Invoice', 'Tanggal', 'Tipe', 'Produk', 'Status', 'Provision', 'Username', 'WhatsApp', 'Voucher', 'Diskon', 'Total'];
                 const lines = [header.join(',')];
                 list.forEach((o) => {
                     lines.push([
@@ -408,8 +405,7 @@
                         o.provision?.phone || o.renewTarget?.phone || o.upgradeTarget?.phone || '',
                         o.voucherCode || '',
                         Number(o.discountAmount || 0),
-                        Number(o.total ?? o.amount ?? 0),
-                        o.referral?.code || ''
+                        Number(o.total ?? o.amount ?? 0)
                     ].map(csvEsc).join(','));
                 });
                 const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });

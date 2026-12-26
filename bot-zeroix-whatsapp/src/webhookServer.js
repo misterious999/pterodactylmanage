@@ -51,7 +51,13 @@ function createWebhookServer(getSocketFn) {
                     ? '⚠️ *MASA TENGGANG (SUSPEND)*'
                     : r.stage === 'h1'
                       ? '⏰ *PENGINGAT H-1 EXPIRED*'
-                      : '🔔 *PENGINGAT EXPIRED*';
+                      : r.stage === 'h7'
+                        ? '🔔 *PENGINGAT H-7 EXPIRED*'
+                        : r.stage === 'h14'
+                          ? '📅 *PENGINGAT H-14 EXPIRED*'
+                          : /^m\d+$/i.test(String(r.stage || ''))
+                            ? '📆 *PENGINGAT BULANAN LAYANAN*'
+                            : '🔔 *PENGINGAT EXPIRED*';
             const body = [
                 stageTxt,
                 '',

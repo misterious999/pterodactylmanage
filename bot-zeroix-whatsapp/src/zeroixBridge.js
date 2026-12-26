@@ -104,17 +104,6 @@ async function setInstantUnlock(enabled) {
     return res;
 }
 
-async function setReferralPercent(percent) {
-    if (!config.firebase.secret) {
-        throw new Error('FIREBASE_SECRET belum diisi di .env sehingga bot tidak bisa mengubah store_settings.');
-    }
-    const clamped = Math.min(50, Math.max(0, Number(percent) || 0));
-    const res = await firebaseRest('store_settings', 'PATCH', { referralPercent: clamped });
-    cachedSettings = { ...cachedSettings, referralPercent: clamped };
-    cachedSettingsAt = Date.now();
-    return res;
-}
-
 async function getNodeStatus() {
     const res = await workerRequest('/status/nodes', 'GET');
     return res?.nodes || {};
@@ -163,7 +152,6 @@ module.exports = {
     firebaseRest,
     getStoreSettings,
     setInstantUnlock,
-    setReferralPercent,
     getNodeStatus,
     getRecentOrders,
     findOrderByQuery,

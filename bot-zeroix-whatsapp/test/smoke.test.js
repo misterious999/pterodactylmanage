@@ -8,7 +8,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const sentMessages = [];
 const firebasePatches = [];
-let mockStoreSettings = { instantUnlock: false, referralPercent: 5 };
+let mockStoreSettings = { instantUnlock: false };
 const mockOrder = {
     invoice: 'INV-TEST123',
     productName: 'Panel Public 2GB',
@@ -149,15 +149,7 @@ async function run() {
     assert.strictEqual(firebasePatches.length, 1);
     assert.ok(sentMessages.length >= 1);
 
-    // 3. Uji klik preset Komisi Referral 10% oleh Owner
-    const parsedRef = parseIncomingMessage(mockSock, {
-        key: { id: 'IN_2', remoteJid: '62895416479539@s.whatsapp.net', fromMe: false },
-        message: { buttonsResponseMessage: { selectedButtonId: 'zx:ref:set:10' } },
-    });
-    await dispatchMessage(mockSock, parsedRef);
-    assert.strictEqual(mockStoreSettings.referralPercent, 10);
-
-    // 4. Uji pelanggan forward teks bukti struk dengan Invoice (Opsi 4 Instant Auto-Unlock aktif)
+    // 3. Uji pelanggan forward teks bukti struk dengan Invoice (Opsi 4 Instant Auto-Unlock aktif)
     const beforeCount = sentMessages.length;
     const parsedCust = parseIncomingMessage(mockSock, {
         key: { id: 'IN_3', remoteJid: '6281234567890@s.whatsapp.net', fromMe: false },

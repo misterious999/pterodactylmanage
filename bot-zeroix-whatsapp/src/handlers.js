@@ -65,14 +65,11 @@ function extractOrderIdFromText(text) {
 async function sendOwnerHome(sock, chatJid, quoted) {
     const settings = await bridge.getStoreSettings().catch(() => ({}));
     const instantOn = Boolean(settings.instantUnlock);
-    const refPct =
-        settings.referralPercent !== undefined && settings.referralPercent !== '' ? Number(settings.referralPercent) : 5;
 
     const body = [
         `Panel kontrol cepat ZeroixDark langsung dari WhatsApp (tanpa mengetik command).`,
         '',
         `• *Instant Auto-Unlock (Opsi 4):* ${instantOn ? '🟢 AKTIF' : '🔴 MATI (Manual WA)'}`,
-        `• *Komisi Referral (Opsi 7):* ${refPct}%`,
         `• *Mode Bot:* Pterodactyl Ready`,
     ].join('\n');
 
@@ -97,11 +94,6 @@ async function sendOwnerHome(sock, chatJid, quoted) {
                 title: '📡 Cek Status Node Live',
                 description: 'Pantau RAM, CPU, Disk & Slot Port Private/Public/V2',
                 id: 'zx:nodes:status',
-            },
-            {
-                title: '💰 Atur Komisi Referral (%)',
-                description: `Pilih cepat persentase komisi referral (saat ini ${refPct}%)`,
-                id: 'zx:ref:menu',
             },
             {
                 title: '⚙️ Info Bot & Uptime',
@@ -398,28 +390,6 @@ async function dispatchMessage(sock, msg) {
             const cur = await bridge.getStoreSettings();
             const next = !cur.instantUnlock;
             await bridge.setInstantUnlock(next);
-            return sendOwnerHome(sock, msg.chat, msg.raw);
-        }
-
-        if (btn === 'zx:ref:menu') {
-            const cur = await bridge.getStoreSettings().catch(() => ({}));
-            const pct = cur.referralPercent !== undefined ? cur.referralPercent : 5;
-            return sendButtons(sock, msg.chat, {
-                title: '💰 ATUR KOMISI REFERRAL (OPSI 7)',
-                body: `Komisi aktif saat ini: *${pct}%*.\nPilih persentase baru dengan 1 klik tombol di bawah:`,
-                buttons: [
-                    btnReply('0% (Nonaktif)', 'zx:ref:set:0'),
-                    btnReply('5% (Standar)', 'zx:ref:set:5'),
-                    btnReply('10% (Promo)', 'zx:ref:set:10'),
-                    btnReply('15% (VIP)', 'zx:ref:set:15'),
-                    btnReply('🏠 Menu Owner', 'zx:owner:home'),
-                ],
-                quoted: msg.raw,
-            });
-        }
-
-        if (area === 'ref' && act === 'set') {
-            await bridge.setReferralPercent(parseInt(arg, 10) || 0);
             return sendOwnerHome(sock, msg.chat, msg.raw);
         }
 

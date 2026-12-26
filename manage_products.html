@@ -202,11 +202,29 @@
                     <p style="font-size: 11px; color: var(--text-sub); margin-top: 6px;">Menjadi tab navigasi otomatis di etalase produk.</p>
                 </div>
                 <div class="form-group">
-                    <label for="storeReferralPercent">Komisi Referral / Afiliasi (%)</label>
-                    <input type="number" id="storeReferralPercent" min="0" max="50" step="1" placeholder="5">
-                    <p style="font-size: 11px; color: var(--text-sub); margin-top: 6px;">Persentase komisi untuk partner dari link <code>?ref=username</code> (0 = nonaktif).</p>
+                    <label for="storeTelegramBot">Username Bot Telegram Toko</label>
+                    <input type="text" id="storeTelegramBot" placeholder="Contoh: ZeroixDarkBot (tanpa @)">
+                    <p style="font-size: 11px; color: var(--text-sub); margin-top: 6px;">Dipakai untuk tautan cepat Store Web dan Dashboard Pairing Bot.</p>
                 </div>
-                <div class="form-group" style="display:flex; flex-direction:column; justify-content:center;">
+                <div class="form-group full-width">
+                    <label>Diskon Durasi Multi-Bulan (%)</label>
+                    <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;">
+                        <div>
+                            <small style="display:block;font-size:11px;color:var(--text-sub);margin-bottom:4px;">2 Bulan (60 Hari)</small>
+                            <input type="number" id="storeDisc2m" min="0" max="50" step="1" placeholder="5">
+                        </div>
+                        <div>
+                            <small style="display:block;font-size:11px;color:var(--text-sub);margin-bottom:4px;">3 Bulan (90 Hari)</small>
+                            <input type="number" id="storeDisc3m" min="0" max="50" step="1" placeholder="10">
+                        </div>
+                        <div>
+                            <small style="display:block;font-size:11px;color:var(--text-sub);margin-bottom:4px;">6 Bulan (180 Hari)</small>
+                            <input type="number" id="storeDisc6m" min="0" max="50" step="1" placeholder="15">
+                        </div>
+                    </div>
+                    <p style="font-size: 11px; color: var(--text-sub); margin-top: 6px;">Potongan otomatis saat pembeli memilih paket 2, 3, atau 6 bulan di Store maupun Bot Telegram (0 = tanpa diskon).</p>
+                </div>
+                <div class="form-group full-width" style="display:flex; flex-direction:column; justify-content:center;">
                     <label style="display:flex; align-items:center; gap:10px; cursor:pointer; color: var(--text-main); text-transform:none; letter-spacing:0; font-size:13px;">
                         <input type="checkbox" id="storeInstantUnlock" style="width:20px; min-height:20px; height:20px; accent-color: var(--primary); cursor:pointer;">
                         <span>Aktifkan Mode <b>Instant Auto-Unlock QRIS</b></span>
@@ -288,6 +306,12 @@
                 <div class="form-group">
                     <label for="vExpiresAt">Kedaluwarsa (Opsional)</label>
                     <input type="date" id="vExpiresAt">
+                </div>
+                <div class="form-group full-width" style="display:flex; align-items:center; gap:10px;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer; color: var(--text-main); text-transform:none; letter-spacing:0; font-size:13px; margin:0;">
+                        <input type="checkbox" id="vShowInStore" checked style="width:20px; min-height:20px; height:20px; accent-color: var(--success); cursor:pointer;">
+                        <span>Tampilkan voucher ini di <b>Banner Promo Etalase Store &amp; Bot Telegram</b></span>
+                    </label>
                 </div>
             </div>
             <button type="button" class="btn-save" style="width: auto; margin-bottom: 18px;" onclick="simpanVoucher()">
@@ -518,7 +542,7 @@
         let lastCategoriesDatalistKey = null;
         let isUploading = false;
         const roleRenewDrafts = new Map();
-        const settingsDirty = { categories: false, whatsapp: false, referralPercent: false, instantUnlock: false };
+        const settingsDirty = { categories: false, whatsapp: false, instantUnlock: false, telegramBot: false, multiMonth: false };
 
         document.getElementById('roleRenewList')?.addEventListener('input', (ev) => {
             const inp = ev.target;
@@ -529,8 +553,11 @@
         ['input', 'change'].forEach((evt) => {
             document.getElementById('storeCategories')?.addEventListener(evt, () => { settingsDirty.categories = true; });
             document.getElementById('storeWhatsapp')?.addEventListener(evt, () => { settingsDirty.whatsapp = true; });
-            document.getElementById('storeReferralPercent')?.addEventListener(evt, () => { settingsDirty.referralPercent = true; });
             document.getElementById('storeInstantUnlock')?.addEventListener(evt, () => { settingsDirty.instantUnlock = true; });
+            document.getElementById('storeTelegramBot')?.addEventListener(evt, () => { settingsDirty.telegramBot = true; });
+            ['storeDisc2m', 'storeDisc3m', 'storeDisc6m'].forEach((id) => {
+                document.getElementById(id)?.addEventListener(evt, () => { settingsDirty.multiMonth = true; });
+            });
         });
 
         function syncKategoriDatalist(force = false) {
@@ -571,21 +598,32 @@
 
             const catEl = document.getElementById('storeCategories');
             const waEl = document.getElementById('storeWhatsapp');
-            const refEl = document.getElementById('storeReferralPercent');
             const unlockEl = document.getElementById('storeInstantUnlock');
+            const botEl = document.getElementById('storeTelegramBot');
             if (catEl && !settingsDirty.categories && document.activeElement !== catEl) {
                 catEl.value = catString;
             }
             if (waEl && !settingsDirty.whatsapp && document.activeElement !== waEl) {
                 waEl.value = waNumber;
             }
-            if (refEl && !settingsDirty.referralPercent && document.activeElement !== refEl) {
-                const rawRef = settings.referralPercent;
-                refEl.value = (rawRef !== undefined && rawRef !== null && rawRef !== '') ? String(rawRef) : '5';
-            }
             if (unlockEl && !settingsDirty.instantUnlock) {
                 unlockEl.checked = Boolean(settings.instantUnlock);
             }
+            if (botEl && !settingsDirty.telegramBot && document.activeElement !== botEl) {
+                botEl.value = String(settings.telegramBotUsername || '').trim().replace(/^@/, '');
+            }
+            const mm = (settings.multiMonthDiscounts && typeof settings.multiMonthDiscounts === 'object') ? settings.multiMonthDiscounts : {};
+            const discMap = [
+                ['storeDisc2m', mm[2] ?? mm['2'], '5'],
+                ['storeDisc3m', mm[3] ?? mm['3'], '10'],
+                ['storeDisc6m', mm[6] ?? mm['6'], '15'],
+            ];
+            discMap.forEach(([id, val, defVal]) => {
+                const el = document.getElementById(id);
+                if (el && !settingsDirty.multiMonth && document.activeElement !== el) {
+                    el.value = (val !== undefined && val !== null && val !== '') ? String(val) : defVal;
+                }
+            });
             const waWarn = document.getElementById('waDbStatusHint');
             if (waWarn) {
                 waWarn.style.display = rawWa ? 'none' : 'block';
@@ -755,16 +793,25 @@
                 wa = (window.GlobalConfig && GlobalConfig.getDefaultWhatsapp) ? GlobalConfig.getDefaultWhatsapp() : "62895416479539";
             }
             document.getElementById('storeWhatsapp').value = wa;
-            const rawPct = parseInt(document.getElementById('storeReferralPercent')?.value, 10);
-            const referralPercent = Number.isFinite(rawPct) ? Math.min(50, Math.max(0, rawPct)) : 5;
             const instantUnlock = Boolean(document.getElementById('storeInstantUnlock')?.checked);
+            const telegramBotUsername = String(document.getElementById('storeTelegramBot')?.value || '').trim().replace(/^@/, '');
+            const clampPct = (id, defVal) => {
+                const n = parseInt(document.getElementById(id)?.value, 10);
+                return Number.isFinite(n) ? Math.min(50, Math.max(0, n)) : defVal;
+            };
+            const multiMonthDiscounts = {
+                2: clampPct('storeDisc2m', 5),
+                3: clampPct('storeDisc3m', 10),
+                6: clampPct('storeDisc6m', 15),
+            };
 
-            database.ref('store_settings').update({ categories: cats, whatsapp: wa, referralPercent, instantUnlock }).then(() => {
+            database.ref('store_settings').update({ categories: cats, whatsapp: wa, instantUnlock, telegramBotUsername, multiMonthDiscounts }).then(() => {
                 settingsDirty.categories = false;
                 settingsDirty.whatsapp = false;
-                settingsDirty.referralPercent = false;
                 settingsDirty.instantUnlock = false;
-                openSysModal('success', 'KONFIGURASI TERSIMPAN', 'Pengaturan WhatsApp, kategori, Instant Auto-Unlock QRIS, dan komisi referral berhasil disinkronkan.');
+                settingsDirty.telegramBot = false;
+                settingsDirty.multiMonth = false;
+                openSysModal('success', 'KONFIGURASI TERSIMPAN', 'Pengaturan WhatsApp, kategori, Bot Telegram, Instant Auto-Unlock QRIS, dan diskon multi-bulan berhasil disinkronkan.');
             }).catch(e => {
                 openSysModal('error', 'KEGAGALAN SISTEM', 'Sinkronisasi gagal: ' + e.message);
             });
@@ -1130,13 +1177,14 @@
                         : '<span class="kategori-badge" style="color:var(--warning);border-color:rgba(251,191,36,0.4);background:rgba(251,191,36,0.12);">Nonaktif</span>');
                 const safeCode = escapeHtml(code);
                 return `<tr>
-                    <td><strong class="mono" style="color:var(--primary);">${safeCode}</strong></td>
+                    <td><strong class="mono" style="color:var(--primary);">${safeCode}</strong>${v.showInStore ? '<br><small style="color:var(--success);font-size:10.5px;">Tampil di Etalase</small>' : ''}</td>
                     <td class="mono">${escapeHtml(discText)}</td>
                     <td><span style="font-size:12px;">${escapeHtml(scopeLabel[v.appliesTo] || 'Semua')} · Min ${formatRupiah(v.minAmount || 0)}</span></td>
                     <td class="mono">${quotaText}</td>
                     <td>${statusBadge}</td>
                     <td>
                         <div class="action-group">
+                            <button type="button" class="btn-action btn-clone" onclick="blastVoucherTelegram('${safeCode}')">Blast Telegram</button>
                             <button type="button" class="btn-action btn-edit" onclick="toggleVoucherActive('${safeCode}')">${v.active !== false ? 'Matikan' : 'Aktifkan'}</button>
                             <button type="button" class="btn-action btn-delete" onclick="hapusVoucher('${safeCode}')">Hapus</button>
                         </div>
@@ -1160,6 +1208,7 @@
             const appliesTo = document.getElementById('vAppliesTo')?.value || 'all';
             const expDateStr = document.getElementById('vExpiresAt')?.value || '';
             const expiresAt = expDateStr ? new Date(expDateStr + 'T23:59:59+07:00').getTime() : 0;
+            const showInStore = Boolean(document.getElementById('vShowInStore')?.checked);
 
             if (!/^[A-Z0-9_-]{2,32}$/.test(code)) {
                 openSysModal('error', 'KODE TIDAK VALID', 'Kode voucher wajib 2–32 karakter huruf besar, angka, strip (-), atau underscore (_).');
@@ -1172,6 +1221,7 @@
             const existing = currentVouchersMap[code] || {};
             const payload = {
                 code, type, value, minAmount, maxDiscount, maxUses, appliesTo,
+                showInStore,
                 expiresAt: Number.isFinite(expiresAt) ? expiresAt : 0,
                 active: true,
                 usedCount: parseInt(existing.usedCount || 0, 10) || 0,
@@ -1208,6 +1258,30 @@
                     openSysModal('error', 'GAGAL', err.message);
                 }
             });
+        };
+
+        window.blastVoucherTelegram = async function(code) {
+            const v = currentVouchersMap[code];
+            if (!v) return;
+            const discText = v.type === 'fixed' ? formatRupiah(v.value) : `${v.value}%`;
+            const quota = v.maxUses > 0 ? `${Math.max(0, v.maxUses - (v.usedCount || 0))} kuota tersisa` : 'Terbatas waktu';
+            const message =
+                `Gunakan kode promo ${code} di checkout untuk mendapatkan potongan ${discText}!\n` +
+                `Ketersediaan: ${quota}\n` +
+                (v.minAmount > 0 ? `Minimal belanja: ${formatRupiah(v.minAmount)}` : 'Berlaku untuk semua paket layanan.');
+            try {
+                const token = localStorage.getItem('fzb_token') || '';
+                const res = await GlobalConfig.workerFetch('/admin/telegram-broadcast', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ title: `PROMO VOUCHER ${code}`, message })
+                });
+                const json = await res.json().catch(() => null);
+                if (!res.ok || !json?.ok) throw new Error(json?.error || 'Gagal menyiarkan ke Telegram.');
+                openSysModal('success', 'PROMO DISIARKAN', `Promo voucher <b>${escapeHtml(code)}</b> berhasil disiarkan ke Telegram (${json.sent}/${json.attempted} target).`);
+            } catch (err) {
+                openSysModal('error', 'GAGAL BLAST', err.message || 'Gagal mengirim siaran promo ke Telegram.');
+            }
         };
     </script>
     <script defer src="motion-fx.js?v=2"></script>

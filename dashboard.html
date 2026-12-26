@@ -207,12 +207,6 @@
         .btn-batal { background: var(--surface-2); color: var(--ink, #f1f5f9); border: 1px solid var(--border-color); min-height: 44px; padding: 10px 14px; width: 100%; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 12.5px; font-family: inherit; }
         .btn-batal:hover { border-color: var(--danger); color: var(--danger); }
         .btn-small-submit { background: var(--glossy-btn); color: var(--btn-ink); border-color: #7dd3fc; min-height: 40px; padding: 8px 12px; font-size: 12px; margin: 0; width: 100%; }
-        .ref-dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; margin-bottom: 16px; }
-        .ref-dash-stat { background: #08101e; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-        .ref-dash-stat small { display: block; font-size: 11px; color: var(--text-sub); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
-        .ref-dash-stat strong { font-size: 20px; font-weight: 800; color: var(--text-main); font-family: 'JetBrains Mono', monospace; }
-        .ref-link-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-        .ref-link-row input { flex: 1 1 240px; min-width: 0; min-height: 44px; padding: 10px 12px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--line-strong); color: var(--primary); font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
         .ref-hist-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
         .ref-hist-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; background: #08101e; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
     </style>
@@ -372,6 +366,10 @@
             <h3 style="color: var(--warning); margin: 0 0 6px 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px;"><svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: var(--warning);" aria-hidden="true"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 9h-2V5h2v6zm0 4h-2v-2h2v2z"/></svg> Broadcast Sistem Global</h3>
             <p style="font-size: 12.5px; color: var(--text-sub); margin-top: 0; margin-bottom: 12px;">Kirim pengumuman ke pengguna yang login di Control Center.</p>
             <textarea id="inputPengumuman" rows="3" aria-label="Pesan pengumuman" placeholder="Ketik pesan pengumuman di sini..." style="width: 100%; padding: 12px; border-radius: 8px; background: #0b1120; color: var(--text-main); border: 1px solid var(--border-color); font-family: inherit; margin-bottom: 12px; font-size: 13px;"></textarea>
+            <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-main); margin-bottom:12px; cursor:pointer;">
+                <input type="checkbox" id="chkPushTgBroadcast" style="width:18px; height:18px; accent-color:var(--primary); cursor:pointer;">
+                <span>Siarkan juga ke <b>Channel / Group Bot Telegram</b></span>
+            </label>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                 <button type="button" class="btn-action btn-warning" onclick="terbitkanPengumuman()" style="margin: 0; width: auto; padding: 10px 18px;">Transmisikan</button>
                 <button type="button" class="btn-batal" onclick="konfirmasiCabutPengumuman()" style="margin: 0; width: auto; padding: 10px 18px; border-color: rgba(248, 113, 113, 0.35); color: var(--danger);">Tarik Broadcast</button>
@@ -464,27 +462,31 @@
             </div>
         </section>
 
-        <section class="menu-section" id="sectionReferral" style="display: none;">
-            <h2 class="section-title" id="refSectionTitle">Program Referral &amp; Afiliasi</h2>
-            <div class="ref-dash-grid">
-                <div class="ref-dash-stat">
-                    <small id="refStatOrdersLabel">Order Referral Lunas</small>
-                    <strong id="refTotalOrders">0</strong>
-                </div>
-                <div class="ref-dash-stat">
-                    <small id="refStatCommissionLabel">Total Komisi Anda</small>
-                    <strong id="refTotalCommission" style="color: var(--success);">Rp 0</strong>
-                </div>
-                <div class="ref-dash-stat">
-                    <small>Tarif Komisi Toko</small>
-                    <strong id="refPercentRate" style="color: var(--primary);">5%</strong>
+        <section class="menu-section" id="sectionTelegramLink" style="display: none;">
+            <h2 class="section-title"><i class="ri-telegram-2-line" style="color:var(--primary);" aria-hidden="true"></i> Integrasi Bot Telegram</h2>
+            <p style="font-size:12.5px; color:var(--text-sub); margin-top:-6px; margin-bottom:14px;">Hubungkan akun Control Center Anda ke Bot Telegram untuk akses Quick Deploy dan pengingat masa aktif secara otomatis.</p>
+            <div id="tgLinkStatusBox" class="ref-hist-item" style="margin-bottom:12px;">
+                <span>Status: <b id="tgLinkStatusLabel" style="color:var(--warning);">Belum Terhubung</b></span>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-action btn-success" id="btnGenTgLink" style="width:auto; margin:0; padding:8px 14px;" onclick="buatKodeHubungkanTelegram()">Buat Kode Hubungkan</button>
+                    <button type="button" class="btn-action btn-danger" id="btnUnlinkTg" style="width:auto; margin:0; padding:8px 14px; display:none;" onclick="putusTautanTelegram()">Putus Tautan</button>
                 </div>
             </div>
-            <div class="ref-link-row" id="refShareRow">
-                <input type="text" id="refShareUrl" readonly aria-label="Link referral pribadi">
-                <button type="button" class="btn-action btn-success" style="width: auto; margin: 0;" onclick="salinLinkReferral()">Salin Link Referral</button>
+            <div id="tgLinkCodeBox" style="display:none; background:#08101e; border:1px solid var(--line-strong); border-radius:10px; padding:14px;">
+                <div style="font-size:12px; color:var(--text-sub); margin-bottom:6px;">Kode Pairing (Berlaku 15 Menit) — Kirim perintah <code style="color:var(--primary);">/hubungkan <span id="tgLinkCodeCmd"></span></code> di Bot Telegram atau klik tombol buka bot:</div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <code id="tgLinkCodeText" style="font-size:18px; font-weight:800; color:var(--primary); font-family:'JetBrains Mono', monospace; letter-spacing:1px;">-</code>
+                    <button type="button" class="btn-action btn-success" style="width:auto; margin:0; padding:8px 14px;" onclick="salinKodeTelegram()">Salin Kode</button>
+                    <a id="tgLinkDeepBtn" href="#" target="_blank" rel="noopener" class="btn-action btn-warning" style="display:none; width:auto; margin:0; padding:8px 14px; text-decoration:none; align-items:center;">Hubungkan Otomatis di Telegram</a>
+                </div>
             </div>
-            <div id="refHistoryList" class="ref-hist-list"></div>
+        </section>
+
+        <section class="menu-section" id="sectionAdminTickets" style="display: none;">
+            <h2 class="section-title"><i class="ri-customer-service-2-line" style="color:var(--primary);" aria-hidden="true"></i> Tiket Bantuan Pelanggan <span id="adminTicketCountBadge" class="role-badge" style="margin:0 0 0 8px;">0 Terbuka</span></h2>
+            <div id="adminTicketsList" class="ref-hist-list">
+                <div style="font-size:12.5px; color:var(--text-sub);">Memuat tiket bantuan...</div>
+            </div>
         </section>
     </main>
 
@@ -681,103 +683,148 @@
                 let avatarUrl = u.profilePic || `https://ui-avatars.com/api/?name=${username}&background=0284c7&color=fff&size=150`;
                 document.getElementById('sidebarProfilePic').src = avatarUrl;
                 document.getElementById('avatar').src = avatarUrl;
-                if (role !== 'demo' && u.referralStats) {
-                    const ordEl = document.getElementById('refTotalOrders');
-                    const comEl = document.getElementById('refTotalCommission');
-                    if (ordEl) ordEl.innerText = Number(u.referralStats.totalOrders || 0);
-                    if (comEl) comEl.innerText = 'Rp ' + Number(u.referralStats.totalCommission || 0).toLocaleString('id-ID');
+                const tgSec = document.getElementById('sectionTelegramLink');
+                if (tgSec && role !== 'demo') {
+                    tgSec.style.display = 'block';
+                    const lbl = document.getElementById('tgLinkStatusLabel');
+                    const btnUn = document.getElementById('btnUnlinkTg');
+                    if (u.telegramId) {
+                        if (lbl) {
+                            lbl.style.color = 'var(--success)';
+                            lbl.textContent = `Terhubung (${u.telegramUsername || u.telegramId})`;
+                        }
+                        if (btnUn) btnUn.style.display = 'inline-flex';
+                    } else {
+                        if (lbl) {
+                            lbl.style.color = 'var(--warning)';
+                            lbl.textContent = 'Belum Terhubung';
+                        }
+                        if (btnUn) btnUn.style.display = 'none';
+                    }
                 }
             }
         });
 
-        if (role === 'pemilik') {
-            const refSec = document.getElementById('sectionReferral');
-            if (refSec) refSec.style.display = 'block';
-            const titleEl = document.getElementById('refSectionTitle');
-            const lblOrders = document.getElementById('refStatOrdersLabel');
-            const lblCom = document.getElementById('refStatCommissionLabel');
-            const shareRow = document.getElementById('refShareRow');
-            if (titleEl) titleEl.textContent = 'Ringkasan Referral Global (Semua Partner)';
-            if (lblOrders) lblOrders.textContent = 'Total Order Referral';
-            if (lblCom) lblCom.textContent = 'Total Komisi Partner';
-            if (shareRow) shareRow.style.display = 'none';
-            database.ref('store_settings/referralPercent').on('value', (snap) => {
-                const raw = snap.val();
-                const pct = (raw !== null && raw !== undefined && raw !== '') ? Number(raw) : 5;
-                const el = document.getElementById('refPercentRate');
-                if (el) el.innerText = `${pct}%`;
-            });
-            database.ref('referrals').on('value', (snap) => {
-                const box = document.getElementById('refHistoryList');
-                const val = snap.val();
-                const rows = val ? Object.values(val).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0)) : [];
-                const totalCom = rows.reduce((s, r) => s + Number(r.commission || 0), 0);
-                const ordEl = document.getElementById('refTotalOrders');
-                const comEl = document.getElementById('refTotalCommission');
-                if (ordEl) ordEl.innerText = String(rows.length);
-                if (comEl) comEl.innerText = 'Rp ' + totalCom.toLocaleString('id-ID');
-                if (!box) return;
-                if (!rows.length) {
-                    box.innerHTML = '<div style="font-size:12px; color:var(--text-sub);">Belum ada komisi referral yang tercatat di toko.</div>';
-                    return;
+        let dashBotUsername = '';
+        database.ref('store_settings/telegramBotUsername').on('value', (snap) => {
+            dashBotUsername = String(snap.val() || '').trim().replace(/^@/, '');
+        });
+
+        async function buatKodeHubungkanTelegram() {
+            const btn = document.getElementById('btnGenTgLink');
+            if (btn) btn.disabled = true;
+            try {
+                const token = localStorage.getItem('fzb_token') || '';
+                const res = await GlobalConfig.workerFetch('/auth/telegram-link-code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }
+                });
+                const json = await res.json().catch(() => null);
+                if (!res.ok || !json?.code) throw new Error(json?.error || 'Gagal membuat kode pairing.');
+                document.getElementById('tgLinkCodeText').textContent = json.code;
+                document.getElementById('tgLinkCodeCmd').textContent = json.code;
+                const deepBtn = document.getElementById('tgLinkDeepBtn');
+                if (deepBtn && dashBotUsername) {
+                    deepBtn.href = `https://t.me/${encodeURIComponent(dashBotUsername)}?start=link_${encodeURIComponent(json.code)}`;
+                    deepBtn.style.display = 'inline-flex';
                 }
-                const escRef = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                box.innerHTML = rows.slice(0, 8).map((r) => `
-                    <div class="ref-hist-item">
-                        <div>
-                            <b>${escRef(r.productName)}</b> · Partner: <code style="color:var(--primary);">${escRef(r.referrerCode)}</code> · Pembeli: <code>${escRef(r.buyerUsername)}</code>
-                            <div style="font-size:11px; color:var(--text-sub);">Invoice: ${escRef(r.invoice)}</div>
-                        </div>
-                        <span style="color:var(--success); font-weight:700; font-family:'JetBrains Mono', monospace;">+Rp ${Number(r.commission || 0).toLocaleString('id-ID')}</span>
-                    </div>
-                `).join('');
-            });
-        } else if (role !== 'demo' && currentUserId && username && username !== 'Admin') {
-            const refSec = document.getElementById('sectionReferral');
-            const refUrlInp = document.getElementById('refShareUrl');
-            if (refSec) refSec.style.display = 'block';
-            if (refUrlInp) {
-                refUrlInp.value = `https://zeroixdarkmarket.web.id/store?ref=${encodeURIComponent(String(username).trim().toLowerCase())}`;
+                document.getElementById('tgLinkCodeBox').style.display = 'block';
+            } catch (e) {
+                showAiAlert(e.message || 'Gagal membuat kode pairing Telegram.', 'GAGAL');
+            } finally {
+                if (btn) btn.disabled = false;
             }
-            database.ref('store_settings/referralPercent').on('value', (snap) => {
-                const raw = snap.val();
-                const pct = (raw !== null && raw !== undefined && raw !== '') ? Number(raw) : 5;
-                const el = document.getElementById('refPercentRate');
-                if (el) el.innerText = `${pct}%`;
-            });
-            database.ref('referrals_by_user/' + currentUserId).limitToLast(5).on('value', (snap) => {
-                const box = document.getElementById('refHistoryList');
+        }
+        function salinKodeTelegram() {
+            const code = document.getElementById('tgLinkCodeText')?.textContent || '';
+            if (!code || code === '-') return;
+            navigator.clipboard?.writeText(`/hubungkan ${code}`).then(() => {
+                if (window.ZeroixToast) ZeroixToast('Perintah /hubungkan disalin!', 'success');
+                else showAiSuccess(`Perintah <code>/hubungkan ${code}</code> disalin.`, 'TERSALIN');
+            }).catch(() => {});
+        }
+        async function putusTautanTelegram() {
+            try {
+                const token = localStorage.getItem('fzb_token') || '';
+                const res = await GlobalConfig.workerFetch('/auth/telegram-unlink', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) throw new Error('Gagal memutus tautan.');
+                document.getElementById('tgLinkCodeBox').style.display = 'none';
+                showAiSuccess('Tautan Telegram berhasil diputus.', 'TERPUTUS');
+            } catch (e) {
+                showAiAlert(e.message, 'GAGAL');
+            }
+        }
+
+        if (role === 'pemilik') {
+            const tktSec = document.getElementById('sectionAdminTickets');
+            if (tktSec) tktSec.style.display = 'block';
+            const escT = (s) => String(s ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+            database.ref('support_tickets').on('value', (snap) => {
+                const box = document.getElementById('adminTicketsList');
+                const badge = document.getElementById('adminTicketCountBadge');
                 if (!box) return;
-                const val = snap.val();
-                if (!val) {
-                    box.innerHTML = '<div style="font-size:12px; color:var(--text-sub);">Belum ada komisi referral tercatat. Bagikan link di atas untuk mulai mendapatkan komisi.</div>';
+                const raw = snap.val() || {};
+                const list = Object.entries(raw)
+                    .map(([id, t]) => ({ id, ...(t || {}) }))
+                    .filter((t) => t.status !== 'closed')
+                    .sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
+                if (badge) badge.textContent = `${list.length} Terbuka`;
+                if (!list.length) {
+                    box.innerHTML = '<div style="font-size:12.5px; color:var(--text-sub);">Tidak ada tiket bantuan yang terbuka saat ini.</div>';
                     return;
                 }
-                const escRef = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                const rows = Object.values(val).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-                box.innerHTML = rows.map((r) => `
-                    <div class="ref-hist-item">
-                        <div>
-                            <b>${escRef(r.productName)}</b> · Pembeli: <code>${escRef(r.buyerUsername)}</code>
-                            <div style="font-size:11px; color:var(--text-sub);">Invoice: ${escRef(r.invoice)}</div>
+                box.innerHTML = list.slice(0, 12).map((t) => {
+                    const stColor = t.status === 'answered' ? 'var(--success)' : 'var(--warning)';
+                    const lastRep = Array.isArray(t.replies) && t.replies.length ? t.replies[t.replies.length - 1] : null;
+                    return `<div class="ref-hist-item" style="flex-direction:column; align-items:stretch; gap:8px;">
+                        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;">
+                            <div>
+                                <code style="color:var(--primary); font-weight:700;">${escT(t.id)}</code> · <b>${escT(t.subject)}</b>
+                                <div style="font-size:11.5px; color:var(--text-sub);">Dari: ${escT(t.name)} (${escT(t.contact)}) ${t.invoice ? '· Invoice: ' + escT(t.invoice) : ''}</div>
+                            </div>
+                            <span style="font-size:11px; font-weight:700; color:${stColor}; text-transform:uppercase;">${escT(t.status || 'open')}</span>
                         </div>
-                        <span style="color:var(--success); font-weight:700; font-family:'JetBrains Mono', monospace;">+Rp ${Number(r.commission || 0).toLocaleString('id-ID')}</span>
-                    </div>
-                `).join('');
+                        <div style="font-size:12.5px; color:var(--text-main); white-space:pre-line; background:#0c1526; padding:8px 10px; border-radius:8px; border:1px solid var(--line);">${escT(t.message)}</div>
+                        ${lastRep ? `<div style="font-size:11.5px; color:var(--text-sub);">Balasan terakhir (<b>${escT(lastRep.by)}</b>): ${escT(lastRep.message)}</div>` : ''}
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <input type="text" id="tktReply_${escT(t.id)}" placeholder="Tulis balasan ke pelanggan..." style="flex:1 1 200px; min-width:0; min-height:40px; padding:8px 10px; border-radius:8px; background:var(--input-bg); border:1px solid var(--line-strong); color:var(--text-main); font-size:12.5px;">
+                            <button type="button" class="btn-action btn-success" style="width:auto; margin:0; padding:8px 14px;" onclick="balasTiketAdmin('${escT(t.id)}', 'answered')">Kirim Balasan</button>
+                            <button type="button" class="btn-batal" style="width:auto; margin:0; padding:8px 14px;" onclick="balasTiketAdmin('${escT(t.id)}', 'closed')">Tutup Tiket</button>
+                        </div>
+                    </div>`;
+                }).join('');
             });
         }
 
-        function salinLinkReferral() {
-            const inp = document.getElementById('refShareUrl');
-            if (!inp || !inp.value) return;
-            navigator.clipboard?.writeText(inp.value).then(() => {
-                if (window.ZeroixToast) ZeroixToast('Link referral disalin!', 'success');
-                else showAiSuccess('Link referral disalin ke clipboard.', 'TERSALIN');
-            }).catch(() => {
-                inp.select();
-                document.execCommand('copy');
-                showAiSuccess('Link referral disalin ke clipboard.', 'TERSALIN');
-            });
+        async function balasTiketAdmin(ticketId, status) {
+            const inp = document.getElementById('tktReply_' + ticketId);
+            const replyText = inp ? inp.value.trim() : '';
+            if (status !== 'closed' && !replyText) {
+                showAiAlert('Tulis balasan terlebih dahulu sebelum mengirim.', 'BALASAN KOSONG');
+                return;
+            }
+            try {
+                const token = localStorage.getItem('fzb_token') || '';
+                const res = await GlobalConfig.workerFetch('/admin/ticket-reply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ ticketId, reply: replyText, status })
+                });
+                const json = await res.json().catch(() => null);
+                if (!res.ok || !json?.ok) throw new Error(json?.error || 'Gagal memperbarui tiket.');
+                if (inp) inp.value = '';
+                showAiSuccess(
+                    status === 'closed'
+                        ? `Tiket <b>${ticketId}</b> telah ditutup.`
+                        : `Balasan tiket <b>${ticketId}</b> tersimpan${json.telegramDelivered ? ' dan terkirim ke Telegram pelanggan' : ''}.`,
+                    'TIKET DIPERBARUI'
+                );
+            } catch (e) {
+                showAiAlert(e.message || 'Gagal memproses tiket.', 'GAGAL');
+            }
         }
 
         detakPresensi();
@@ -785,7 +832,27 @@
 
         function simpanFotoProfil() { if(role === 'demo') return showAiAlert("Sesi Demo tidak memiliki otorisasi modifikasi.", "AKSES DITOLAK"); let link = document.getElementById('inputProfileUrl').value.trim(); if(!link) return; const now = Date.now(); database.ref('users/' + currentUserId).update({ profilePic: link, updatedAt: now }).then(() => database.ref('activity_logs').push({ uid: currentUserId, username, role, action: "Memperbarui foto profil.", timestamp: now })).then(() => { showAiSuccess("Profil diperbarui."); document.getElementById('inputProfileUrl').value = ""; }); }
         function simpanPassword() { if(role === 'demo') return showAiAlert("Sesi Demo tidak memiliki otorisasi modifikasi.", "AKSES DITOLAK"); let passBaru = document.getElementById('inputPassBaru').value.trim(); if (!passBaru) return; const btnLock = async () => { try { await AuthBridge.changePassword(null, passBaru); tutupModal('modalPassword'); document.getElementById('inputPassBaru').value = ""; showAiSuccess("Sandi baru tersimpan. Semua sesi dicabut otomatis, kutandakan kamu ke halaman login..."); setTimeout(() => { localStorage.clear(); window.location.replace("login.html"); }, 2200); } catch (e) { showAiAlert(e.message || "Gagal memperbarui sandi.", "GAGAL"); } }; btnLock(); }
-        function terbitkanPengumuman() { if(role === 'demo') return showAiAlert("Sesi Demo tidak memiliki otorisasi modifikasi.", "AKSES DITOLAK"); let teks = document.getElementById('inputPengumuman').value.trim(); if(!teks) return; const now = Date.now(); database.ref('pengumuman_global').set({ pesan: teks, timestamp: now, dibuatOleh: username }).then(() => database.ref('activity_logs').push({ uid: currentUserId, username, role, action: "Menerbitkan broadcast global.", timestamp: now })).then(() => { showAiSuccess("Pesan disiarkan."); document.getElementById('inputPengumuman').value = ""; }); }
+        function terbitkanPengumuman() {
+            if(role === 'demo') return showAiAlert("Sesi Demo tidak memiliki otorisasi modifikasi.", "AKSES DITOLAK");
+            let teks = document.getElementById('inputPengumuman').value.trim();
+            if(!teks) return;
+            const pushTg = Boolean(document.getElementById('chkPushTgBroadcast')?.checked);
+            const now = Date.now();
+            database.ref('pengumuman_global').set({ pesan: teks, timestamp: now, dibuatOleh: username })
+                .then(() => database.ref('activity_logs').push({ uid: currentUserId, username, role, action: "Menerbitkan broadcast global.", timestamp: now }))
+                .then(async () => {
+                    if (pushTg) {
+                        const token = localStorage.getItem('fzb_token') || '';
+                        await GlobalConfig.workerFetch('/admin/telegram-broadcast', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                            body: JSON.stringify({ title: 'PENGUMUMAN ZEROIXDARK', message: teks })
+                        }).catch(() => {});
+                    }
+                    showAiSuccess(pushTg ? "Pesan disiarkan ke Website & Telegram." : "Pesan disiarkan.");
+                    document.getElementById('inputPengumuman').value = "";
+                });
+        }
         function logout() { AuthBridge.logout().catch(function(){}).then(function() { localStorage.clear(); window.location.replace("login.html"); }); }
         function bukaModalPassword() { 
             if(window.innerWidth <= 768) { toggleSidebar(); }

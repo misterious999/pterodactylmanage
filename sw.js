@@ -1,5 +1,5 @@
 /* ZeroixDark PWA Service Worker */
-const CACHE_NAME = 'zeroixdark-v96';
+const CACHE_NAME = 'zeroixdark-v99';
 
 const PRECACHE_ASSETS = [
     '/manifest.json',
@@ -175,4 +175,22 @@ self.addEventListener('fetch', (event) => {
             }).catch(() => caches.match(req))
         );
     }
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const targetUrl = (event.notification.data && event.notification.data.url) || '/store';
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+            for (const c of clients) {
+                if (c.url && c.url.includes('/store') && 'focus' in c) {
+                    return c.focus();
+                }
+            }
+            if (self.clients.openWindow) {
+                return self.clients.openWindow(targetUrl);
+            }
+            return null;
+        })
+    );
 });

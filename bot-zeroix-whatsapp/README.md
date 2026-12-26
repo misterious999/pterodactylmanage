@@ -1,13 +1,12 @@
 # Bot WhatsApp ZeroixDark (Serba Tombol · Pterodactyl Ready)
 
-Bot WhatsApp ringan memakai `@whiskeysockets/baileys` (`github:RahmadTenpoles/baileys`) untuk mengelola **Opsi 4 (Mode Instant Auto-Unlock)**, pantau transaksi QRIS, kirim akses panel/web ke pembeli lewat 1 tombol, cek node Pterodactyl live, atur komisi referral, serta menerima webhook pengingat expired (`WA_GATEWAY_URL`).
+Bot WhatsApp ringan memakai `@whiskeysockets/baileys` (`github:RahmadTenpoles/baileys`) untuk mengelola **Opsi 4 (Mode Instant Auto-Unlock)**, pantau transaksi QRIS, kirim akses panel/web ke pembeli lewat 1 tombol, cek node Pterodactyl live, serta menerima webhook pengingat expired (`WA_GATEWAY_URL`).
 
 ## Fitur Utama (Serba Tombol)
 - **Dashboard Owner (`menu`)**:
   - Toggle **Instant Auto-Unlock (Opsi 4)** (`Nyala / Mati`) langsung ke Firebase `store_settings/instantUnlock`.
   - Daftar **15 Order Terbaru** dalam menu pilih (`single_select`) lengkap dengan tombol **Cek Lunas JagoBayar**, **Deploy / Terapkan Sekarang**, **Kirim Akses ke Pembeli**, dan **Salin Data Akun**.
   - **Telemetri Node Live** (`Private`, `Public DE`, `Public V2`).
-  - **Atur Komisi Referral (%)** cepat via tombol preset `0%`, `5%`, `10%`, `15%`.
 - **Auto-Responder Pelanggan**:
   - Ketika pembeli mengirim pesan apa saja atau menyalin `*BUKTI TRANSAKSI*` / `INV-...` ke chat bot, bot otomatis mengecek status pembayaran QRIS. Jika lunas dan mode **Instant Auto-Unlock** aktif (atau nomor WA cocok), bot langsung membalas dengan tombol **Buka Halaman Login** + **Salin Data Akun**. Jika manual, bot langsung mengirim alert ke WhatsApp Owner dengan 1 tombol **Kirim Akses ke Pembeli**.
 - **Webhook Pengingat Expired (`POST /webhook/reminder`)**:
