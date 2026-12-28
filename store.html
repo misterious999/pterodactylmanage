@@ -95,25 +95,35 @@
 
         /* Navigasi Atas */
         .navbar {
-            display: flex; justify-content: space-between; align-items: center; gap: 12px;
-            padding: 14px 5%;
             background: rgba(6, 11, 22, 0.92);
             backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--line);
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
             position: sticky; top: 0; z-index: 100;
         }
+        .nav-inner {
+            max-width: 1200px; width: 100%; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center; gap: 14px;
+            padding: 10px 5%;
+        }
 
         .brand {
             display: inline-flex; align-items: center; gap: 10px;
-            font-size: 1.18rem; font-weight: 700; letter-spacing: -.02em;
-            color: var(--ink); text-decoration: none; cursor: pointer; min-height: 44px; flex-shrink: 0;
+            font-size: 1.12rem; font-weight: 700; letter-spacing: -.02em;
+            color: var(--ink); text-decoration: none; cursor: pointer; min-height: 40px; flex-shrink: 0;
         }
-        .brand svg { width: 32px; height: 32px; flex-shrink: 0; }
+        .brand svg { width: 30px; height: 30px; flex-shrink: 0; }
         .brand span b { color: var(--a1); font-weight: 800; }
 
-        .nav-actions { display: flex; align-items: center; gap: 10px; }
-        .store-nav-drawer { display: contents; }
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+        .store-nav-drawer { display: flex; align-items: center; gap: 6px; }
+        .nav-link-plain {
+            display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
+            padding: 8px 11px; border-radius: 8px; color: var(--muted); font-size: .86rem; font-weight: 600;
+            transition: color 150ms ease, background-color 150ms ease; white-space: nowrap;
+        }
+        .nav-link-plain:hover { color: var(--ink); background: rgba(32, 227, 178, 0.08); }
+        .nav-sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; flex-shrink: 0; }
         .store-burger {
             display: none; align-items: center; justify-content: center;
             min-width: 44px; min-height: 44px; padding: 8px 12px;
@@ -123,17 +133,17 @@
         }
         .store-burger:hover { border-color: var(--a1); color: var(--a1); }
         .btn-nav-home {
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
-            color: var(--muted); font-size: .86rem; font-weight: 600;
-            padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line);
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px;
+            color: var(--muted); font-size: .85rem; font-weight: 600;
+            padding: 8px 13px; border-radius: 10px; border: 1px solid var(--line);
             background: var(--glossy-surface); box-shadow: var(--glossy-sheen);
             transition: border-color 150ms ease, color 150ms ease;
         }
         .btn-nav-home:hover { color: var(--a1); border-color: var(--a1); }
         .btn-login {
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
-            padding: 9px 16px; border-radius: 10px;
-            font-size: .86rem; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px;
+            padding: 8px 15px; border-radius: 10px;
+            font-size: .85rem; font-weight: 700; white-space: nowrap;
             color: var(--btn-ink); background: var(--glossy-btn); border: 1px solid #7dd3fc;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px rgba(14, 165, 233, 0.2);
             transition: filter 150ms ease;
@@ -797,8 +807,12 @@
         @media (max-width: 1024px) {
             .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
         }
-        @media (max-width: 860px) {
+        .drawer-login-only { display: none; }
+        @media (max-width: 960px) {
             .store-burger { display: inline-flex; }
+            .mobile-hide-cta { display: none !important; }
+            .drawer-login-only { display: inline-flex; }
+            .nav-sep { display: none; }
             .store-nav-drawer {
                 display: none;
                 position: absolute; top: 100%; left: 0; right: 0;
@@ -810,9 +824,11 @@
                 z-index: 99;
             }
             .store-nav-drawer.open { display: flex; }
+            .store-nav-drawer .nav-link-plain,
             .store-nav-drawer .btn-nav-home,
             .store-nav-drawer .btn-login,
-            .store-nav-drawer .zx-cmd-trigger { width: 100%; justify-content: center; }
+            .store-nav-drawer .zx-cmd-trigger { width: 100%; justify-content: center; min-height: 44px; }
+            .store-nav-drawer .nav-link-plain { background: #09101a; border: 1px solid var(--line); }
         }
         @media (max-width: 720px) {
             .specs-grid { grid-template-columns: 1fr; }
@@ -830,10 +846,11 @@
             .btn-renew-quick { flex: 1 1 auto; justify-content: center; }
         }
         @media (max-width: 540px) {
-            .navbar { padding: 12px 4%; }
-            .nav-actions { gap: 10px; }
-            .brand { font-size: 1.05rem; gap: 8px; }
-            .btn-nav-orders { padding: 8px 12px; font-size: 12.5px; }
+            .nav-inner { padding: 10px 4%; gap: 8px; }
+            .nav-actions { gap: 6px; }
+            .brand { font-size: 1.04rem; gap: 8px; }
+            .btn-nav-notif, .btn-nav-orders { padding: 8px 10px; font-size: 12.5px; }
+            .btn-nav-notif .nav-text { display: none; }
             .hero { padding: 26px 4% 20px; }
             .btn-category { padding: 9px 14px; font-size: 12.5px; }
         }
@@ -841,41 +858,45 @@
             *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
         }
     </style>
-    <link rel="stylesheet" href="esports-hud-web.css?v=2">
+    <link rel="stylesheet" href="esports-hud-web.css?v=3">
 </head>
 <body>
     <script src="page-loader.js?v=80"></script>
 
     <header class="navbar">
-        <a class="brand" href="/">
-            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <rect x="2" y="2" width="60" height="60" rx="14" fill="#0c1526" stroke="#38bdf8" stroke-width="2"/>
-                <path d="M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z" fill="#38bdf8"/>
-                <path d="M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z" fill="#f1f5f9"/>
-            </svg>
-            <span>Zeroix<b>Dark</b></span>
-        </a>
-        <nav class="nav-actions" aria-label="Navigasi Toko">
-            <button type="button" class="btn-nav-notif" id="btnNavNotif" onclick="bukaModalNotifikasi()" title="Pusat Notifikasi &amp; Pengingat" aria-label="Pusat Notifikasi">
-                <i class="ri-notification-3-line" aria-hidden="true"></i>
-                <span class="nav-text">Notif</span>
-                <span class="order-badge" id="storeNotifBadge" style="display:none;">0</span>
-            </button>
-            <button type="button" class="btn-nav-orders" onclick="bukaModalRiwayat()" title="Lihat riwayat transaksi dan data panel saya">
-                <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
-                <span class="nav-text">Pesanan</span>
-                <span class="order-badge" id="orderBadge" style="display:none;">0</span>
-            </button>
-            <div class="store-nav-drawer" id="storeNavDrawer">
-                <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i> <span>Cari Cepat</span> <kbd>Ctrl+K</kbd></button>
-                <a href="/status" class="btn-nav-home" title="Status Node"><i class="ri-pulse-line" aria-hidden="true"></i> <span>Status</span></a>
-                <a href="/" class="btn-nav-home"><i class="ri-home-5-line" aria-hidden="true"></i> <span>Beranda</span></a>
-                <a href="/login" class="btn-login"><i class="ri-shield-keyhole-line" aria-hidden="true"></i> <span>Login Panel</span></a>
-            </div>
-            <button type="button" class="store-burger" id="storeBurger" aria-label="Buka menu toko" aria-expanded="false" aria-controls="storeNavDrawer">
-                <i class="ri-menu-line" aria-hidden="true"></i>
-            </button>
-        </nav>
+        <div class="nav-inner">
+            <a class="brand" href="/">
+                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <rect x="2" y="2" width="60" height="60" rx="14" fill="#0c1526" stroke="#38bdf8" stroke-width="2"/>
+                    <path d="M 19 17.5 H 43 C 45.8 17.5 47.8 19.5 47.2 22.3 L 31.2 38.3 C 30.5 39 29.5 39.4 28.5 39.4 H 24.5 C 23.3 39.4 22.6 38.1 23.3 37.1 L 37.8 24.5 H 19 C 17.3 24.5 16 23.2 16 21.5 V 20.5 C 16 18.8 17.3 17.5 19 17.5 Z" fill="#38bdf8"/>
+                    <path d="M 45 46.5 H 21 C 18.2 46.5 16.2 44.5 16.8 41.7 L 32.8 25.7 C 33.5 25 34.5 24.6 35.5 24.6 H 39.5 C 40.7 24.6 41.4 25.9 40.7 26.9 L 26.2 39.5 H 45 C 46.7 39.5 48 40.8 48 42.5 V 43.5 C 48 45.2 46.7 46.5 45 46.5 Z" fill="#f1f5f9"/>
+                </svg>
+                <span>Zeroix<b>Dark</b></span>
+            </a>
+            <nav class="nav-actions" aria-label="Navigasi Toko">
+                <div class="store-nav-drawer" id="storeNavDrawer">
+                    <a href="/" class="nav-link-plain"><i class="ri-home-5-line" aria-hidden="true"></i> <span>Beranda</span></a>
+                    <a href="/status" class="nav-link-plain" title="Status Node"><i class="ri-pulse-line" aria-hidden="true"></i> <span>Status Node</span></a>
+                    <span class="nav-sep" aria-hidden="true"></span>
+                    <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i> <span>Cari</span> <kbd>Ctrl+K</kbd></button>
+                    <a href="/login" class="btn-login drawer-login-only"><i class="ri-shield-keyhole-line" aria-hidden="true"></i> <span>Login Panel</span></a>
+                </div>
+                <button type="button" class="btn-nav-notif" id="btnNavNotif" onclick="bukaModalNotifikasi()" title="Pusat Notifikasi &amp; Pengingat" aria-label="Pusat Notifikasi">
+                    <i class="ri-notification-3-line" aria-hidden="true"></i>
+                    <span class="nav-text">Notif</span>
+                    <span class="order-badge" id="storeNotifBadge" style="display:none;">0</span>
+                </button>
+                <button type="button" class="btn-nav-orders" onclick="bukaModalRiwayat()" title="Lihat riwayat transaksi dan data panel saya">
+                    <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
+                    <span class="nav-text">Pesanan</span>
+                    <span class="order-badge" id="orderBadge" style="display:none;">0</span>
+                </button>
+                <a href="/login" class="btn-login mobile-hide-cta"><i class="ri-shield-keyhole-line" aria-hidden="true"></i> <span>Login</span></a>
+                <button type="button" class="store-burger" id="storeBurger" aria-label="Buka menu toko" aria-expanded="false" aria-controls="storeNavDrawer">
+                    <i class="ri-menu-line" aria-hidden="true"></i>
+                </button>
+            </nav>
+        </div>
     </header>
 
     <main>

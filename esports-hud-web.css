@@ -67,11 +67,12 @@ body {
 /* Navbar & Header Bersih */
 .navbar,
 .top-nav {
-    background: rgba(10, 15, 20, 0.90) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid #1e2c3a !important;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.36) !important;
+    min-height: 64px;
+    background: rgba(10, 15, 20, 0.88) !important;
+    backdrop-filter: blur(14px) saturate(135%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    border-bottom: 1px solid rgba(30, 44, 58, 0.85) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34) !important;
 }
 
 .navbar::after,
@@ -80,9 +81,9 @@ body {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: -1px;
     height: 1px;
-    background: linear-gradient(90deg, rgba(32, 227, 178, 0.55) 0%, rgba(32, 227, 178, 0.12) 55%, rgba(255, 70, 85, 0.45) 100%);
+    background: linear-gradient(90deg, rgba(32, 227, 178, 0) 0%, rgba(32, 227, 178, 0.45) 30%, rgba(32, 227, 178, 0.16) 70%, rgba(255, 70, 85, 0.32) 100%);
     pointer-events: none;
 }
 
@@ -114,11 +115,36 @@ body {
 }
 
 .nav-links {
-    gap: 16px !important;
+    gap: 12px !important;
 }
 
-.nav-links a.nav-a {
+.nav-links a.nav-a,
+.nav-link-plain {
     white-space: nowrap;
+    border-radius: 8px;
+}
+
+.navbar .btn,
+.navbar .btn-nav-home,
+.navbar .btn-login,
+.navbar .btn-nav-notif,
+.navbar .btn-nav-orders,
+.navbar .zx-cmd-trigger,
+.top-nav .zx-cmd-trigger,
+.top-nav .btn-menu,
+.top-nav .user-profile {
+    min-height: 40px;
+    height: 40px;
+}
+
+@media (max-width: 1040px) {
+    .navbar .burger,
+    .navbar .store-burger,
+    .navbar .status-burger {
+        min-width: 44px;
+        min-height: 44px;
+        height: 44px;
+    }
 }
 
 /* Sidebar Dashboard */
