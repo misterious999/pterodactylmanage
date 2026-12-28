@@ -401,7 +401,7 @@
         function getActions() {
             var items = [
                 { icon: 'ri-home-5-line', title: 'Beranda ZeroixDark', sub: 'Ringkasan layanan, telemetri, dan katalog', tag: 'Hal', run: function () { window.location.href = '/'; } },
-                { icon: 'ri-shopping-bag-3-line', title: 'Toko Layanan & Panel', sub: 'Beli Panel Private, Public, Public V2 & Role', tag: 'Toko', run: function () { window.location.href = '/store'; } },
+                { icon: 'ri-shopping-bag-3-line', title: 'Toko Layanan & Panel', sub: 'Beli Panel Server Publik & Role', tag: 'Toko', run: function () { window.location.href = '/store'; } },
                 { icon: 'ri-pulse-line', title: 'Status Node & Gateway', sub: 'Pantau RAM, CPU, Disk & slot port live', tag: 'Live', run: function () { window.location.href = '/status'; } },
                 { icon: 'ri-shield-keyhole-line', title: 'Masuk Control Center', sub: 'Login ke panel manajemen server & reseller', tag: 'Auth', run: function () { window.location.href = '/login'; } },
                 { icon: 'ri-slideshow-3-line', title: 'Halaman Video Promo', sub: 'Presentasi interaktif ZeroixDark', tag: 'Media', run: function () { window.location.href = '/promo-video'; } },

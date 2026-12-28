@@ -377,9 +377,7 @@
                         <label for="panelMode">Spesifikasi Panel Otomatis</label>
                         <select id="panelMode" onchange="togglePanelSpec()">
                             <option value="">Otomatis dari kategori &amp; nama produk</option>
-                            <option value="private">Manual: Panel Private</option>
                             <option value="public">Manual: Panel Public</option>
-                            <option value="public_v2">Manual: Panel Public V2</option>
                         </select>
                         <small id="panelDeteksi" style="display:block; margin-top:6px; font-size:11px; color:var(--text-sub);"></small>
                     </div>
@@ -466,7 +464,7 @@
         </div>
     </div>
 
-    <script src="config.js?v=81"></script>
+    <script src="config.js?v=82"></script>
     <script src="db-bridge.js?v=78"></script>
 
     <script>
@@ -1043,7 +1041,7 @@
                     document.getElementById('hargaPerpanjang').value = customRnp > 0 ? customRnp : '';
                     document.getElementById('diskon').value = data.diskon || '';
                     document.getElementById('deskripsi').value = data.deskripsi;
-                    document.getElementById('panelMode').value = data.panel?.mode || '';
+                    document.getElementById('panelMode').value = data.panel?.mode === 'public' ? 'public' : '';
                     document.getElementById('panelRam').value = data.panel?.ram ?? 4096;
                     document.getElementById('panelDisk').value = data.panel?.disk ?? 2048;
                     document.getElementById('panelCpu').value = data.panel?.cpu ?? 100;
@@ -1285,6 +1283,6 @@
             }
         };
     </script>
-    <script defer src="motion-fx.js?v=4"></script>
+    <script defer src="motion-fx.js?v=5"></script>
 </body>
 </html>

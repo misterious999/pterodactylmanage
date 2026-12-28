@@ -392,15 +392,6 @@
         </div>
 
         <div class="stats-grid">
-            <div class="stat-card stat-duo" id="cardPrivate" style="display: none;">
-                <div class="stat-icon-wrapper"><svg viewBox="0 0 24 24" style="fill: var(--primary);" aria-hidden="true"><path d="M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zm-4 5h-2v-2h2v2zm0-9h-2V7h2v2zm4-6H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1z"/></svg></div>
-                <div class="stat-info">
-                    <p class="stat-value" id="countPrivate">...</p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg> <span>Server Private</span></p>
-                    <div class="stat-split"></div>
-                    <p class="stat-value stat-value-sm" id="usersPrivate">...</p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> <span>User Private</span></p>
-                    <div class="stat-vps" id="vpsPrivate">RAM: ... · CPU: ...</div>
-                </div>
-            </div>
             <div class="stat-card stat-duo" id="cardPublic" style="display: none;">
                 <div class="stat-icon-wrapper"><svg viewBox="0 0 24 24" style="fill: var(--success);" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div>
                 <div class="stat-info">
@@ -408,15 +399,6 @@
                     <div class="stat-split"></div>
                     <p class="stat-value stat-value-sm" id="usersPublic">...</p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> <span>User Publik</span></p>
                     <div class="stat-vps" id="vpsPublic">RAM: ... · CPU: ...</div>
-                </div>
-            </div>
-            <div class="stat-card stat-duo" id="cardPublicV2" style="display: none;">
-                <div class="stat-icon-wrapper"><svg viewBox="0 0 24 24" style="fill: var(--primary);" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.59 7.58L10 16.17l-2.59-2.58L6 15l4 4 8-8z"/></svg></div>
-                <div class="stat-info">
-                    <p class="stat-value" id="countPublicV2">...</p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg> <span>Server Publik V2</span></p>
-                    <div class="stat-split"></div>
-                    <p class="stat-value stat-value-sm" id="usersPublicV2">...</p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> <span>User Publik V2</span></p>
-                    <div class="stat-vps" id="vpsPublicV2">RAM: ... · CPU: ...</div>
                 </div>
             </div>
             <div class="stat-card" id="boxTotalUserPanel" style="display: none;">
@@ -439,27 +421,11 @@
             </div>
         </section>
 
-        <section class="menu-section" id="sectionPrivate" style="display: none;">
-            <h2 class="section-title">Infrastruktur Private</h2>
-            <div class="menu-grid">
-                <a href="manage_ptero_users.html?mode=private" class="menu-card card-private"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg><h3>Automasi Deploy (User+Server)</h3></div><p>Pembuatan akun user dan server baru pada Node Private.</p></a>
-                <a href="manage_ptero_servers.html?mode=private" class="menu-card card-private"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg><h3>Alokasi Server Tambahan</h3></div><p>Deploy server Private tambahan untuk user yang sudah terdaftar.</p></a>
-            </div>
-        </section>
-
         <section class="menu-section" id="sectionPublic" style="display: none;">
             <h2 class="section-title">Infrastruktur Publik</h2>
             <div class="menu-grid">
                 <a href="manage_ptero_users.html?mode=public" class="menu-card card-public"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg><h3>Automasi Deploy (User+Server)</h3></div><p>Pembuatan akun user dan server baru pada Node Publik.</p></a>
                 <a href="manage_ptero_servers.html?mode=public" class="menu-card card-public"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg><h3>Alokasi Server Tambahan</h3></div><p>Deploy server Publik tambahan untuk user yang sudah terdaftar.</p></a>
-            </div>
-        </section>
-
-        <section class="menu-section" id="sectionPublicV2" style="display: none;">
-            <h2 class="section-title">Infrastruktur Publik V2</h2>
-            <div class="menu-grid">
-                <a href="manage_ptero_users.html?mode=public_v2" class="menu-card card-public"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg><h3>Automasi Deploy V2 (User+Server)</h3></div><p>Pembuatan akun user dan server pada Node Publik V2 Indonesia.</p></a>
-                <a href="manage_ptero_servers.html?mode=public_v2" class="menu-card card-public"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg><h3>Alokasi Server V2 Tambahan</h3></div><p>Deploy server Publik V2 untuk user yang sudah terdaftar.</p></a>
             </div>
         </section>
 
@@ -508,8 +474,8 @@
 
     <div id="modalConfirm" class="system-modal-overlay" role="dialog" aria-modal="true"><div class="system-modal-popup" style="border-top: 3px solid var(--danger);"><svg class="modal-icon danger" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg><h3 style="color: var(--danger);">OTORISASI EKSEKUSI</h3><p id="confirmBody" style="color: var(--text-main); font-size: 13px; margin-bottom: 18px;">Anda akan melakukan pencabutan broadcast. Lanjutkan operasi?</p><div style="display: flex; gap: 10px;"><button type="button" class="btn-action btn-danger" style="margin: 0; flex: 1;" onclick="eksekusiCabutPengumuman()">Eksekusi</button><button type="button" class="btn-batal" style="margin: 0; flex: 1;" onclick="tutupModal('modalConfirm')">Batal</button></div></div></div>
 
-    <script src="config.js?v=81"></script>
-    <script src="api-services.js?v=79"></script>
+    <script src="config.js?v=82"></script>
+    <script src="api-services.js?v=80"></script>
     <script src="ui-confirm.js?v=79"></script>
     <script src="db-bridge.js?v=78"></script>
 
@@ -593,18 +559,14 @@
         // supaya kartu Tinjauan Infrastruktur tidak menampilkan panel yang
         // sebenarnya akan ditolak Worker (tampilan menggantung "Err" palsu).
         const PANEL_ACCESS_UI = {
-            pemilik:            ['private', 'public', 'public_v2'],
-            reseller:           ['private'],
-            reseller_private:   ['private'],
-            reseller_public:    ['public'],
-            partner_public:     ['public'],
-            reseller_public_v2: ['public_v2'],
-            partner_public_v2:  ['public_v2'],
-            demo:               ['public'],
+            pemilik:         ['public'],
+            reseller_public: ['public'],
+            partner_public:  ['public'],
+            demo:            ['public'],
         };
-        const cardIdByPanel = { private: 'cardPrivate', public: 'cardPublic', public_v2: 'cardPublicV2' };
+        const cardIdByPanel = { public: 'cardPublic' };
         const allowedPanels = PANEL_ACCESS_UI[role] || [];
-        const canManageWeb = ['pemilik', 'partner_public', 'partner_public_v2', 'demo'].includes(role);
+        const canManageWeb = ['pemilik', 'partner_public', 'demo'].includes(role);
 
         // Role tanpa akses panel satupun dan bukan pengelola web: sembunyikan
         // seluruh grid statistik supaya tidak menyisakan celah kosong di bawah header.
@@ -619,17 +581,12 @@
             if (el) el.style.display = 'flex';
         });
 
-        // Seksi menu deploy mengikuti panel yang boleh diakses role, tidak
-        // diikat ke role pengelola web, supaya tombol "Automasi Deploy
-        // (User+Server)" dan "Alokasi Server Tambahan" tetap tampil untuk
-        // reseller dan semua role lain yang punya akses panel tersebut.
-        if (allowedPanels.includes('private')) document.getElementById('sectionPrivate').style.display = 'block';
+        // Seksi menu deploy mengikuti panel yang boleh diakses role.
         if (allowedPanels.includes('public')) document.getElementById('sectionPublic').style.display = 'block';
-        if (allowedPanels.includes('public_v2')) document.getElementById('sectionPublicV2').style.display = 'block';
 
         if (canManageWeb) {
             document.getElementById('sectionWeb').style.display = 'block';
-            if (['pemilik', 'partner_public', 'partner_public_v2'].includes(role)) {
+            if (['pemilik', 'partner_public'].includes(role)) {
                 document.getElementById('boxTotalUserPanel').style.display = 'flex';
                 document.getElementById('boxOnlineUser').style.display = 'flex';
             }
@@ -644,9 +601,6 @@
             document.getElementById('titleTotalUser').innerText = 'Total Entitas';
         } else if (role === 'partner_public') {
             document.getElementById('titleTotalUser').innerText = 'Jaringan Anda';
-            document.getElementById('menuExpired').style.display = 'block';
-        } else if (role === 'partner_public_v2') {
-            document.getElementById('titleTotalUser').innerText = 'Jaringan V2 Anda';
             document.getElementById('menuExpired').style.display = 'block';
         } else if (role === 'demo') {
             // Sesi Demo: hanya lihat isi publik. Halaman Kelola Akses Web menolak
@@ -873,16 +827,14 @@
         // panel. Angka mengikuti cakupan yang memang terlihat oleh role:
         // pemilik melihat total seluruh panel, role lain melihat data jaringan
         // mereka sendiri, selaras dengan isi halaman Kelola User/Server.
-        const apiPriv = new PteroAPI('private');
         const apiPub = new PteroAPI('public');
-        const apiPubV2 = new PteroAPI('public_v2');
 
-        const LABEL_PANEL = { private: 'Private', public: 'Publik', public_v2: 'Publik V2' };
+        const LABEL_PANEL = { public: 'Publik' };
         const statPanels = allowedPanels.map((m) => ({
-            api: { private: apiPriv, public: apiPub, public_v2: apiPubV2 }[m],
-            label: LABEL_PANEL[m],
-            elSrv: { private: 'countPrivate', public: 'countPublic', public_v2: 'countPublicV2' }[m],
-            elUsr: { private: 'usersPrivate', public: 'usersPublic', public_v2: 'usersPublicV2' }[m],
+            api: apiPub,
+            label: LABEL_PANEL[m] || 'Publik',
+            elSrv: 'countPublic',
+            elUsr: 'usersPublic',
         }));
 
         function tampilkanErrorStatistik(pesan) {
@@ -1019,7 +971,7 @@
         }
 
         async function ambilStatistikVps() {
-            const targetIds = { private: 'vpsPrivate', public: 'vpsPublic', public_v2: 'vpsPublicV2' };
+            const targetIds = { public: 'vpsPublic' };
             const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const fmtGb = (mb) => {
                 const g = Number(mb || 0) / 1024;
@@ -1068,7 +1020,7 @@
         }
 
         function pantauStatistikPengguna() {
-            if (!(role === 'pemilik' || role === 'partner_public' || role === 'partner_public_v2' || role === 'demo')) return;
+            if (!(role === 'pemilik' || role === 'partner_public' || role === 'demo')) return;
             const elUser = document.getElementById('countUsers');
             const elOnline = document.getElementById('countOnline');
 
@@ -1448,6 +1400,6 @@
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js"></script>
-    <script defer src="motion-fx.js?v=4"></script>
+    <script defer src="motion-fx.js?v=5"></script>
 </body>
 </html>

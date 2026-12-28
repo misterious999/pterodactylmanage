@@ -1,7 +1,7 @@
 {
   "name": "ZeroixDark Marketplace",
   "short_name": "ZeroixDark",
-  "description": "Marketplace panel server Pterodactyl Private, Public, Public V2 & akun reseller dengan aktivasi QRIS otomatis 24/7.",
+  "description": "Marketplace panel server Pterodactyl Publik & akun reseller dengan aktivasi QRIS otomatis 24/7.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

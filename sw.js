@@ -1,17 +1,17 @@
 /* ZeroixDark PWA Service Worker */
-const CACHE_NAME = 'zeroixdark-v103';
+const CACHE_NAME = 'zeroixdark-v104';
 
 const PRECACHE_ASSETS = [
     '/manifest.json',
     '/favicon.svg?v=9.6',
     '/favicon-512.png?v=9.4',
     '/default-product.svg',
-    '/config.js?v=81',
+    '/config.js?v=82',
     '/ui-confirm.js?v=79',
     '/db-bridge.js?v=78',
-    '/api-services.js?v=79',
+    '/api-services.js?v=80',
     '/page-loader.js?v=80',
-    '/motion-fx.js?v=4',
+    '/motion-fx.js?v=5',
     '/ptero-ui.css?v=9.9',
     '/esports-hud-web.css?v=2',
     '/404.html'

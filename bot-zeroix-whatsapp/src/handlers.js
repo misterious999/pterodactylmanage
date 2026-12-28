@@ -92,7 +92,7 @@ async function sendOwnerHome(sock, chatJid, quoted) {
             },
             {
                 title: '📡 Cek Status Node Live',
-                description: 'Pantau RAM, CPU, Disk & Slot Port Private/Public/V2',
+                description: 'Pantau RAM, CPU, Disk & Slot Port Panel Public DE',
                 id: 'zx:nodes:status',
             },
             {
@@ -119,9 +119,7 @@ async function sendNodeStatusCard(sock, chatJid, isOwner, quoted) {
     const nodes = await bridge.getNodeStatus();
     const fmtGb = (mb) => `${(Number(mb || 0) / 1024).toFixed(1).replace(/\.0$/, '')} GB`;
     const entries = [
-        ['private', 'Private Node'],
-        ['public', 'Public Node [DE]'],
-        ['public_v2', 'Public V2 Node [ID]'],
+        ['public', 'Panel Public Node [DE]'],
     ];
 
     const lines = entries.map(([k, label]) => {
@@ -242,7 +240,7 @@ async function sendCustomerHome(sock, chatJid, quoted) {
         sectionTitle: 'Layanan Pelanggan',
         rows: [
             { title: '📦 Lacak / Cek Invoice QRIS', description: 'Cek status bayar atau buka ulang akses panel', id: 'zx:cust:askinv' },
-            { title: '📡 Cek Status Node & Slot Kosong', description: 'Cek kapasitas server Private, Public DE & V2', id: 'zx:nodes:status' },
+            { title: '📡 Cek Status Node & Slot Kosong', description: 'Cek kapasitas Panel Server Public DE', id: 'zx:nodes:status' },
             { title: '👨‍💻 Panggil Owner Manusia', description: 'Kirim notifikasi cepat agar Owner segera merespons', id: 'zx:cust:pingowner' },
         ],
         buttons: [

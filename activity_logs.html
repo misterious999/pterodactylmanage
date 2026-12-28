@@ -105,7 +105,7 @@
 
     <footer class="page-foot">ZeroixDark Control Center · Build by Pstar7</footer>
 
-    <script src="config.js?v=81"></script>
+    <script src="config.js?v=82"></script>
     <script src="ui-confirm.js?v=79"></script>
     <script src="db-bridge.js?v=78"></script>
     <script>
@@ -127,7 +127,7 @@
         const username = localStorage.getItem('username') || localStorage.getItem('panel_username') || 'Admin';
         if (isOwner) document.getElementById('btnHapusSemuaLog').hidden = false;
 
-        const ROLE_LABELS = { pemilik:'Administrator', partner_public:'Partner Public', partner_public_v2:'Partner Public V2', reseller_private:'Reseller Private', reseller_public:'Reseller Public', reseller_public_v2:'Reseller Public V2', reseller:'Reseller', demo:'Sesi Demo' };
+        const ROLE_LABELS = { pemilik:'Administrator', partner_public:'Partner Public', reseller_public:'Reseller Public', demo:'Sesi Demo' };
         const DANGER_WORDS = /hapus|cabut|purge|musnah|suspend|tarik|terminasi|delete|gagal|ditolak/i;
         const PAGE_SIZE = 200;
         let limit = PAGE_SIZE;
@@ -287,6 +287,6 @@
         document.getElementById('roleFilter').addEventListener('change', render);
         if (!aksesDitolak) subscribe();
     </script>
-    <script defer src="motion-fx.js?v=4"></script>
+    <script defer src="motion-fx.js?v=5"></script>
 </body>
 </html>

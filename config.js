@@ -91,13 +91,11 @@ const GlobalConfig = {
     getFirebaseUrl: () => "https://cobaaja-ac5d0-default-rtdb.firebaseio.com",
     
     // Domain dipastikan bersih dari https://
-    getPteroDomain: (mode = 'private') => {
+    getPteroDomain: (mode = 'public') => {
         const domains = {
-            private: "zerosystempriv.bypstar7.web.id",
-            public: "assistantzeroix.bypstar7.online",
-            public_v2: "zeropublikv2.bypstar7.online"
+            public: "assistantzeroix.bypstar7.online"
         };
-        return domains[mode] || "localhost";
+        return domains[mode] || domains.public;
     },
 
     // Masa tenggang setelah expired: server di-suspend dulu, dihapus permanen setelah X hari.
@@ -105,37 +103,49 @@ const GlobalConfig = {
     getGraceDays: () => 3,
 
     // Jenis pesanan toko, ditentukan dari kategori + nama produk. Harus sama dengan jenisProduk() di workers.js
-    //   Kategori "Panel Private/Publik/Publik V2" + nama "3Gb Ram" / "Unlimited Ram" -> panel Pterodactyl
-    //   Kategori "Role Panel" + nama "Reseller Private" / "Partner Publik V2"     -> akun login website
+    //   Kategori "Panel Publik" + nama "3Gb Ram" / "Unlimited Ram" -> panel Pterodactyl Public
+    //   Kategori "Role Panel" + nama "Reseller Public" / "Partner Public" -> akun login website
     //   product.panel (diisi manual di manage_products.html) menimpa spesifikasi otomatis
-    //   null -> pesanan manual via WhatsApp
-    jenisProduk: (p) => {
+    //   null -> pesanan manual via WhatsApp (produk Private / Public V2 tidak diproses)
+    isDeprecatedPanelProduct: (p) => {
         const norm = (s) => String(s || '').toLowerCase().replace(/publik/g, 'public').replace(/privat\b/g, 'private').replace(/reseler/g, 'reseller');
         const kat = norm(p?.kategori), nama = norm(p?.nama);
-        const area = (s) => /(?:^|[^a-z0-9]|public)v\s*2(?![a-z0-9])/i.test(s) ? 'public_v2' : /private/.test(s) ? 'private' : /public/.test(s) ? 'public' : null;
+        const mode = String(p?.panel?.mode || '').toLowerCase();
+        if (mode === 'private' || mode === 'public_v2') return true;
+        const hasDeprecated = (s) => /(?:^|[^a-z0-9]|public)v\s*2(?![a-z0-9])/i.test(s) || /\bprivate\b/.test(s);
+        if (/\b(panel|role)\b/.test(kat) && (hasDeprecated(kat) || hasDeprecated(nama))) return true;
+        if (/\brole\b/.test(nama) && !/\b(script|sc|bot)\b/.test(kat) && hasDeprecated(nama)) return true;
+        return false;
+    },
+
+    jenisProduk: (p) => {
+        if (GlobalConfig.isDeprecatedPanelProduct(p)) return null;
+        const norm = (s) => String(s || '').toLowerCase().replace(/publik/g, 'public').replace(/privat\b/g, 'private').replace(/reseler/g, 'reseller');
+        const kat = norm(p?.kategori), nama = norm(p?.nama);
+        const area = (s) => /public/.test(s) ? 'public' : null;
 
         if (/\brole\b/.test(kat) || (/\brole\b/.test(nama) && !/\b(script|sc|bot)\b/.test(kat))) {
             const tier = /partner/.test(nama) ? 'partner' : /reseller/.test(nama) ? 'reseller' : null;
-            const roleArea = area(nama) || area(kat);
+            const roleArea = area(nama) || area(kat) || (tier ? 'public' : null);
             const role = tier && roleArea ? `${tier}_${roleArea}` : null;
-            const roles = ['reseller_private', 'reseller_public', 'partner_public', 'reseller_public_v2', 'partner_public_v2'];
+            const roles = ['reseller_public', 'partner_public'];
             return roles.includes(role) ? { type: 'role', role } : null;
         }
-        if (p?.panel?.mode) return { type: 'panel', ...p.panel };
+        if (p?.panel?.mode) return p.panel.mode === 'public' ? { type: 'panel', ...p.panel } : null;
         const panelArea = area(kat) || area(nama);
-        if (/\bpanel\b/.test(kat) && panelArea) {
+        if (/\bpanel\b/.test(kat) && panelArea === 'public') {
             const gb = nama.match(/(\d+)\s*gb/) || nama.match(/\bram\s*(\d+)\b/);
-            if (/unli/.test(nama)) return { type: 'panel', mode: panelArea, ram: 0, disk: 0, cpu: 0 };
-            if (gb) return { type: 'panel', mode: panelArea, ram: parseInt(gb[1], 10) * 1024, disk: parseInt(gb[1], 10) * 1024, cpu: 100 };
+            if (/unli/.test(nama)) return { type: 'panel', mode: 'public', ram: 0, disk: 0, cpu: 0 };
+            if (gb) return { type: 'panel', mode: 'public', ram: parseInt(gb[1], 10) * 1024, disk: parseInt(gb[1], 10) * 1024, cpu: 100 };
         }
         return null;
     },
 
     getPanelModeForSpec: (spec) => {
         if (!spec) return null;
-        if (spec.type === 'panel' && spec.mode) return spec.mode;
+        if (spec.type === 'panel' && spec.mode) return spec.mode === 'public' ? 'public' : null;
         if (spec.type === 'role' && spec.role) {
-            const m = String(spec.role).match(/_(public_v2|private|public)$/);
+            const m = String(spec.role).match(/_(public)$/);
             return m ? m[1] : null;
         }
         return null;

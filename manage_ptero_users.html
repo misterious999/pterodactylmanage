@@ -442,8 +442,8 @@
     
     <div id="modalAiSuccess" class="system-modal-overlay" style="z-index: 999999;"><div class="system-modal-popup mode-success" id="popupSuccessMode"><div class="modal-icon-top" id="iconSuccessMode"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="system-modal-header" id="aiSuccessTitle">STATUS OK</div><div class="system-modal-body" id="aiSuccessBody">Operasi berhasil diselesaikan.</div><div class="system-btn-group"><button class="system-btn btn-success-action" id="btnTutupSuccess" onclick="tutupModal('modalAiSuccess')">Tutup</button></div></div></div>
 
-    <script src="config.js?v=81"></script>
-    <script src="api-services.js?v=79"></script>
+    <script src="config.js?v=82"></script>
+    <script src="api-services.js?v=80"></script>
     <script src="db-bridge.js?v=78"></script>
 
     <script>
@@ -523,19 +523,10 @@
 
         // ============ CONFIGURATION ============
         const urlParams = new URLSearchParams(window.location.search);
-        const modeParam = urlParams.get('mode') || localStorage.getItem('userMode') || 'private';
+        const modeParam = 'public';
         const apiPtero = new PteroAPI(modeParam); 
         
         const modeConfig = {
-            private: {
-                title: 'Kelola User & Server (Private)',
-                heading: 'Kelola User & Server (Private)',
-                subtitle: 'Automasi penyediaan lingkungan Server Private eksklusif.',
-                allowedRoles: ['pemilik', 'reseller_private', 'reseller', 'demo'],
-                domain: apiPtero.domain,
-                daftarLabel: (role) => role === 'pemilik' ? '(Seluruh Entitas)' : '(Jaringan Anda)',
-                showRoleContainer: (role) => role === 'pemilik'
-            },
             public: {
                 title: 'Kelola User & Server (Public)',
                 heading: 'Kelola User & Server (Public)',
@@ -544,19 +535,10 @@
                 domain: apiPtero.domain,
                 daftarLabel: (role) => role === 'pemilik' ? '(Seluruh Entitas)' : (role === 'partner_public' ? '(Jaringan Tim)' : (role === 'demo' ? '(Sesi Demo)' : '(Jaringan Anda)')),
                 showRoleContainer: (role) => role === 'pemilik' || role === 'partner_public' || role === 'demo'
-            },
-            public_v2: {
-                title: 'Kelola User & Server (Public V2)',
-                heading: 'Kelola User & Server (Public V2)',
-                subtitle: 'Automasi penyediaan lingkungan Server Publik Generasi 2.',
-                allowedRoles: ['pemilik', 'reseller_public_v2', 'partner_public_v2'],
-                domain: apiPtero.domain,
-                daftarLabel: (role) => role === 'pemilik' ? '(Seluruh Entitas)' : (role === 'partner_public_v2' ? '(Jaringan Tim)' : '(Jaringan Anda)'),
-                showRoleContainer: (role) => role === 'pemilik' || role === 'partner_public_v2'
             }
         };
 
-        const config = modeConfig[modeParam] || modeConfig.private;
+        const config = modeConfig.public;
         
         const currentUserId = localStorage.getItem('panel_user_id') || localStorage.getItem('user_id') || localStorage.getItem('user_id_ptero');
         const roleRaw = localStorage.getItem('role') || localStorage.getItem('panel_role') || '';
@@ -1506,6 +1488,6 @@
             });
         }
     </script>
-    <script defer src="motion-fx.js?v=4"></script>
+    <script defer src="motion-fx.js?v=5"></script>
 </body>
 </html>

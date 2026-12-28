@@ -6,7 +6,7 @@ Bot WhatsApp ringan memakai `@whiskeysockets/baileys` (`github:RahmadTenpoles/ba
 - **Dashboard Owner (`menu`)**:
   - Toggle **Instant Auto-Unlock (Opsi 4)** (`Nyala / Mati`) langsung ke Firebase `store_settings/instantUnlock`.
   - Daftar **15 Order Terbaru** dalam menu pilih (`single_select`) lengkap dengan tombol **Cek Lunas JagoBayar**, **Deploy / Terapkan Sekarang**, **Kirim Akses ke Pembeli**, dan **Salin Data Akun**.
-  - **Telemetri Node Live** (`Private`, `Public DE`, `Public V2`).
+  - **Telemetri Node Live** (`Panel Public DE`).
 - **Auto-Responder Pelanggan**:
   - Ketika pembeli mengirim pesan apa saja atau menyalin `*BUKTI TRANSAKSI*` / `INV-...` ke chat bot, bot otomatis mengecek status pembayaran QRIS. Jika lunas dan mode **Instant Auto-Unlock** aktif (atau nomor WA cocok), bot langsung membalas dengan tombol **Buka Halaman Login** + **Salin Data Akun**. Jika manual, bot langsung mengirim alert ke WhatsApp Owner dengan 1 tombol **Kirim Akses ke Pembeli**.
 - **Webhook Pengingat Expired (`POST /webhook/reminder`)**:

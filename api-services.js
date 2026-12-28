@@ -3,7 +3,7 @@
 // api-services.js - Kelas Pusat Manajemen Pterodactyl API
 class PteroAPI {
     constructor(mode) {
-        this.mode = mode || 'private';
+        this.mode = 'public';
         this.domain = GlobalConfig.getPteroDomain(this.mode);
         this.workerUrl = GlobalConfig.getWorkerUrl().replace(/[/?]+$/, '');
     }

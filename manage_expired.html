@@ -335,7 +335,7 @@
         </div>
     </div>
 
-    <script src="config.js?v=81"></script>
+    <script src="config.js?v=82"></script>
     <script src="db-bridge.js?v=78"></script>
     <script>
         if (localStorage.getItem('lite_mode') === 'true') {
@@ -403,11 +403,11 @@
         const usersRef = database.ref('users');
         let usersCache = {};
         
-        const ROLE_LABELS = { pemilik:'Administrator', partner_public:'Partner Public', partner_public_v2:'Partner Public V2', reseller_private:'Reseller Private', reseller_public:'Reseller Public', reseller_public_v2:'Reseller Public V2', reseller:'Reseller', demo:'Sesi Demo' };
+        const ROLE_LABELS = { pemilik:'Administrator', partner_public:'Partner Public', reseller_public:'Reseller Public', demo:'Sesi Demo' };
         
         // --- GATEKEEPER & ROLE VALIDATION ---
         // Pemilik dan Partner Public boleh masuk.
-        const allowedRoles = ['pemilik', 'partner_public', 'partner_public_v2'];
+        const allowedRoles = ['pemilik', 'partner_public'];
         
         if (!currentUserId || !allowedRoles.includes(role)) {
             document.getElementById('accessDenied').style.display = 'flex';
@@ -657,6 +657,6 @@
             });
         }
     </script>
-    <script defer src="motion-fx.js?v=4"></script>
+    <script defer src="motion-fx.js?v=5"></script>
 </body>
 </html>

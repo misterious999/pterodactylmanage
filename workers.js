@@ -1,5 +1,5 @@
 // zeroix-gatekeeper - Proxy aman ke Pterodactyl Application API
-// API key disimpan di Cloudflare: Settings -> Variables and Secrets (PRVT_API, PUB_API, PUB_V2_API)
+// API key disimpan di Cloudflare: Settings -> Variables and Secrets (PUB_API)
 // + endpoint /pay/* untuk pembayaran QRIS toko via JagoBayar API (secret JAGOBAYAR_LIVE_KEY / JAGOBAYAR_SANDBOX_KEY)
 
 // Website yang boleh memakai Worker ini
@@ -8,26 +8,17 @@ const ALLOWED_ORIGINS = [
     'https://pterodactylmanage.vercel.app',
 ];
 
-// Setiap mode HANYA boleh diteruskan ke domain panelnya sendiri
+// Hanya Panel Public yang aktif
 const PANELS = {
-    private:   { host: 'zerosystempriv.bypstar7.web.id',  key: 'PRVT_API' },
     public:    { host: 'assistantzeroix.bypstar7.online', key: 'PUB_API' },
-    public_v2: { host: 'zeropublikv2.bypstar7.online',    key: 'PUB_V2_API' },
 };
 
-// Role mana yang boleh memakai proxy panel, untuk tiap mode.
-// Ditulis menyesuaikan allowedRoles di manage_ptero_users.html dan
-// manage_ptero_servers.html, supaya aturan di server sama dengan yang
-// terlihat di layar. Role yang tidak terdaftar di sini otomatis ditolak,
-// termasuk akun pelanggan yang tidak punya akses panel.
+// Role mana yang boleh memakai proxy panel.
+// Role yang tidak terdaftar di sini otomatis ditolak.
 const PANEL_ACCESS = {
-    pemilik:            ['private', 'public', 'public_v2'],
-    reseller:           ['private'],
-    reseller_private:   ['private'],
+    pemilik:            ['public'],
     reseller_public:    ['public'],
     partner_public:     ['public'],
-    reseller_public_v2: ['public_v2'],
-    partner_public_v2:  ['public_v2'],
     demo:               ['public'], // sesi demo: boleh lihat saja (dijaga di coreGateway)
 };
 
@@ -71,7 +62,7 @@ const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 // iterasi yang tertulis di string hash-nya.
 const PBKDF2_ITERATIONS = 100000;
 const PUBLIC_READ_NODES = new Set(['store_products', 'store_settings', 'store_stats']);
-const MANAGER_CREATE_ROLES = new Set(['pemilik', 'partner_public', 'partner_public_v2']);
+const MANAGER_CREATE_ROLES = new Set(['pemilik', 'partner_public']);
 const SELF_ROW_FIELDS = new Set(['isOnline', 'lastLoginAt', 'lastActive', 'updatedAt', 'usernameLower', 'profilePic', 'telegramId', 'telegramUsername', 'telegramLinkedAt']);
 const PTERO_BOOKKEEPING_NODES = new Set(['ptero_users_expired', 'ptero_servers_expired', 'ptero_sweeper_state']);
 const FIREBASE_URL = 'https://cobaaja-ac5d0-default-rtdb.firebaseio.com';
@@ -672,7 +663,7 @@ async function coreGateway(request, env, origin, cors) {
             const sess = await verifySession(env, request);
             if (!sess) return reply('Sesi berakhir, silakan login.', 401, cors);
             const role = String(sess.r || '').toLowerCase();
-            if (role !== 'pemilik' && role !== 'partner_public' && role !== 'partner_public_v2') {
+            if (role !== 'pemilik' && role !== 'partner_public') {
                 return reply('Akses ditolak.', 403, cors);
             }
             const res = await sweepExpired(env, Date.now());
@@ -702,7 +693,7 @@ async function coreGateway(request, env, origin, cors) {
         }
 
         // 2. Mode panel harus salah satu yang terdaftar, dan role-nya berhak
-        const mode = request.headers.get('X-Panel-Mode') || 'private';
+        const mode = request.headers.get('X-Panel-Mode') || 'public';
         const role = String(sess.r || '').toLowerCase();
         if (!PANEL_ACCESS[role] || PANEL_ACCESS[role].indexOf(mode) < 0) {
             return reply('Anda tidak punya akses ke panel ini.', 403, cors);
@@ -928,7 +919,7 @@ async function handleVpsReport(request, env, cors) {
     let input;
     try { input = await request.json(); } catch { return reply('Invalid JSON', 400, cors); }
     const mode = String(input?.mode || '').trim().toLowerCase();
-    if (!PANELS[mode]) return reply('Mode VPS tidak valid (private / public / public_v2).', 400, cors);
+    if (!PANELS[mode]) return reply('Mode VPS tidak valid (hanya public yang aktif).', 400, cors);
 
     const num = (v) => {
         const n = Number(v);
@@ -2178,7 +2169,7 @@ async function handlePayment(pathname, request, env, cors) {
 
         // ---------- CEK TARGET PERPANJANGAN ----------
         if (pathname === '/pay/renew-check') {
-            const target = await findRenewTarget(env, String(input.targetType || 'panel'), String(input.mode || 'private'), input.username);
+            const target = await findRenewTarget(env, String(input.targetType || 'panel'), 'public', input.username);
             const now = Date.now();
             return ok200({
                 found: true,
@@ -2202,6 +2193,9 @@ async function handlePayment(pathname, request, env, cors) {
             const buyAmount = parseInt(product?.harga, 10);
             if (!product || !(buyAmount > 0)) return reply('Produk tidak ditemukan', 404, cors);
 
+            if (isDeprecatedPanelProduct(product)) {
+                return reply('Layanan Panel Private dan Public V2 sudah tidak tersedia. Saat ini hanya tersedia Panel Server Publik.', 410, cors);
+            }
             const spec = jenisProduk(product);
             let unitAmount = buyAmount;
             const settings = await getStoreSettings(env);
@@ -2221,7 +2215,7 @@ async function handlePayment(pathname, request, env, cors) {
             const reminderStages = normalizeReminderStages(input.reminderStages, dur.months);
 
             const targetType = spec?.type === 'role' ? 'role' : 'panel';
-            const mode = targetType === 'role' ? 'website' : (spec?.mode || String(input.mode || 'private'));
+            const mode = targetType === 'role' ? 'website' : (spec?.mode || 'public');
             const target = await findRenewTarget(env, targetType, mode, input.username);
             if (targetType === 'role') {
                 const targetRole = String(target.role || '').toLowerCase();
@@ -2431,6 +2425,9 @@ async function handlePayment(pathname, request, env, cors) {
             if (!product || !(unitAmount > 0)) return reply('Produk tidak ditemukan', 404, cors);
 
             const settings = await getStoreSettings(env);
+            if (isDeprecatedPanelProduct(product)) {
+                return reply('Layanan Panel Private dan Public V2 sudah tidak tersedia. Saat ini hanya tersedia Panel Server Publik.', 410, cors);
+            }
             const spec = jenisProduk(product);
             const dur = spec
                 ? resolveDurationPricing(unitAmount, input.durationMonths, settings?.multiMonthDiscounts)
@@ -2480,13 +2477,13 @@ async function handlePayment(pathname, request, env, cors) {
                     existingUsers = userRes;
                 } catch (e) {
                     if (e instanceof PayError && e.status === 409) return reply(e.message, 409, cors);
-                    return reply(`Maaf, server ${modeName} sedang maintenance / tidak dapat dihubungi saat ini. Pembayaran QRIS belum dibuat agar dana Anda aman — silakan pilih tipe panel lain (Public / Public V2) atau hubungi Admin.`, 503, cors);
+                    return reply(`Maaf, server ${modeName} sedang maintenance / tidak dapat dihubungi saat ini. Pembayaran QRIS belum dibuat agar dana Anda aman — silakan hubungi Admin.`, 503, cors);
                 }
                 if (!nodeStatus?.online) {
                     return reply(`Maaf, node server ${modeName} sedang OFF / maintenance saat ini sehingga produk ini tidak dapat dibeli. Pembayaran QRIS belum dibuat.`, 503, cors);
                 }
                 if (spec?.type === 'panel' && nodeStatus.freePorts === 0) {
-                    return reply(`Maaf, server ${modeName} saat ini sedang penuh dan semua slot server sudah terpakai. Pembayaran belum dibuat — silakan pilih paket di tipe panel lain (Private / Public / Public V2) atau hubungi Admin.`, 503, cors);
+                    return reply(`Maaf, server ${modeName} saat ini sedang penuh dan semua slot server sudah terpakai. Pembayaran belum dibuat — silakan hubungi Admin.`, 503, cors);
                 }
                 if (spec?.type === 'panel' && prefillClean && existingUsers?.data?.some(u => String(u.attributes?.username || '').toLowerCase() === prefillClean.username)) {
                     return reply(`Username "${prefillClean.username}" sudah digunakan oleh pengguna lain. Silakan ganti ke username lain sebelum lanjut ke pembayaran QRIS.`, 409, cors);
@@ -3214,7 +3211,7 @@ async function getPanelUpgradeOptions(env, mode, username, requestedServerId = n
         throw new PayError('Username panel tidak valid.', 400);
     }
     const panel = PANELS[mode];
-    if (!panel) throw new PayError('Pilih node panel yang valid (Private / Public / Public V2).', 400);
+    if (!panel) throw new PayError('Pilih node panel yang valid (hanya Panel Public yang tersedia).', 400);
     const apiKey = env[panel.key];
     if (!apiKey) throw new PayError('Panel API key not configured in Worker', 500);
 
@@ -3400,33 +3397,45 @@ async function applyUpgradeOrder(env, nexId, order) {
 }
 
 // Harus sama dengan GlobalConfig.jenisProduk() di config.js
-function jenisProduk(p) {
+function isDeprecatedPanelProduct(p) {
     const norm = (s) => String(s || '').toLowerCase().replace(/publik/g, 'public').replace(/privat\b/g, 'private').replace(/reseler/g, 'reseller');
     const kat = norm(p?.kategori), nama = norm(p?.nama);
-    const area = (s) => /(?:^|[^a-z0-9]|public)v\s*2(?![a-z0-9])/i.test(s) ? 'public_v2' : /private/.test(s) ? 'private' : /public/.test(s) ? 'public' : null;
+    const mode = String(p?.panel?.mode || '').toLowerCase();
+    if (mode === 'private' || mode === 'public_v2') return true;
+    const hasDeprecated = (s) => /(?:^|[^a-z0-9]|public)v\s*2(?![a-z0-9])/i.test(s) || /\bprivate\b/.test(s);
+    if (/\b(panel|role)\b/.test(kat) && (hasDeprecated(kat) || hasDeprecated(nama))) return true;
+    if (/\brole\b/.test(nama) && !/\b(script|sc|bot)\b/.test(kat) && hasDeprecated(nama)) return true;
+    return false;
+}
+
+function jenisProduk(p) {
+    if (isDeprecatedPanelProduct(p)) return null;
+    const norm = (s) => String(s || '').toLowerCase().replace(/publik/g, 'public').replace(/privat\b/g, 'private').replace(/reseler/g, 'reseller');
+    const kat = norm(p?.kategori), nama = norm(p?.nama);
+    const area = (s) => /public/.test(s) ? 'public' : null;
 
     if (/\brole\b/.test(kat) || (/\brole\b/.test(nama) && !/\b(script|sc|bot)\b/.test(kat))) {
         const tier = /partner/.test(nama) ? 'partner' : /reseller/.test(nama) ? 'reseller' : null;
-        const roleArea = area(nama) || area(kat);
+        const roleArea = area(nama) || area(kat) || (tier ? 'public' : null);
         const role = tier && roleArea ? `${tier}_${roleArea}` : null;
-        const roles = ['reseller_private', 'reseller_public', 'partner_public', 'reseller_public_v2', 'partner_public_v2'];
+        const roles = ['reseller_public', 'partner_public'];
         return roles.includes(role) ? { type: 'role', role } : null;
     }
-    if (p?.panel?.mode) return { type: 'panel', ...p.panel };
+    if (p?.panel?.mode) return p.panel.mode === 'public' ? { type: 'panel', ...p.panel } : null;
     const panelArea = area(kat) || area(nama);
-    if (/\bpanel\b/.test(kat) && panelArea) {
+    if (/\bpanel\b/.test(kat) && panelArea === 'public') {
         const gb = nama.match(/(\d+)\s*gb/) || nama.match(/\bram\s*(\d+)\b/);
-        if (/unli/.test(nama)) return { type: 'panel', mode: panelArea, ram: 0, disk: 0, cpu: 0 };
-        if (gb) return { type: 'panel', mode: panelArea, ram: parseInt(gb[1], 10) * 1024, disk: parseInt(gb[1], 10) * 1024, cpu: 100 };
+        if (/unli/.test(nama)) return { type: 'panel', mode: 'public', ram: 0, disk: 0, cpu: 0 };
+        if (gb) return { type: 'panel', mode: 'public', ram: parseInt(gb[1], 10) * 1024, disk: parseInt(gb[1], 10) * 1024, cpu: 100 };
     }
     return null;
 }
 
 function getPanelModeForSpec(spec) {
     if (!spec) return null;
-    if (spec.type === 'panel' && spec.mode) return spec.mode;
+    if (spec.type === 'panel' && spec.mode) return spec.mode === 'public' ? 'public' : null;
     if (spec.type === 'role' && spec.role) {
-        const m = String(spec.role).match(/_(public_v2|private|public)$/);
+        const m = String(spec.role).match(/_(public)$/);
         return m ? m[1] : null;
     }
     return null;
