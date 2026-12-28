@@ -1317,7 +1317,7 @@ function mergeVpsTelemetry(base, tel) {
 }
 
 const PUBLIC_NODE_BASELINE = {
-    processor: 'AMD EPYC-MILAN-V3',
+    processor: 'AMD EPYC',
     cpuThreads: 6,
     memoryTotalMb: 26 * 1024,
     diskTotalMb: 200 * 1024,
@@ -1328,6 +1328,8 @@ function applyPublicNodeBaseline(info) {
     const out = { ...info };
     if (!out.processor || /\bvCPU\s*·/i.test(out.processor)) {
         out.processor = PUBLIC_NODE_BASELINE.processor;
+    } else if (/AMD EPYC-MILAN-V3/i.test(out.processor)) {
+        out.processor = String(out.processor).replace(/AMD EPYC-MILAN-V3/gi, PUBLIC_NODE_BASELINE.processor);
     }
     if (!Number(out.cpuThreads || 0)) {
         out.cpuThreads = PUBLIC_NODE_BASELINE.cpuThreads;

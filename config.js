@@ -181,7 +181,9 @@ const GlobalConfig = {
         if (!info || mode !== 'public' || !info.online) return info;
         const out = { ...info };
         if (!out.processor || /\bvCPU\s*·/i.test(out.processor)) {
-            out.processor = 'AMD EPYC-MILAN-V3';
+            out.processor = 'AMD EPYC';
+        } else if (/AMD EPYC-MILAN-V3/i.test(out.processor)) {
+            out.processor = String(out.processor).replace(/AMD EPYC-MILAN-V3/gi, 'AMD EPYC');
         }
         if (!Number(out.cpuThreads || 0)) {
             out.cpuThreads = 6;
