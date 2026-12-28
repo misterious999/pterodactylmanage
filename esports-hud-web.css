@@ -1,49 +1,50 @@
 /*
- * ZeroixDark · Esports HUD Pro Player Theme (Template 33)
- * Diterapkan seragam ke seluruh halaman publik, toko, status, login, dashboard, dan admin.
+ * ZeroixDark · Clean Tactical UI Theme
+ * Menggabungkan aksen Esports HUD (#0a0f14, #20e3b2, #ff4655, Chakra Petch)
+ * dengan layout bersih, rapi, dan nyaman dibaca di mobile maupun desktop.
  */
-@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap');
 
 :root {
     --bg: #0a0f14 !important;
     --bg-color: #0a0f14 !important;
     --bg-dark: #0a0f14 !important;
-    --surface: #101822 !important;
-    --surface-2: #15212e !important;
-    --card: #101822 !important;
-    --card-bg: #101822 !important;
-    --card-solid: #101822 !important;
-    --card-hover: #172433 !important;
+    --surface: #0f1720 !important;
+    --surface-2: #15202c !important;
+    --card: #0f1720 !important;
+    --card-bg: #0f1720 !important;
+    --card-solid: #0f1720 !important;
+    --card-hover: #15202c !important;
     --input-bg: #080d12 !important;
-    --line: #223240 !important;
-    --line-strong: #2d4458 !important;
-    --border: #223240 !important;
-    --border-color: #223240 !important;
-    --border-strong: #2d4458 !important;
-    --ink: #e8f1f2 !important;
-    --text-main: #e8f1f2 !important;
-    --muted: #8aa0a8 !important;
-    --text-sub: #8aa0a8 !important;
+    --line: #1e2c3a !important;
+    --line-strong: #2a3e52 !important;
+    --border: #1e2c3a !important;
+    --border-color: #1e2c3a !important;
+    --border-strong: #2a3e52 !important;
+    --ink: #eef4f6 !important;
+    --text-main: #eef4f6 !important;
+    --muted: #8fa3ad !important;
+    --text-sub: #8fa3ad !important;
     --accent: #20e3b2 !important;
-    --accent-solid: #16c498 !important;
+    --accent-solid: #14b890 !important;
     --accent-hi: #6cf5cf !important;
     --primary: #20e3b2 !important;
-    --primary-solid: #16c498 !important;
+    --primary-solid: #14b890 !important;
     --primary-hover: #6cf5cf !important;
-    --primary-glow: rgba(32, 227, 178, 0.18) !important;
+    --primary-glow: rgba(32, 227, 178, 0.16) !important;
     --primary-soft: rgba(32, 227, 178, 0.10) !important;
-    --primary-line: rgba(32, 227, 178, 0.38) !important;
+    --primary-line: rgba(32, 227, 178, 0.34) !important;
     --a1: #20e3b2 !important;
-    --a2: #ff4655 !important;
-    --a3: #ffd166 !important;
-    --btn-ink: #ffffff !important;
-    --glossy-surface: linear-gradient(135deg, rgba(32, 227, 178, 0.06) 0%, rgba(255, 70, 85, 0.04) 55%, #0f1720 100%) !important;
-    --glossy-btn: linear-gradient(135deg, #ff4655 0%, #d92638 100%) !important;
-    --glossy-sheen: inset 0 1px 0 rgba(32, 227, 178, 0.14) !important;
+    --a2: #14b890 !important;
+    --a3: #6cf5cf !important;
+    --btn-ink: #041511 !important;
+    --glossy-surface: linear-gradient(180deg, rgba(32, 227, 178, 0.04) 0%, #0f1720 42%, #0c131b 100%) !important;
+    --glossy-btn: linear-gradient(180deg, #2be8b8 0%, #16be94 100%) !important;
+    --glossy-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
     --success: #20e3b2 !important;
     --danger: #ff4655 !important;
     --warning: #ffd166 !important;
-    --radius: 2px !important;
+    --radius: 12px !important;
 }
 
 html {
@@ -51,28 +52,26 @@ html {
 }
 
 body {
-    font-family: 'Chakra Petch', system-ui, -apple-system, sans-serif !important;
+    font-family: 'Sora', system-ui, -apple-system, sans-serif !important;
     background-color: #0a0f14 !important;
-    background-image:
-        radial-gradient(ellipse at 78% 10%, rgba(255, 70, 85, 0.14), transparent 52%),
-        radial-gradient(ellipse at 14% 85%, rgba(32, 227, 178, 0.11), transparent 54%),
-        linear-gradient(transparent 97%, rgba(32, 227, 178, 0.055) 97%) !important;
-    background-size: 100% 100%, 100% 100%, 100% 40px !important;
-    background-attachment: fixed !important;
-    color: #e8f1f2 !important;
+    background-image: radial-gradient(ellipse 85% 42% at 50% -10%, rgba(32, 227, 178, 0.08), transparent 72%) !important;
+    background-attachment: scroll !important;
+    color: #eef4f6 !important;
 }
 
 ::selection {
-    background: rgba(32, 227, 178, 0.28) !important;
+    background: rgba(32, 227, 178, 0.24) !important;
     color: #ffffff !important;
 }
 
-/* Navbar & Header Tactical Strip */
+/* Navbar & Header Bersih */
 .navbar,
 .top-nav {
-    background: rgba(10, 15, 20, 0.94) !important;
-    border-bottom: 1px solid #223240 !important;
-    box-shadow: 0 6px 26px rgba(0, 0, 0, 0.55) !important;
+    background: rgba(10, 15, 20, 0.90) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid #1e2c3a !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.36) !important;
 }
 
 .navbar::after,
@@ -82,17 +81,17 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
-    height: 2px;
-    background: linear-gradient(90deg, #20e3b2 0%, rgba(32, 227, 178, 0.22) 48%, #ff4655 100%);
+    height: 1px;
+    background: linear-gradient(90deg, rgba(32, 227, 178, 0.55) 0%, rgba(32, 227, 178, 0.12) 55%, rgba(255, 70, 85, 0.45) 100%);
     pointer-events: none;
 }
 
 .brand,
 .desk-logo,
 .mobile-logo {
-    font-family: 'Chakra Petch', system-ui, sans-serif !important;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-family: 'Chakra Petch', 'Sora', system-ui, sans-serif !important;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
 }
 
 .brand span b,
@@ -100,16 +99,38 @@ body {
     color: #20e3b2 !important;
 }
 
-/* Sidebar Dashboard */
-.sidebar {
-    background: linear-gradient(180deg, #0e1620 0%, #090e14 100%) !important;
-    border-left-color: #223240 !important;
+.brand svg [stroke="#38bdf8"],
+.desk-logo svg [stroke="#38bdf8"],
+.mobile-logo svg [stroke="#38bdf8"],
+.brand-logo svg [stroke="#38bdf8"] {
+    stroke: #20e3b2 !important;
 }
 
-/* Headings HUD Typography */
-h1, h2, h3, .h2 {
-    font-family: 'Chakra Petch', system-ui, sans-serif !important;
-    letter-spacing: 0.02em;
+.brand svg [fill="#38bdf8"],
+.desk-logo svg [fill="#38bdf8"],
+.mobile-logo svg [fill="#38bdf8"],
+.brand-logo svg [fill="#38bdf8"] {
+    fill: #20e3b2 !important;
+}
+
+.nav-links {
+    gap: 16px !important;
+}
+
+.nav-links a.nav-a {
+    white-space: nowrap;
+}
+
+/* Sidebar Dashboard */
+.sidebar {
+    background: linear-gradient(180deg, #0f1720 0%, #0a0f14 100%) !important;
+    border-left-color: #1e2c3a !important;
+}
+
+/* Display Headings */
+h1, h2, .h2 {
+    font-family: 'Chakra Petch', 'Sora', system-ui, sans-serif !important;
+    letter-spacing: -0.01em !important;
 }
 
 h1 .hl-accent,
@@ -117,7 +138,7 @@ h1 .hl-accent,
     color: #20e3b2 !important;
 }
 
-/* Chamfered Cards & Containers (Template 33 Polygon Cut) */
+/* Kartu & Container Clean (tanpa sudut terpotong yang memutus border) */
 .card,
 .box,
 .spec-card,
@@ -133,11 +154,14 @@ h1 .hl-accent,
 main.login-box,
 .system-modal-popup,
 .select-picker-popup,
-.pay-modal {
-    border-radius: 2px !important;
+.pay-modal,
+.pay-box {
+    border-radius: 12px !important;
     background: var(--glossy-surface) !important;
-    border-color: #223240 !important;
-    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    border: 1px solid #1e2c3a !important;
+    border-top-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: var(--glossy-sheen), 0 14px 32px rgba(0, 0, 0, 0.42) !important;
+    clip-path: none !important;
 }
 
 .card:hover,
@@ -145,40 +169,37 @@ main.login-box,
 .product-card:hover,
 .node-card:hover,
 .menu-card:hover {
-    border-color: #20e3b2 !important;
+    border-color: rgba(32, 227, 178, 0.45) !important;
 }
 
 .spec-card.featured-node {
-    border-color: rgba(32, 227, 178, 0.55) !important;
-    border-left: 3px solid #20e3b2 !important;
+    border-color: rgba(32, 227, 178, 0.50) !important;
+    background: linear-gradient(180deg, rgba(32, 227, 178, 0.08) 0%, #0f1720 48%, #0c131b 100%) !important;
 }
 
-/* Inner Rows & Badges */
+/* Baris & Badge */
 .cp-row,
 .showcase-list li,
 .info-detail-system {
-    border-radius: 2px !important;
-    background: #080d12 !important;
-    border-color: #223240 !important;
+    border-radius: 10px !important;
+    background: #0a1017 !important;
+    border-color: #1e2c3a !important;
 }
 
 .hero-pill,
-.showcase-badge,
-.stat-badge,
-.cp-badge,
-.badge {
-    border-radius: 2px !important;
-    border-color: rgba(32, 227, 178, 0.36) !important;
+.showcase-badge {
+    border-radius: 999px !important;
+    border-color: rgba(32, 227, 178, 0.32) !important;
+    background: rgba(32, 227, 178, 0.08) !important;
+    color: #6cf5cf !important;
 }
 
 .hero-pill-dot {
-    border-radius: 0 !important;
-    transform: rotate(45deg);
     background: #20e3b2 !important;
-    box-shadow: 0 0 8px #20e3b2 !important;
+    box-shadow: 0 0 8px rgba(32, 227, 178, 0.75) !important;
 }
 
-/* Chamfered Buttons */
+/* Tombol Konsisten & Mudah Dibaca */
 .btn,
 .btn-top,
 .btn-nav-home,
@@ -206,14 +227,13 @@ main.login-box,
 .btn-menu,
 .system-btn,
 .sidebar-btn {
-    border-radius: 2px !important;
-    font-family: 'Chakra Petch', system-ui, sans-serif !important;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    border-radius: 9px !important;
+    font-family: 'Sora', system-ui, sans-serif !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    clip-path: none !important;
 }
 
-/* Primary CTA Buttons (Esports Crimson) */
 .btn.p,
 .btn.primary,
 .btn-login,
@@ -231,9 +251,9 @@ main.login-box,
 #promoIntro .dl-btn,
 .price-card.featured .p-tag {
     background: var(--glossy-btn) !important;
-    color: #ffffff !important;
-    border-color: rgba(255, 70, 85, 0.78) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px -8px rgba(255, 70, 85, 0.55) !important;
+    color: #041511 !important;
+    border: 1px solid #6cf5cf !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 6px 18px rgba(32, 227, 178, 0.18) !important;
 }
 
 .btn.p:hover,
@@ -250,34 +270,20 @@ main.login-box,
 .btn-wa-reset:hover,
 .btn-cta.primary:hover,
 .pay-primary:hover {
-    color: #ffffff !important;
-    border-color: #ff7a85 !important;
-    filter: brightness(1.08);
+    color: #041511 !important;
+    border-color: #9bf9df !important;
+    filter: brightness(1.06);
 }
 
-/* Secondary & Outline Buttons */
-.btn:not(.p):not(.primary):hover,
-.btn-top:hover,
-.btn-nav-home:hover,
-.btn-back:hover,
-.back-btn:hover,
-.burger:hover,
-.store-burger:hover,
-.status-burger:hover,
-.btn-menu:hover {
-    border-color: #20e3b2 !important;
-    color: #20e3b2 !important;
-}
-
-/* Inputs & Tables */
+/* Form Input & Tabel */
 input:not([type="checkbox"]):not([type="radio"]),
 select,
 textarea,
 .custom-select-trigger {
-    border-radius: 2px !important;
+    border-radius: 9px !important;
     background: #080d12 !important;
-    border-color: #2d4458 !important;
-    color: #e8f1f2 !important;
+    border-color: #26384a !important;
+    color: #eef4f6 !important;
 }
 
 input:not([type="checkbox"]):not([type="radio"]):focus,
@@ -285,23 +291,23 @@ select:focus,
 textarea:focus,
 .custom-select-trigger.active {
     border-color: #20e3b2 !important;
-    box-shadow: 0 0 0 2px rgba(32, 227, 178, 0.2) !important;
-    background: #0b131a !important;
+    box-shadow: 0 0 0 3px rgba(32, 227, 178, 0.16) !important;
+    background: #0b1219 !important;
 }
 
 .table-wrap {
-    border-radius: 2px !important;
-    border-color: #223240 !important;
+    border-radius: 12px !important;
+    border-color: #1e2c3a !important;
     background: #0d141c !important;
 }
 
 th {
-    background: #131e29 !important;
-    color: #8aa0a8 !important;
+    background: #131d28 !important;
+    color: #8fa3ad !important;
 }
 
 tr:hover td {
-    background: rgba(32, 227, 178, 0.05) !important;
+    background: rgba(32, 227, 178, 0.04) !important;
 }
 
 /* Mobile drawers */
@@ -310,51 +316,14 @@ tr:hover td {
     .store-nav-drawer,
     .status-nav-drawer {
         background: #0d151e !important;
-        border-color: #223240 !important;
+        border-color: #1e2c3a !important;
     }
 }
 
-/* Subtle non-blocking desktop HUD corner */
-.zx-web-hud-corner {
-    position: fixed;
-    left: 18px;
-    bottom: 16px;
-    z-index: 40;
-    pointer-events: none;
-    font-family: 'Chakra Petch', system-ui, sans-serif;
-    text-transform: uppercase;
-    background: rgba(10, 15, 20, 0.80);
-    border: 1px solid #223240;
-    border-left: 3px solid #20e3b2;
-    padding: 6px 12px;
-    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
-    opacity: 0.82;
-}
-
-.zx-web-hud-corner b {
-    display: block;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    color: #20e3b2;
-}
-
-.zx-web-hud-corner span {
-    display: block;
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    color: #8aa0a8;
-}
-
-@media (max-width: 1023px) {
-    .zx-web-hud-corner {
-        display: none !important;
-    }
-}
-
-/* Scrollbar */
+/* Scrollbar Clean */
 *::-webkit-scrollbar-thumb {
-    background: #223240 !important;
-    border-radius: 2px !important;
+    background: #243647 !important;
+    border-radius: 4px !important;
 }
 *::-webkit-scrollbar-thumb:hover {
     background: #20e3b2 !important;

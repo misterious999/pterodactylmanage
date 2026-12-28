@@ -1,46 +1,46 @@
 /*
- * ZeroixDark Design System (Esports HUD Pro Player — Template 33)
+ * ZeroixDark Design System (Clean Tactical Dark UI)
  * Digunakan seragam di seluruh halaman manajemen & administrasi panel.
  */
-@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 @import url('https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css');
 
 :root {
     --bg: #0a0f14;
     --bg-color: #0a0f14;
     --bg-dark: #0a0f14;
-    --card: #101822;
-    --card-bg: #101822;
-    --card-hover: #172433;
-    --card-solid: #101822;
-    --surface: #101822;
-    --surface-2: #15212e;
+    --card: #0f1720;
+    --card-bg: #0f1720;
+    --card-hover: #15202c;
+    --card-solid: #0f1720;
+    --surface: #0f1720;
+    --surface-2: #15202c;
     --input-bg: #080d12;
-    --border-color: #223240;
-    --border: #223240;
-    --border-strong: #2d4458;
-    --line: #223240;
-    --ink: #e8f1f2;
-    --text-main: #e8f1f2;
-    --muted: #8aa0a8;
-    --text-sub: #8aa0a8;
+    --border-color: #1e2c3a;
+    --border: #1e2c3a;
+    --border-strong: #2a3e52;
+    --line: #1e2c3a;
+    --ink: #eef4f6;
+    --text-main: #eef4f6;
+    --muted: #8fa3ad;
+    --text-sub: #8fa3ad;
     --a1: #20e3b2;
-    --a2: #ff4655;
-    --a3: #ffd166;
+    --a2: #14b890;
+    --a3: #6cf5cf;
     --primary: #20e3b2;
-    --primary-solid: #16c498;
+    --primary-solid: #14b890;
     --primary-hover: #6cf5cf;
-    --btn-ink: #ffffff;
-    --primary-glow: rgba(32, 227, 178, 0.18);
+    --btn-ink: #041511;
+    --primary-glow: rgba(32, 227, 178, 0.16);
     --primary-soft: rgba(32, 227, 178, 0.10);
-    --primary-line: rgba(32, 227, 178, 0.38);
-    --glossy-surface: linear-gradient(135deg, rgba(32, 227, 178, 0.06) 0%, rgba(255, 70, 85, 0.04) 55%, #0f1720 100%);
-    --glossy-btn: linear-gradient(135deg, #ff4655 0%, #d92638 100%);
-    --glossy-sheen: inset 0 1px 0 rgba(32, 227, 178, 0.14);
+    --primary-line: rgba(32, 227, 178, 0.34);
+    --glossy-surface: linear-gradient(180deg, rgba(32, 227, 178, 0.04) 0%, #0f1720 42%, #0c131b 100%);
+    --glossy-btn: linear-gradient(180deg, #2be8b8 0%, #16be94 100%);
+    --glossy-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     --success: #20e3b2;
     --danger: #ff4655;
     --warning: #ffd166;
-    --radius: 2px;
+    --radius: 12px;
 }
 
 html {
