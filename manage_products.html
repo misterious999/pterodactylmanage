@@ -384,17 +384,17 @@
 
                     <div class="form-group panel-spec">
                         <label for="panelRam">RAM Panel</label>
-                        <select id="panelRam"><option value="1024">1 GB</option><option value="2048">2 GB</option><option value="3072">3 GB</option><option value="4096" selected>4 GB</option><option value="5120">5 GB</option><option value="6144">6 GB</option><option value="7168">7 GB</option><option value="8192">8 GB</option><option value="9216">9 GB</option><option value="10240">10 GB</option><option value="0">Unlimited</option></select>
+                        <select id="panelRam"><option value="1024">1 GB</option><option value="2048">2 GB</option><option value="3072">3 GB</option><option value="4096" selected>4 GB</option><option value="5120">5 GB</option><option value="6144">6 GB</option><option value="7168">7 GB</option><option value="8192">8 GB</option><option value="9216">9 GB</option><option value="10240">10 GB</option></select>
                     </div>
 
                     <div class="form-group panel-spec">
                         <label for="panelDisk">Disk Panel</label>
-                        <select id="panelDisk"><option value="1024">1 GB</option><option value="2048" selected>2 GB</option><option value="3072">3 GB</option><option value="4096">4 GB</option><option value="5120">5 GB</option><option value="6144">6 GB</option><option value="7168">7 GB</option><option value="8192">8 GB</option><option value="9216">9 GB</option><option value="10240">10 GB</option><option value="0">Unlimited</option></select>
+                        <select id="panelDisk"><option value="1024">1 GB</option><option value="2048" selected>2 GB</option><option value="3072">3 GB</option><option value="4096">4 GB</option><option value="5120">5 GB</option><option value="6144">6 GB</option><option value="7168">7 GB</option><option value="8192">8 GB</option><option value="9216">9 GB</option><option value="10240">10 GB</option></select>
                     </div>
 
                     <div class="form-group panel-spec">
                         <label for="panelCpu">CPU Limit Panel</label>
-                        <select id="panelCpu"><option value="50">50%</option><option value="100" selected>100%</option><option value="150">150%</option><option value="200">200%</option><option value="0">Unlimited</option></select>
+                        <select id="panelCpu"><option value="50">50%</option><option value="100" selected>100%</option><option value="150">150%</option><option value="200">200%</option></select>
                     </div>
 
                     <div class="form-group full-width">
@@ -1042,9 +1042,14 @@
                     document.getElementById('diskon').value = data.diskon || '';
                     document.getElementById('deskripsi').value = data.deskripsi;
                     document.getElementById('panelMode').value = data.panel?.mode === 'public' ? 'public' : '';
-                    document.getElementById('panelRam').value = data.panel?.ram ?? 4096;
-                    document.getElementById('panelDisk').value = data.panel?.disk ?? 2048;
-                    document.getElementById('panelCpu').value = data.panel?.cpu ?? 100;
+                    const setSelectOrDefault = (elId, val, fallback) => {
+                        const sel = document.getElementById(elId);
+                        const num = parseInt(val, 10);
+                        sel.value = (Number.isFinite(num) && num > 0 && Array.from(sel.options).some(o => o.value === String(num))) ? String(num) : String(fallback);
+                    };
+                    setSelectOrDefault('panelRam', data.panel?.ram, 4096);
+                    setSelectOrDefault('panelDisk', data.panel?.disk, 2048);
+                    setSelectOrDefault('panelCpu', data.panel?.cpu, 100);
                     togglePanelSpec();
                     
                     document.getElementById('fileGambar').value = '';

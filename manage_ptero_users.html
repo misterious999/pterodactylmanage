@@ -163,7 +163,7 @@
 
         .page-foot { max-width: 1200px; margin: 16px auto 0; padding-top: 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-sub); }
 
-        @media (max-width: 480px) {
+        @media (max-width: 600px) {
             body { padding: 16px; }
             .box { padding: 18px 16px; }
             .grid-3 { grid-template-columns: 1fr; gap: 12px; }
@@ -228,12 +228,16 @@
                         <option value="8192">8 GB</option>
                         <option value="9216">9 GB</option>
                         <option value="10240">10 GB</option>
-                        <option value="0" style="color: var(--warning); font-weight: bold;">Unlimited</option>
+                        <option value="custom" style="color: var(--primary); font-weight: bold;">Custom (Ketik Manual)</option>
                     </select>
                     <button type="button" class="custom-select-trigger" id="trigger_newRam" aria-labelledby="lblNewRam label_newRam" onclick="bukaModalSelect('newRam', 'PILIH RAM SERVER', 'Alokasi memori operasional server')">
                         <span id="label_newRam">4 GB</span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
                     </button>
+                    <div id="customWrap_newRam" style="display: none; margin-top: 8px;">
+                        <input type="number" id="newRamCustom" min="1" step="0.5" placeholder="Ketik RAM (GB), mis. 12" aria-label="RAM Custom dalam GB">
+                        <small style="display:block; margin-top:4px; font-size:11px; color:var(--text-sub);">Satuan GB (minimal &gt; 0)</small>
+                    </div>
                 </div>
                 <div>
                     <label id="lblNewCpu">CPU Limit</label>
@@ -242,12 +246,16 @@
                         <option value="100" selected>100%</option>
                         <option value="150">150%</option>
                         <option value="200">200%</option>
-                        <option value="0" style="color: var(--warning); font-weight: bold;">Unlimited</option>
+                        <option value="custom" style="color: var(--primary); font-weight: bold;">Custom (Ketik Manual)</option>
                     </select>
                     <button type="button" class="custom-select-trigger" id="trigger_newCpu" aria-labelledby="lblNewCpu label_newCpu" onclick="bukaModalSelect('newCpu', 'PILIH CPU LIMIT', 'Kapasitas pemrosesan komputasi')">
                         <span id="label_newCpu">100%</span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
                     </button>
+                    <div id="customWrap_newCpu" style="display: none; margin-top: 8px;">
+                        <input type="number" id="newCpuCustom" min="1" step="1" placeholder="Ketik CPU (%), mis. 250" aria-label="CPU Custom dalam persen">
+                        <small style="display:block; margin-top:4px; font-size:11px; color:var(--text-sub);">Satuan % (minimal 1%)</small>
+                    </div>
                 </div>
                 <div>
                     <label id="lblNewDisk">Disk Space</label>
@@ -262,12 +270,16 @@
                         <option value="8192">8 GB</option>
                         <option value="9216">9 GB</option>
                         <option value="10240">10 GB</option>
-                        <option value="0" style="color: var(--warning); font-weight: bold;">Unlimited</option>
+                        <option value="custom" style="color: var(--primary); font-weight: bold;">Custom (Ketik Manual)</option>
                     </select>
                     <button type="button" class="custom-select-trigger" id="trigger_newDisk" aria-labelledby="lblNewDisk label_newDisk" onclick="bukaModalSelect('newDisk', 'PILIH DISK SPACE', 'Penyimpanan berkas & database server')">
                         <span id="label_newDisk">2 GB</span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
                     </button>
+                    <div id="customWrap_newDisk" style="display: none; margin-top: 8px;">
+                        <input type="number" id="newDiskCustom" min="1" step="0.5" placeholder="Ketik Disk (GB), mis. 15" aria-label="Disk Custom dalam GB">
+                        <small style="display:block; margin-top:4px; font-size:11px; color:var(--text-sub);">Satuan GB (minimal &gt; 0)</small>
+                    </div>
                 </div>
             </div>
 
@@ -478,8 +490,8 @@
                 item.className = 'select-picker-item' + (isSelected ? ' selected' : '');
                 
                 let optText = opt.text;
-                let isWarning = (opt.getAttribute('style') && opt.getAttribute('style').includes('warning')) || opt.value === '0';
-                let extraStyle = isWarning ? 'color: var(--warning); font-weight: bold;' : '';
+                let isCustomOpt = (opt.getAttribute('style') && opt.getAttribute('style').includes('primary')) || opt.value === 'custom';
+                let extraStyle = isCustomOpt ? 'color: var(--primary); font-weight: bold;' : '';
                 
                 item.innerHTML = `<span class="select-item-text" style="${extraStyle}"></span><span class="select-picker-radio"></span>`;
                 item.querySelector('.select-item-text').textContent = optText;
@@ -519,7 +531,55 @@
             if (selectEl && labelEl && selectEl.selectedIndex >= 0 && selectEl.options[selectEl.selectedIndex]) {
                 labelEl.innerText = selectEl.options[selectEl.selectedIndex].text;
             }
+            toggleCustomLimit(selectId);
         }
+
+        const LIMIT_CONFIG = {
+            newRam: { wrapId: 'customWrap_newRam', inputId: 'newRamCustom', unit: 'gb', label: 'RAM Server' },
+            newCpu: { wrapId: 'customWrap_newCpu', inputId: 'newCpuCustom', unit: 'pct', label: 'CPU Limit' },
+            newDisk: { wrapId: 'customWrap_newDisk', inputId: 'newDiskCustom', unit: 'gb', label: 'Disk Space' },
+        };
+
+        function toggleCustomLimit(selectId) {
+            const cfg = LIMIT_CONFIG[selectId];
+            const sel = document.getElementById(selectId);
+            const wrap = cfg && document.getElementById(cfg.wrapId);
+            if (!cfg || !sel || !wrap) return;
+            const isCustom = sel.value === 'custom';
+            wrap.style.display = isCustom ? 'block' : 'none';
+            if (isCustom) {
+                const inp = document.getElementById(cfg.inputId);
+                if (inp) inp.focus();
+            }
+        }
+
+        function resolveLimitValue(selectId) {
+            const cfg = LIMIT_CONFIG[selectId];
+            const sel = document.getElementById(selectId);
+            if (!cfg || !sel) return null;
+            if (sel.value === 'custom') {
+                const rawStr = String(document.getElementById(cfg.inputId)?.value || '').trim().replace(',', '.');
+                const num = parseFloat(rawStr);
+                if (!Number.isFinite(num) || num <= 0) {
+                    throw new Error(`Nilai ${cfg.label} Custom wajib diisi angka lebih dari 0.`);
+                }
+                if (cfg.unit === 'gb') {
+                    return { value: Math.round(num * 1024), label: `${Number.isInteger(num) ? num : Number(num.toFixed(2))} GB` };
+                }
+                return { value: Math.round(num), label: `${Math.round(num)}%` };
+            }
+            const presetVal = parseInt(sel.value, 10);
+            if (!Number.isFinite(presetVal) || presetVal <= 0) {
+                throw new Error(`Pilihan ${cfg.label} tidak valid.`);
+            }
+            return { value: presetVal, label: sel.options[sel.selectedIndex].text };
+        }
+
+        Object.keys(LIMIT_CONFIG).forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', () => toggleCustomLimit(id));
+            toggleCustomLimit(id);
+        });
 
         // ============ CONFIGURATION ============
         const urlParams = new URLSearchParams(window.location.search);
@@ -1173,21 +1233,28 @@
             let email = document.getElementById('newEmail').value.trim(); 
             let serverName = document.getElementById('newServerName').value.trim(); 
             
-            let ramSelect = document.getElementById('newRam');
-            let ram = ramSelect.value;
-            let ramLabel = ramSelect.options[ramSelect.selectedIndex].text;
-            
-            let cpu = document.getElementById('newCpu').value; 
-            let disk = document.getElementById('newDisk').value; 
-            
             let locId = document.getElementById('newLocId').value;
             let eggId = document.getElementById('newEggId').value;
             let isAdmin = document.getElementById('newRole').value === "true"; 
             
-            if(!username || !password || !email || !serverName || ram === '' || cpu === '' || disk === '' || !locId || !eggId) { 
-                showAiAlert("Data belum lengkap. Pastikan Username, Password, Email, Nama Server, RAM, CPU, dan Disk sudah diisi semua.", "Data Belum Lengkap"); 
+            if(!username || !password || !email || !serverName || !locId || !eggId) { 
+                showAiAlert("Data belum lengkap. Pastikan Username, Password, Email, Nama Server, Lokasi, dan Egg sudah diisi semua.", "Data Belum Lengkap"); 
                 return; 
             }
+
+            let ramRes, cpuRes, diskRes;
+            try {
+                ramRes = resolveLimitValue('newRam');
+                cpuRes = resolveLimitValue('newCpu');
+                diskRes = resolveLimitValue('newDisk');
+            } catch (errLimit) {
+                showAiAlert(errLimit.message, "Input Custom Tidak Valid");
+                return;
+            }
+            let ram = ramRes.value;
+            let ramLabel = ramRes.label;
+            let cpu = cpuRes.value;
+            let disk = diskRes.value;
             
             let btn = document.querySelector('.btn-tambah'); 
             let originalText = btn.innerHTML; 
@@ -1245,6 +1312,10 @@
                 document.getElementById('newPassword').value = ""; 
                 document.getElementById('newEmail').value = ""; 
                 document.getElementById('newServerName').value = ""; 
+                ['newRamCustom', 'newCpuCustom', 'newDiskCustom'].forEach((cid) => {
+                    const el = document.getElementById(cid);
+                    if (el) el.value = '';
+                });
                 syncCustomSelect('newRam');
                 syncCustomSelect('newCpu');
                 syncCustomSelect('newDisk');
