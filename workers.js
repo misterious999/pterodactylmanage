@@ -61,7 +61,7 @@ const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 // karena itu tes lokal tidak menangkap ini). Verifikasi hash lama tetap mengikuti
 // iterasi yang tertulis di string hash-nya.
 const PBKDF2_ITERATIONS = 100000;
-const PUBLIC_READ_NODES = new Set(['store_products', 'store_settings', 'store_stats']);
+const PUBLIC_READ_NODES = new Set(['store_products', 'store_settings', 'store_stats', 'suggestion_box']);
 const MANAGER_CREATE_ROLES = new Set(['pemilik', 'partner_public']);
 const SELF_ROW_FIELDS = new Set(['isOnline', 'lastLoginAt', 'lastActive', 'updatedAt', 'usernameLower', 'profilePic', 'telegramId', 'telegramUsername', 'telegramLinkedAt']);
 const PTERO_BOOKKEEPING_NODES = new Set(['ptero_users_expired', 'ptero_servers_expired', 'ptero_sweeper_state']);
@@ -510,6 +510,21 @@ async function authorizeDbWrite(rel, method, body, sess, env) {
         return isPemilik ? { ok: true, body } : { error: 'Hanya pemilik yang boleh mengatur notifikasi.', status: 403 };
     }
     if (top === 'store_products' || top === 'store_settings' || top === 'store_vouchers') return isPemilik ? { ok: true, body } : { error: 'Hanya pemilik yang boleh mengatur toko & voucher.', status: 403 };
+    if (top === 'suggestion_box') {
+        if (method === 'DELETE') {
+            return isPemilik
+                ? { ok: true, body: undefined }
+                : { error: 'Hanya role Pemilik yang boleh menghapus isi Kotak Masukan.', status: 403 };
+        }
+        if (method === 'POST' && !targetUid) {
+            return sess.r === 'demo'
+                ? { error: 'Sesi Demo tidak memiliki otorisasi modifikasi.', status: 403 }
+                : { ok: true, body };
+        }
+        return isPemilik
+            ? { ok: true, body }
+            : { error: 'Hanya role Pemilik yang boleh mengubah status Kotak Masukan.', status: 403 };
+    }
     if (top === 'support_tickets') return isPemilik ? { ok: true, body } : { error: 'Hanya pemilik yang boleh mengelola tiket bantuan.', status: 403 };
     if (top === 'store_stats') return isPemilik ? { ok: true, body } : { error: 'Statistik dikunci.', status: 403 };
     if (PTERO_BOOKKEEPING_NODES.has(top)) {
@@ -648,6 +663,12 @@ async function coreGateway(request, env, origin, cors) {
         }
         if (pathname === '/admin/telegram-broadcast' && request.method === 'POST') {
             return handleAdminTelegramBroadcast(request, env, cors);
+        }
+        if (pathname === '/api/suggestions' && request.method === 'POST') {
+            return handleSuggestionCreate(request, env, cors);
+        }
+        if (pathname === '/api/suggestions/warn' && request.method === 'POST') {
+            return handleSuggestionWarn(request, env, cors);
         }
         if (pathname.startsWith('/pay/')) {
             return handlePayment(pathname, request, env, cors);
@@ -1709,6 +1730,145 @@ async function handleAdminTelegramBroadcast(request, env, cors) {
     }
 
     return jsonHttp({ ok: true, attempted: targets.length, sent }, 200, cors);
+}
+
+const SUGGESTION_CATEGORIES = new Set([
+    'Tampilan & UI',
+    'Fitur Baru',
+    'Performa & Stabilitas',
+    'Lainnya',
+]);
+
+async function handleSuggestionCreate(request, env, cors) {
+    const sess = await verifySession(env, request);
+    if (!sess) return reply('Sesi berakhir, silakan login.', 401, cors);
+    const role = String(sess.r || '').trim().toLowerCase();
+    if (role === 'demo') return reply('Sesi Demo tidak dapat mengirim masukan.', 403, cors);
+
+    const liveUser = await getSessionUser(env, sess).catch(() => null);
+    if (!liveUser) return reply('Sesi tidak valid lagi. Silakan login ulang.', 401, cors);
+
+    let input;
+    try { input = await request.json(); } catch { return reply('Invalid JSON', 400, cors); }
+    const rawCategory = String(input.category || 'Lainnya').trim();
+    const category = SUGGESTION_CATEGORIES.has(rawCategory) ? rawCategory : 'Lainnya';
+    const message = String(input.message || '').trim().slice(0, 1000);
+    if (message.length < 5) {
+        return reply('Isi masukan minimal 5 karakter.', 400, cors);
+    }
+
+    const now = Date.now();
+    const payload = {
+        authorUid: sess.uid,
+        authorUsername: String(liveUser.username || sess.u || 'Pengguna'),
+        authorRole: String(liveUser.role || role || 'reseller_public').toLowerCase(),
+        category,
+        message,
+        status: 'open',
+        createdAt: now,
+    };
+
+    try {
+        const res = await dbCall(env, 'suggestion_box', 'POST', payload);
+        return jsonHttp({ ok: true, id: res?.name || null, item: payload }, 200, cors);
+    } catch {
+        return reply('Gagal menyimpan masukan ke database.', 502, cors);
+    }
+}
+
+async function handleSuggestionWarn(request, env, cors) {
+    const sess = await verifySession(env, request);
+    if (!sess) return reply('Sesi berakhir, silakan login.', 401, cors);
+    if (String(sess.r || '').trim().toLowerCase() !== 'pemilik') {
+        return reply('Hanya role Pemilik yang berhak menandai akun & memberi Surat Peringatan.', 403, cors);
+    }
+
+    let input;
+    try { input = await request.json(); } catch { return reply('Invalid JSON', 400, cors); }
+    const suggestionId = String(input.suggestionId || '').trim();
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(suggestionId)) {
+        return reply('ID masukan tidak valid.', 400, cors);
+    }
+    const reason = String(input.reason || 'Masukan nyeleneh / tidak sesuai aturan Kotak Masukan').trim().slice(0, 160);
+
+    const suggestion = await firebaseRest(env, `suggestion_box/${suggestionId}`).catch(() => null);
+    if (!suggestion) return reply('Isi Kotak Masukan tidak ditemukan.', 404, cors);
+    if (suggestion.status === 'warned') {
+        return reply('Masukan ini sudah pernah ditandai dengan Surat Peringatan.', 409, cors);
+    }
+
+    const authorUid = String(suggestion.authorUid || '').trim();
+    if (!authorUid || !/^[A-Za-z0-9_-]{1,128}$/.test(authorUid)) {
+        return reply('UID pengirim tidak valid.', 400, cors);
+    }
+
+    const targetUser = await firebaseRest(env, `users/${authorUid}`).catch(() => null);
+    if (!targetUser || !targetUser.username) {
+        return reply('Akun pengirim tidak ditemukan di database.', 404, cors);
+    }
+    if (String(targetUser.role || '').trim().toLowerCase() === 'pemilik') {
+        return reply('Akun Pemilik dibebaskan dari Surat Peringatan dan penalti.', 400, cors);
+    }
+
+    const now = Date.now();
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    const prevWarn = Math.max(0, parseInt(targetUser.warningCount, 10) || 0);
+    const prevTotal = Math.max(0, parseInt(targetUser.totalWarnings, 10) || 0);
+    const nextWarn = Math.min(3, prevWarn + 1);
+    const nextTotal = prevTotal + 1;
+    const penaltyApplied = nextWarn >= 3;
+
+    const updates = {
+        [`users/${authorUid}/warningCount`]: nextWarn,
+        [`users/${authorUid}/totalWarnings`]: nextTotal,
+        [`users/${authorUid}/lastWarningAt`]: now,
+        [`users/${authorUid}/lastWarningReason`]: reason,
+        [`suggestion_box/${suggestionId}/status`]: 'warned',
+        [`suggestion_box/${suggestionId}/flaggedBy`]: sess.u || 'admin',
+        [`suggestion_box/${suggestionId}/flaggedAt`]: now,
+        [`suggestion_box/${suggestionId}/warningNumber`]: nextWarn,
+        [`suggestion_box/${suggestionId}/warningReason`]: reason,
+        [`suggestion_box/${suggestionId}/penaltyApplied`]: penaltyApplied,
+        [`suggestion_box/${suggestionId}/penaltyDays`]: penaltyApplied ? 1 : 0,
+    };
+
+    let newExpiredAt = null;
+    if (penaltyApplied) {
+        const prevPenalty = Math.max(0, parseInt(targetUser.penaltyCount, 10) || 0);
+        updates[`users/${authorUid}/penaltyCount`] = prevPenalty + 1;
+        const curExp = saneTs(targetUser.expiredAt);
+        if (curExp > 0) {
+            newExpiredAt = Math.max(1, curExp - ONE_DAY_MS);
+            updates[`users/${authorUid}/expiredAt`] = newExpiredAt;
+            updates[`users/${authorUid}/expiredStatus`] = newExpiredAt <= now ? 'expired' : 'active';
+            updates[`users/${authorUid}/expiredUpdatedAt`] = now;
+            updates[`users/${authorUid}/expiredUpdatedBy`] = sess.u || 'admin';
+            updates[`users/${authorUid}/expiredUpdatedByUid`] = sess.uid;
+            updates[`users/${authorUid}/expiredNote`] = `Pengurangan otomatis 1 hari (SP ${nextWarn}/3 Kotak Masukan)`;
+        }
+    }
+
+    const notifMsg = penaltyApplied
+        ? `Akun ${targetUser.username} mencapai batas SP ${nextWarn}/3 di Kotak Masukan (${reason}) dan dikenakan pengurangan masa aktif 1 hari.`
+        : `Akun ${targetUser.username} mendapat Surat Peringatan SP ${nextWarn}/3 di Kotak Masukan (${reason}).`;
+    updates[`notifikasi/${now}_sp_${authorUid}`] = {
+        tipe: 'peringatan',
+        pesan: notifMsg,
+        maker: sess.u || 'admin',
+        timestamp: now,
+    };
+
+    await firebaseRest(env, '', 'PATCH', updates);
+    return jsonHttp({
+        ok: true,
+        suggestionId,
+        authorUsername: targetUser.username,
+        warningNumber: nextWarn,
+        totalWarnings: nextTotal,
+        penaltyApplied,
+        penaltyDays: penaltyApplied ? 1 : 0,
+        newExpiredAt,
+    }, 200, cors);
 }
 
 async function sendReminderWebhook(env, reminders) {

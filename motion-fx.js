@@ -54,8 +54,13 @@
             '.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }',
             '.lenis.lenis-stopped { overflow: hidden; }',
 
-            /* Floating Back-to-Top */
-            '#zxBackToTop { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 9500; width: 44px; height: 44px; border-radius: 10px; border: 1px solid #334155; background: #101622; color: #38bdf8; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 24px rgba(0, 0, 0, 0.45); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; opacity: 0; pointer-events: none; transform: translateY(12px) scale(0.92); transition: opacity 180ms ease, transform 200ms ease, border-color 150ms ease; }',
+            /* Floating Kotak Masukan & Back-to-Top */
+            '#zxKotakMasukanFab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 9490; min-height: 44px; padding: 10px 15px; border-radius: 999px; border: 1px solid #3b82f6; background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 12px 26px rgba(0, 0, 0, 0.45); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: "Plus Jakarta Sans", "Sora", system-ui, sans-serif; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform 150ms ease, filter 150ms ease, border-color 150ms ease; }',
+            '#zxKotakMasukanFab:hover { filter: brightness(1.08); border-color: #93c5fd; transform: translateY(-2px); color: #ffffff; }',
+            '#zxKotakMasukanFab:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }',
+            '#zxKotakMasukanFab svg { width: 18px; height: 18px; flex-shrink: 0; }',
+            '@media (max-width: 520px) { #zxKotakMasukanFab { padding: 10px 13px; font-size: 12px; gap: 6px; } }',
+            '#zxBackToTop { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(max(18px, env(safe-area-inset-bottom)) + 56px); z-index: 9500; width: 44px; height: 44px; border-radius: 10px; border: 1px solid #334155; background: #101622; color: #38bdf8; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 24px rgba(0, 0, 0, 0.45); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; opacity: 0; pointer-events: none; transform: translateY(12px) scale(0.92); transition: opacity 180ms ease, transform 200ms ease, border-color 150ms ease; }',
             '#zxBackToTop.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }',
             '#zxBackToTop:hover { border-color: #38bdf8; color: #bae6fd; background: #172030; }',
             '#zxBackToTop:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }',
@@ -347,6 +352,20 @@
         }, 2800);
     }
 
+    // Floating Kotak Masukan Icon
+    function initKotakMasukanFab() {
+        var p = (window.location.pathname || '/').toLowerCase();
+        if (p.indexOf('kotak_masukan') >= 0 || p.indexOf('promo-video') >= 0) return;
+        if (document.getElementById('zxKotakMasukanFab')) return;
+        var fab = document.createElement('a');
+        fab.id = 'zxKotakMasukanFab';
+        fab.href = '/kotak_masukan.html';
+        fab.setAttribute('aria-label', 'Buka Kotak Masukan');
+        fab.setAttribute('title', 'Kotak Masukan & Saran Web');
+        fab.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 11h-4.18c-.41 1.16-1.51 2-2.82 2s-2.41-.84-2.82-2H5V5h14v9zm-7-2l3.5-3.5h-2.5V6h-2v2.5H8.5L12 12z"/></svg><span>Kotak Masukan</span>';
+        document.body.appendChild(fab);
+    }
+
     // Floating Back-to-Top
     function initBackToTop() {
         if (!shouldUseLenis()) return;
@@ -403,6 +422,7 @@
                 { icon: 'ri-home-5-line', title: 'Beranda ZeroixDark', sub: 'Ringkasan layanan, telemetri, dan katalog', tag: 'Hal', run: function () { window.location.href = '/'; } },
                 { icon: 'ri-shopping-bag-3-line', title: 'Toko Layanan & Panel', sub: 'Beli Panel Server Publik & Role', tag: 'Toko', run: function () { window.location.href = '/store'; } },
                 { icon: 'ri-pulse-line', title: 'Status Node & Gateway', sub: 'Pantau RAM, CPU, Disk & slot port live', tag: 'Live', run: function () { window.location.href = '/status'; } },
+                { icon: 'ri-inbox-2-line', title: 'Kotak Masukan & Saran', sub: 'Kirim saran web ke Owner & lihat aturan SP', tag: 'Publik', run: function () { window.location.href = '/kotak_masukan.html'; } },
                 { icon: 'ri-shield-keyhole-line', title: 'Masuk Control Center', sub: 'Login ke panel manajemen server & reseller', tag: 'Auth', run: function () { window.location.href = '/login'; } },
                 { icon: 'ri-slideshow-3-line', title: 'Halaman Video Promo', sub: 'Presentasi interaktif ZeroixDark', tag: 'Media', run: function () { window.location.href = '/promo-video'; } },
                 { icon: 'ri-file-text-line', title: 'Syarat & Ketentuan', sub: 'Aturan layanan, masa aktif & refund', tag: 'Legal', run: function () { window.location.href = '/syarat-ketentuan'; } },
@@ -564,6 +584,7 @@
 
     function boot() {
         injectSharedStyles();
+        initKotakMasukanFab();
         initBackToTop();
         initCommandPalette();
 

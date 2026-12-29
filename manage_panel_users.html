@@ -464,7 +464,7 @@
     </div>
     
     <script src="config.js?v=84"></script>
-    <script src="db-bridge.js?v=78"></script>
+    <script src="db-bridge.js?v=79"></script>
 
     <script>
         // Cek Lite Mode (Anti-Lag)
@@ -649,7 +649,9 @@
                     d.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).forEach(u => {
                         let r = u.role ? String(u.role) : 'reseller_public';
                         let roleDisplay = r.replace(/_/g,' ').toUpperCase();
-                        let rBadge = `<span class="role-badge">${roleDisplay}</span>`;
+                        const spVal = Math.max(0, Math.min(3, parseInt(u.warningCount || 0, 10) || 0));
+                        const spTag = spVal > 0 ? `<br><span class="role-badge" style="margin-top:4px; background:rgba(248,113,113,0.16); color:var(--danger); border-color:rgba(248,113,113,0.4);">SP ${spVal}/3</span>` : '';
+                        let rBadge = `<span class="role-badge">${roleDisplay}</span>${spTag}`;
                         
                         // Cek hak ubah password:
                         // Pemilik boleh ubah password siapapun (termasuk root admin atau dirinya sendiri).
@@ -1035,6 +1037,6 @@
             });
         })();
     </script>
-    <script defer src="motion-fx.js?v=7"></script>
+    <script defer src="motion-fx.js?v=8"></script>
 </body>
 </html>

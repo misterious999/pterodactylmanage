@@ -405,6 +405,7 @@
                     || path.endsWith('/syarat-ketentuan') || path.endsWith('/syarat-ketentuan.html')
                     || path.endsWith('/privasi') || path.endsWith('/privasi.html')
                     || path.endsWith('/promo-video') || path.endsWith('/promo-video.html')
+                    || path.endsWith('/kotak_masukan') || path.endsWith('/kotak_masukan.html')
                     || path.endsWith('/404') || path.endsWith('/404.html');
 
                 if (!isLogin && !isPublic) {

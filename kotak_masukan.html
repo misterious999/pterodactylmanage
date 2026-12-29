@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kotak Masukan publik ZeroixDark untuk mengirim saran pengembangan website kepada Owner (role Pemilik) dengan sistem aturan Surat Peringatan (SP 1–3).">
+    <meta name="generator" content="Build by Pstar7">
+    <meta name="theme-color" content="#090d14">
+    <title>Kotak Masukan | ZeroixDark</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9.6">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css">
+    <style>
+        :root {
+            --bg: #090d14;
+            --surface: #101622;
+            --surface-2: #172030;
+            --input-bg: #070a10;
+            --line: #1e293b;
+            --line-strong: #334155;
+            --ink: #f8fafc;
+            --muted: #94a3b8;
+            --primary: #38bdf8;
+            --accent-solid: #2563eb;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 22px 4% 64px;
+            overflow-x: clip;
+        }
+
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .container { max-width: 1120px; margin: 0 auto; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            background: var(--surface); border: 1px solid rgba(56, 189, 248, 0.35);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; color: var(--primary); font-size: 22px;
+        }
+        .brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+        .brand p { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+
+        .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .nav-btn {
+            display: inline-flex; align-items: center; gap: 7px;
+            min-height: 44px; padding: 10px 15px; border-radius: 10px;
+            border: 1px solid var(--line-strong); background: var(--surface);
+            color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 700;
+            transition: border-color 150ms ease, background-color 150ms ease;
+        }
+        .nav-btn:hover { border-color: var(--primary); background: var(--surface-2); }
+        .nav-btn.primary {
+            background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+            border-color: #3b82f6; color: #ffffff;
+        }
+
+        .rules-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-left: 3px solid var(--warning);
+            border-radius: 14px;
+            padding: 20px 22px;
+            margin-bottom: 22px;
+        }
+        .rules-title {
+            display: flex; align-items: center; gap: 9px;
+            font-size: 15.5px; font-weight: 800; color: var(--warning);
+            margin-bottom: 10px;
+        }
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .rule-item {
+            background: #0b1019;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 13px 14px;
+        }
+        .rule-item h3 {
+            font-size: 13px; font-weight: 700; color: var(--ink);
+            margin-bottom: 5px; display: flex; align-items: center; gap: 6px;
+        }
+        .rule-item p { font-size: 12.2px; color: var(--muted); line-height: 1.55; }
+
+        .sp-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+        }
+        .sp-banner.is-warned { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.06); }
+        .sp-banner.is-max { border-color: rgba(248, 113, 113, 0.5); background: rgba(248, 113, 113, 0.08); }
+
+        .sp-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 11px; border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: rgba(56, 189, 248, 0.10); color: var(--primary);
+        }
+        .sp-badge.sp-warn { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.14); color: var(--warning); }
+        .sp-badge.sp-max { border-color: rgba(248, 113, 113, 0.5); background: rgba(248, 113, 113, 0.16); color: var(--danger); }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 370px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+        .layout-grid > * { min-width: 0; }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 22px;
+        }
+        .card-title {
+            font-size: 16px; font-weight: 800; color: var(--ink);
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 8px;
+        }
+        .card-desc { font-size: 12.8px; color: var(--muted); line-height: 1.55; margin-bottom: 18px; }
+
+        .field { margin-bottom: 16px; }
+        label {
+            display: block; font-size: 11.5px; font-weight: 700;
+            color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px;
+            margin-bottom: 7px;
+        }
+        input, select, textarea {
+            width: 100%; min-height: 44px; padding: 11px 13px;
+            border-radius: 10px; border: 1px solid var(--line-strong);
+            background: var(--input-bg); color: var(--ink);
+            font-family: inherit; font-size: 13.5px;
+        }
+        textarea { min-height: 130px; resize: vertical; line-height: 1.55; }
+        .char-count { font-size: 11.5px; color: var(--muted); text-align: right; margin-top: 5px; font-family: 'JetBrains Mono', monospace; }
+
+        .btn-submit-main {
+            width: 100%; min-height: 46px; padding: 12px 16px;
+            border-radius: 10px; border: 1px solid #3b82f6;
+            background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-submit-main:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .guest-box {
+            padding: 16px; border-radius: 12px;
+            background: #0b1019; border: 1px dashed var(--line-strong);
+            font-size: 13px; color: var(--muted); line-height: 1.6;
+        }
+
+        .board-head {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+        }
+        .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .filter-pill {
+            min-height: 40px; padding: 7px 13px; border-radius: 999px;
+            border: 1px solid var(--line-strong); background: #0b1019;
+            color: var(--muted); font-size: 12px; font-weight: 700;
+            cursor: pointer; font-family: inherit;
+        }
+        .filter-pill.active {
+            border-color: var(--primary); color: #ffffff;
+            background: rgba(37, 99, 235, 0.25);
+        }
+
+        .feed-list { display: flex; flex-direction: column; gap: 14px; }
+        .feed-item {
+            background: #0b1019;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px 18px;
+            transition: border-color 150ms ease;
+        }
+        .feed-item.is-warned {
+            border-color: rgba(251, 191, 36, 0.45);
+            background: linear-gradient(180deg, rgba(251, 191, 36, 0.05) 0%, #0b1019 100%);
+        }
+        .feed-top {
+            display: flex; align-items: flex-start; justify-content: space-between;
+            gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+        }
+        .author-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .author-name { font-size: 14px; font-weight: 800; color: var(--ink); }
+        .role-chip {
+            padding: 3px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
+            text-transform: uppercase; background: rgba(56, 189, 248, 0.12);
+            color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+        .cat-chip {
+            padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+            background: #172030; color: var(--muted); border: 1px solid var(--line);
+        }
+        .feed-time { font-size: 11.5px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+        .feed-body {
+            font-size: 13.5px; line-height: 1.65; color: #e2e8f0;
+            white-space: pre-wrap; overflow-wrap: anywhere;
+        }
+
+        .warn-callout {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1px solid rgba(251, 191, 36, 0.38);
+            background: rgba(251, 191, 36, 0.09);
+            font-size: 12px;
+            color: #fde68a;
+            line-height: 1.5;
+        }
+        .warn-callout.is-penalty {
+            border-color: rgba(248, 113, 113, 0.45);
+            background: rgba(248, 113, 113, 0.11);
+            color: #fecaca;
+        }
+
+        .owner-actions {
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+            margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+        }
+        .btn-warn-account, .btn-delete-item {
+            min-height: 40px; padding: 8px 13px; border-radius: 9px;
+            font-family: inherit; font-size: 12px; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-warn-account {
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            background: rgba(251, 191, 36, 0.12);
+            color: var(--warning);
+        }
+        .btn-warn-account:hover:not(:disabled) { background: rgba(251, 191, 36, 0.22); }
+        .btn-warn-account:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-delete-item {
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            background: rgba(248, 113, 113, 0.12);
+            color: var(--danger);
+        }
+        .btn-delete-item:hover { background: #dc2626; color: #ffffff; border-color: #ef4444; }
+
+        .empty-state {
+            text-align: center; padding: 38px 18px;
+            color: var(--muted); font-size: 13.5px;
+            border: 1px dashed var(--line); border-radius: 12px;
+        }
+
+        .system-modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(4, 8, 18, 0.86); z-index: 99999;
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .system-modal-popup {
+            background: var(--surface); border-radius: 14px;
+            width: 100%; max-width: 410px; padding: 26px 22px;
+            border: 1px solid var(--line-strong); color: var(--ink);
+            max-height: calc(100dvh - 40px); overflow-y: auto;
+        }
+        .system-modal-header { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+        .system-modal-body { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+        .system-btn-group { display: flex; gap: 10px; margin-top: 14px; }
+        .system-btn {
+            flex: 1; min-height: 44px; padding: 10px 14px; border-radius: 10px;
+            border: none; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        }
+        .btn-cancel { background: transparent; border: 1px solid var(--line-strong); color: var(--muted); }
+        .btn-danger-ok { background: #dc2626; color: #ffffff; }
+        .btn-warn-ok { background: #f59e0b; color: #090d14; }
+        .btn-ok { background: #2563eb; color: #ffffff; }
+
+        .page-foot {
+            margin-top: 28px; padding-top: 16px;
+            border-top: 1px solid var(--line);
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
+        }
+
+        @media (max-width: 920px) {
+            .layout-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 600px) {
+            body { padding: 16px 4% 56px; }
+            .card, .rules-card { padding: 18px 16px; }
+        }
+    </style>
+    <link rel="stylesheet" href="ptero-ui.css?v=10">
+    <link rel="stylesheet" href="esports-hud-web.css?v=5">
+</head>
+<body>
+    <script src="page-loader.js?v=81"></script>
+    <script>try { if (localStorage.getItem('lite_mode') === 'true') document.body.classList.add('lite-mode'); } catch (e) {}</script>
+
+    <main class="container">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <i class="ri-inbox-2-line"></i>
+                </div>
+                <div>
+                    <h1>Kotak Masukan</h1>
+                    <p>Sampaikan saran penyesuaian tampilan &amp; fitur website langsung kepada Owner (Pemilik).</p>
+                </div>
+            </div>
+            <nav class="nav-actions" aria-label="Navigasi halaman">
+                <a href="dashboard.html" id="btnNavDashboard" class="nav-btn" style="display: none;">
+                    <i class="ri-dashboard-3-line" aria-hidden="true"></i>
+                    Dashboard
+                </a>
+                <a href="/store" class="nav-btn">
+                    <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
+                    Toko
+                </a>
+                <a href="/" class="nav-btn">
+                    <i class="ri-home-5-line" aria-hidden="true"></i>
+                    Beranda
+                </a>
+                <a href="login.html" id="btnNavLogin" class="nav-btn primary" style="display: none;">
+                    <i class="ri-login-box-line" aria-hidden="true"></i>
+                    Login
+                </a>
+            </nav>
+        </header>
+
+        <section class="rules-card" aria-labelledby="rulesHeading">
+            <h2 id="rulesHeading" class="rules-title">
+                <i class="ri-shield-check-line" aria-hidden="true"></i>
+                Aturan Kotak Masukan &amp; Sistem Surat Peringatan (SP)
+            </h2>
+            <p style="font-size: 13px; color: #e2e8f0; line-height: 1.6;">
+                Halaman ini disediakan agar pengguna dapat mengusulkan perbaikan atau penyesuaian website kepada <b>Owner (role Pemilik)</b>. Harap gunakan fitur ini secara bijak dan konstruktif.
+            </p>
+            <div class="rules-grid">
+                <div class="rule-item">
+                    <h3><i class="ri-eye-line" style="color: var(--primary);" aria-hidden="true"></i> Terbuka Untuk Semua Orang</h3>
+                    <p>Seluruh isi Kotak Masukan bersifat publik dan dapat dilihat oleh semua pengunjung maupun pengguna akun website.</p>
+                </div>
+                <div class="rule-item">
+                    <h3><i class="ri-delete-bin-line" style="color: var(--danger);" aria-hidden="true"></i> Hak Hapus Khusus Pemilik</h3>
+                    <p>Hanya akun dengan role <b>Pemilik (Owner)</b> yang berwenang menghapus masukan atau memberikan tanda peringatan.</p>
+                </div>
+                <div class="rule-item">
+                    <h3><i class="ri-alarm-warning-line" style="color: var(--warning);" aria-hidden="true"></i> Batas Surat Peringatan (3x SP)</h3>
+                    <p>Masukan yang nyeleneh, spam, atau melanggar etika dapat ditandai Owner lewat tombol <b>Tandai Akun</b> (maksimal batas <b>3 Surat Peringatan</b>).</p>
+                </div>
+                <div class="rule-item">
+                    <h3><i class="ri-time-line" style="color: var(--danger);" aria-hidden="true"></i> Sanksi Pengurangan 1 Hari</h3>
+                    <p>Apabila pelanggaran mencapai batas <b>SP 3/3</b>, sistem otomatis mengenakan <b>pengurangan masa aktif akun sebanyak 1 hari (-24 jam)</b>.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="spAccountBanner" class="sp-banner" aria-live="polite">
+            <div>
+                <div style="font-size: 13.5px; font-weight: 800; color: var(--ink);" id="spBannerTitle">Status Akun</div>
+                <div style="font-size: 12px; color: var(--muted); margin-top: 3px;" id="spBannerDesc">Memeriksa status surat peringatan...</div>
+            </div>
+            <span id="spBannerBadge" class="sp-badge">SP 0 / 3</span>
+        </section>
+
+        <div class="layout-grid">
+            <section class="card" aria-labelledby="formHeading">
+                <h2 id="formHeading" class="card-title">
+                    <i class="ri-edit-box-line" style="color: var(--primary);" aria-hidden="true"></i>
+                    Kirim Saran ke Owner
+                </h2>
+                <p class="card-desc">Tuliskan ide perubahan desain, fitur, atau perbaikan agar website makin sesuai kebutuhan Anda.</p>
+
+                <div id="suggestionFormWrap" style="display: none;">
+                    <form id="suggestionForm">
+                        <div class="field">
+                            <label for="suggCategory">Topik Saran</label>
+                            <select id="suggCategory">
+                                <option value="Tampilan & UI">Tampilan &amp; UI Website</option>
+                                <option value="Fitur Baru">Usulan Fitur Baru</option>
+                                <option value="Performa & Stabilitas">Performa &amp; Stabilitas</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="suggMessage">Isi Saran / Masukan</label>
+                            <textarea id="suggMessage" maxlength="1000" placeholder="Jelaskan saran penyesuaian web yang ingin Anda sampaikan kepada Owner..." required></textarea>
+                            <div class="char-count"><span id="suggCharCount">0</span> / 1000</div>
+                        </div>
+                        <button type="submit" id="btnKirimSaran" class="btn-submit-main">
+                            <i class="ri-send-plane-2-line" aria-hidden="true"></i>
+                            Kirim Masukan
+                        </button>
+                    </form>
+                </div>
+
+                <div id="suggestionGuestNotice" class="guest-box" style="display: none;"></div>
+            </section>
+
+            <section class="card" aria-labelledby="feedHeading">
+                <div class="board-head">
+                    <div>
+                        <h2 id="feedHeading" class="card-title" style="margin-bottom: 4px;">
+                            <i class="ri-chat-3-line" style="color: var(--primary);" aria-hidden="true"></i>
+                            Daftar Masukan Publik (<span id="suggTotalCount">0</span>)
+                        </h2>
+                        <p class="card-desc" style="margin-bottom: 0;">Dapat dilihat oleh semua orang secara real-time.</p>
+                    </div>
+                    <div class="filter-pills" role="group" aria-label="Filter masukan">
+                        <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all', this)">Semua</button>
+                        <button type="button" class="filter-pill" data-filter="normal" onclick="setFilter('normal', this)">Aktif</button>
+                        <button type="button" class="filter-pill" data-filter="warned" onclick="setFilter('warned', this)">Ditandai (SP)</button>
+                    </div>
+                </div>
+
+                <div id="suggestionList" class="feed-list">
+                    <div class="empty-state">Memuat daftar Kotak Masukan...</div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="page-foot container">
+        <span>Kotak Masukan ZeroixDark · Terbuka &amp; Transparan</span>
+        <span>Build by Pstar7</span>
+    </footer>
+
+    <div id="sysModal" class="system-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sysModalTitle">
+        <div class="system-modal-popup">
+            <div class="system-modal-header" id="sysModalTitle">Konfirmasi</div>
+            <div class="system-modal-body" id="sysModalBody"></div>
+            <div id="sysModalReasonWrap" style="display: none; margin-bottom: 10px;">
+                <label for="sysModalReasonInput">Alasan Surat Peringatan (Opsional)</label>
+                <input type="text" id="sysModalReasonInput" maxlength="160" placeholder="Contoh: Saran nyeleneh / spam di luar topik">
+            </div>
+            <div class="system-btn-group">
+                <button type="button" id="sysModalCancel" class="system-btn btn-cancel" style="display: none;">Batal</button>
+                <button type="button" id="sysModalConfirm" class="system-btn btn-ok">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js?v=84"></script>
+    <script src="db-bridge.js?v=79"></script>
+    <script>
+        const firebaseConfig = { databaseURL: GlobalConfig.getFirebaseUrl() };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        let currentUser = null;
+        let activeRole = '';
+        let currentFilter = 'all';
+        let allSuggestions = [];
+
+        function escapeHtml(val) {
+            return String(val ?? '').replace(/[&<>'"]/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[c]));
+        }
+
+        function formatWIB(ts) {
+            if (!ts) return '-';
+            return new Date(Number(ts)).toLocaleString('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }) + ' WIB';
+        }
+
+        function formatRole(roleKey) {
+            const map = {
+                pemilik: 'Pemilik',
+                partner_public: 'Partner Public',
+                reseller_public: 'Reseller Public',
+                demo: 'Sesi Demo'
+            };
+            const clean = String(roleKey || '').trim().toLowerCase();
+            return map[clean] || (clean ? clean.replace(/_/g, ' ').toUpperCase() : 'Pengguna');
+        }
+
+        function showModal({ title, body, okLabel = 'Mengerti', okClass = 'btn-ok', showCancel = false, withReason = false, onConfirm = null }) {
+            const overlay = document.getElementById('sysModal');
+            const titleEl = document.getElementById('sysModalTitle');
+            const bodyEl = document.getElementById('sysModalBody');
+            const reasonWrap = document.getElementById('sysModalReasonWrap');
+            const reasonInp = document.getElementById('sysModalReasonInput');
+            const btnCancel = document.getElementById('sysModalCancel');
+            const btnOk = document.getElementById('sysModalConfirm');
+
+            titleEl.textContent = title;
+            bodyEl.innerHTML = body;
+            reasonWrap.style.display = withReason ? 'block' : 'none';
+            if (reasonInp) reasonInp.value = '';
+            btnCancel.style.display = showCancel ? 'inline-flex' : 'none';
+            btnOk.textContent = okLabel;
+            btnOk.className = 'system-btn ' + okClass;
+
+            btnCancel.onclick = () => { overlay.style.display = 'none'; };
+            btnOk.onclick = () => {
+                const reasonVal = reasonInp ? reasonInp.value.trim() : '';
+                overlay.style.display = 'none';
+                if (onConfirm) onConfirm(reasonVal);
+            };
+            overlay.style.display = 'flex';
+        }
+
+        function updateAccountUI() {
+            const hasSession = !!(window.AuthBridge && AuthBridge.session());
+            const btnDash = document.getElementById('btnNavDashboard');
+            const btnLogin = document.getElementById('btnNavLogin');
+            const formWrap = document.getElementById('suggestionFormWrap');
+            const guestBox = document.getElementById('suggestionGuestNotice');
+            const spBanner = document.getElementById('spAccountBanner');
+
+            if (hasSession && currentUser) {
+                btnDash.style.display = 'inline-flex';
+                btnLogin.style.display = 'none';
+
+                if (activeRole === 'demo') {
+                    formWrap.style.display = 'none';
+                    guestBox.style.display = 'block';
+                    guestBox.innerHTML = `Anda sedang masuk sebagai <b>Sesi Demo</b>. Anda dapat membaca seluruh Kotak Masukan, namun pengiriman saran hanya tersedia untuk akun aktif (Reseller / Partner / Pemilik).`;
+                } else {
+                    formWrap.style.display = 'block';
+                    guestBox.style.display = 'none';
+                }
+
+                if (activeRole !== 'pemilik' && activeRole !== 'demo') {
+                    const warnCount = Math.max(0, Math.min(3, parseInt(currentUser.warningCount || 0, 10) || 0));
+                    const penaltyCount = Math.max(0, parseInt(currentUser.penaltyCount || 0, 10) || 0);
+                    const badgeEl = document.getElementById('spBannerBadge');
+                    document.getElementById('spBannerTitle').textContent = `Status Akun: ${currentUser.username || '-'} (${formatRole(activeRole)})`;
+                    if (warnCount >= 3) {
+                        spBanner.className = 'sp-banner is-max';
+                        badgeEl.className = 'sp-badge sp-max';
+                        badgeEl.textContent = `SP ${warnCount} / 3 (Batas Penalti)`;
+                        document.getElementById('spBannerDesc').textContent = `Akun Anda telah mencapai batas 3 Surat Peringatan. Total sanksi diterapkan: -${penaltyCount || 1} hari masa aktif.`;
+                    } else if (warnCount > 0) {
+                        spBanner.className = 'sp-banner is-warned';
+                        badgeEl.className = 'sp-badge sp-warn';
+                        badgeEl.textContent = `SP ${warnCount} / 3`;
+                        document.getElementById('spBannerDesc').textContent = `Perhatian: akun Anda memiliki ${warnCount} Surat Peringatan. Jika mencapai SP 3/3, masa aktif akan dikurangi 1 hari.`;
+                    } else {
+                        spBanner.className = 'sp-banner';
+                        badgeEl.className = 'sp-badge';
+                        badgeEl.textContent = 'SP 0 / 3 (Aman)';
+                        document.getElementById('spBannerDesc').textContent = 'Belum ada surat peringatan. Tetap berikan masukan yang sopan dan bermanfaat.';
+                    }
+                    spBanner.style.display = 'flex';
+                } else if (activeRole === 'pemilik') {
+                    spBanner.className = 'sp-banner';
+                    document.getElementById('spBannerTitle').textContent = `Mode Owner Aktif (${currentUser.username || 'admin'})`;
+                    document.getElementById('spBannerDesc').textContent = 'Anda dapat menandai akun pengirim saran nyeleneh (SP 1–3, batas 3 = -1 hari) dan menghapus isi Kotak Masukan.';
+                    const badgeEl = document.getElementById('spBannerBadge');
+                    badgeEl.className = 'sp-badge';
+                    badgeEl.textContent = 'ROLE PEMILIK';
+                    spBanner.style.display = 'flex';
+                } else {
+                    spBanner.style.display = 'none';
+                }
+            } else {
+                btnDash.style.display = 'none';
+                btnLogin.style.display = 'inline-flex';
+                formWrap.style.display = 'none';
+                spBanner.style.display = 'none';
+                guestBox.style.display = 'block';
+                guestBox.innerHTML = `
+                    Semua orang dapat membaca seluruh isi Kotak Masukan di sebelah kanan.<br><br>
+                    Untuk mengirim saran kepada Owner (terikat akun dan aturan SP 1–3), silakan login ke akun Anda terlebih dahulu.
+                    <div style="margin-top: 12px;">
+                        <a href="login.html" class="nav-btn primary" style="width: 100%; justify-content: center;">
+                            <i class="ri-login-box-line" aria-hidden="true"></i> Login untuk Kirim Masukan
+                        </a>
+                    </div>`;
+            }
+        }
+
+        async function refreshAuthSession() {
+            const sess = window.AuthBridge ? AuthBridge.session() : null;
+            if (!sess) {
+                currentUser = null;
+                activeRole = '';
+                updateAccountUI();
+                renderSuggestions();
+                return;
+            }
+            try {
+                const verified = await AuthBridge.verify();
+                currentUser = verified || null;
+                activeRole = String(verified?.role || localStorage.getItem('role') || '').trim().toLowerCase();
+            } catch {
+                currentUser = {
+                    username: localStorage.getItem('panel_username') || localStorage.getItem('username') || sess.u,
+                    role: sess.r,
+                    warningCount: 0
+                };
+                activeRole = String(sess.r || '').trim().toLowerCase();
+            }
+            updateAccountUI();
+            renderSuggestions();
+        }
+
+        window.setFilter = function(next, btn) {
+            currentFilter = next;
+            document.querySelectorAll('.filter-pill').forEach((el) => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderSuggestions();
+        };
+
+        function renderSuggestions() {
+            const listEl = document.getElementById('suggestionList');
+            const totalEl = document.getElementById('suggTotalCount');
+            if (totalEl) totalEl.textContent = String(allSuggestions.length);
+
+            let items = allSuggestions.slice();
+            if (currentFilter === 'normal') items = items.filter((s) => s.status !== 'warned');
+            else if (currentFilter === 'warned') items = items.filter((s) => s.status === 'warned');
+
+            if (!items.length) {
+                listEl.innerHTML = '<div class="empty-state">Belum ada isi Kotak Masukan pada filter ini.</div>';
+                return;
+            }
+
+            const isOwner = activeRole === 'pemilik';
+            listEl.innerHTML = items.map((s) => {
+                const isWarned = s.status === 'warned';
+                const spNum = Math.max(1, Math.min(3, parseInt(s.warningNumber || 1, 10) || 1));
+                const authorIsOwner = String(s.authorRole || '').toLowerCase() === 'pemilik';
+                let warnHtml = '';
+                if (isWarned) {
+                    const reasonText = s.warningReason ? ` · Alasan: ${escapeHtml(s.warningReason)}` : '';
+                    const penaltyText = s.penaltyApplied
+                        ? ' · <b>Batas SP 3/3 tercapai: masa aktif dikurangi 1 hari (-24 jam)</b>'
+                        : '';
+                    warnHtml = `
+                        <div class="warn-callout${s.penaltyApplied ? ' is-penalty' : ''}">
+                            <i class="ri-alarm-warning-fill" aria-hidden="true"></i>
+                            <b>Surat Peringatan SP ${spNum} / 3</b> oleh ${escapeHtml(s.flaggedBy || 'Pemilik')}${reasonText}${penaltyText}
+                        </div>`;
+                }
+
+                let ownerHtml = '';
+                if (isOwner) {
+                    const safeId = escapeHtml(s.id);
+                    const safeAuthor = escapeHtml(s.authorUsername || '-');
+                    const warnBtn = !authorIsOwner
+                        ? `<button type="button" class="btn-warn-account" ${isWarned ? 'disabled' : ''} onclick="tandaiAkunSaran('${safeId}', '${safeAuthor}')">
+                               <i class="ri-flag-line" aria-hidden="true"></i>
+                               ${isWarned ? `Sudah Ditandai (SP ${spNum}/3)` : 'Tandai Akun (Beri SP)'}
+                           </button>`
+                        : '';
+                    ownerHtml = `
+                        <div class="owner-actions">
+                            ${warnBtn}
+                            <button type="button" class="btn-delete-item" onclick="hapusSaran('${safeId}', '${safeAuthor}')">
+                                <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                                Hapus Masukan
+                            </button>
+                        </div>`;
+                }
+
+                return `
+                    <article class="feed-item${isWarned ? ' is-warned' : ''}">
+                        <div class="feed-top">
+                            <div class="author-wrap">
+                                <span class="author-name">${escapeHtml(s.authorUsername || 'Pengguna')}</span>
+                                <span class="role-chip">${escapeHtml(formatRole(s.authorRole))}</span>
+                                <span class="cat-chip">${escapeHtml(s.category || 'Umum')}</span>
+                            </div>
+                            <span class="feed-time">${escapeHtml(formatWIB(s.createdAt))}</span>
+                        </div>
+                        <div class="feed-body">${escapeHtml(s.message || '')}</div>
+                        ${warnHtml}
+                        ${ownerHtml}
+                    </article>`;
+            }).join('');
+        }
+
+        window.tandaiAkunSaran = function(id, authorUsername) {
+            if (activeRole !== 'pemilik') return;
+            showModal({
+                title: 'Tandai Akun & Beri Surat Peringatan',
+                body: `Akun <b>${escapeHtml(authorUsername)}</b> akan diberi <b>1 Surat Peringatan (SP)</b> karena masukan dinilai nyeleneh/melanggar aturan.<br><br>Batas maksimal adalah <b>3 SP</b>; jika mencapai SP 3/3 maka masa aktif akun otomatis dikurangi <b>1 hari (-24 jam)</b>.`,
+                okLabel: 'Kirim Surat Peringatan',
+                okClass: 'btn-warn-ok',
+                showCancel: true,
+                withReason: true,
+                onConfirm: async (reason) => {
+                    try {
+                        const token = localStorage.getItem('fzb_token') || '';
+                        const res = await GlobalConfig.workerFetch('/api/suggestions/warn', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer ' + token
+                            },
+                            body: JSON.stringify({ suggestionId: id, reason })
+                        });
+                        const json = await res.json().catch(() => null);
+                        if (!res.ok || !json?.ok) throw new Error(json?.error || 'Gagal memberi peringatan.');
+                        const penaltyNote = json.penaltyApplied
+                            ? `<br><br><b style="color:#f87171;">Batas 3/3 tercapai!</b> Masa aktif akun ${escapeHtml(authorUsername)} telah dikurangi <b>1 hari</b>.`
+                            : '';
+                        showModal({
+                            title: 'Surat Peringatan Diterbitkan',
+                            body: `Akun <b>${escapeHtml(authorUsername)}</b> kini tercatat pada <b>SP ${json.warningNumber} / 3</b>.${penaltyNote}`
+                        });
+                    } catch (err) {
+                        showModal({ title: 'Gagal Menandai Akun', body: escapeHtml(err.message || 'Terjadi kesalahan.') });
+                    }
+                }
+            });
+        };
+
+        window.hapusSaran = function(id, authorUsername) {
+            if (activeRole !== 'pemilik') return;
+            showModal({
+                title: 'Hapus Isi Kotak Masukan',
+                body: `Hapus permanen masukan dari <b>${escapeHtml(authorUsername)}</b>? Tindakan ini hanya dapat dilakukan oleh role Pemilik.`,
+                okLabel: 'Hapus Permanen',
+                okClass: 'btn-danger-ok',
+                showCancel: true,
+                onConfirm: async () => {
+                    try {
+                        await database.ref('suggestion_box/' + id).remove();
+                        if (window.ZeroixToast) ZeroixToast('Masukan berhasil dihapus.', 'success');
+                    } catch (err) {
+                        showModal({ title: 'Gagal Menghapus', body: escapeHtml(err.message || 'Akses ditolak.') });
+                    }
+                }
+            });
+        };
+
+        const msgInp = document.getElementById('suggMessage');
+        const countEl = document.getElementById('suggCharCount');
+        if (msgInp && countEl) {
+            msgInp.addEventListener('input', () => {
+                countEl.textContent = String(msgInp.value.length);
+            });
+        }
+
+        document.getElementById('suggestionForm')?.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const btn = document.getElementById('btnKirimSaran');
+            const category = document.getElementById('suggCategory')?.value || 'Lainnya';
+            const message = String(msgInp?.value || '').trim();
+            if (message.length < 5) {
+                return showModal({ title: 'Saran Terlalu Singkat', body: 'Tuliskan saran minimal 5 karakter agar mudah dipahami Owner.' });
+            }
+            btn.disabled = true;
+            try {
+                const token = localStorage.getItem('fzb_token') || '';
+                const res = await GlobalConfig.workerFetch('/api/suggestions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ category, message })
+                });
+                const json = await res.json().catch(() => null);
+                if (!res.ok || !json?.ok) throw new Error(json?.error || 'Gagal mengirim masukan.');
+                msgInp.value = '';
+                countEl.textContent = '0';
+                if (window.ZeroixToast) ZeroixToast('Masukan Anda berhasil dikirim ke Kotak Masukan!', 'success');
+            } catch (err) {
+                showModal({ title: 'Gagal Mengirim', body: escapeHtml(err.message || 'Terjadi kesalahan.') });
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        database.ref('suggestion_box').on('value', (snap) => {
+            const val = snap.val();
+            allSuggestions = val
+                ? Object.entries(val).map(([id, item]) => ({ id, ...(item || {}) }))
+                    .filter((item) => item && item.message)
+                    .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))
+                : [];
+            renderSuggestions();
+        });
+
+        refreshAuthSession();
+    </script>
+    <script defer src="motion-fx.js?v=8"></script>
+</body>
+</html>
