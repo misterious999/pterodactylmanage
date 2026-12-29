@@ -463,7 +463,7 @@
 
     <div id="modalAiSuccess" class="system-modal-overlay" style="z-index: 999999;"><div class="system-modal-popup mode-success" id="popupSuccessMode"><div class="modal-icon-top" id="iconSuccessMode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="system-modal-header" id="aiSuccessTitle">STATUS OK</div><div class="system-modal-body" id="aiSuccessBody">Operasi berhasil diselesaikan.</div><div class="system-btn-group"><button type="button" class="system-btn btn-success-action" id="btnTutupSuccess" onclick="tutupModal('modalAiSuccess')">Tutup</button></div></div></div>
 
-    <script src="config.js?v=83"></script>
+    <script src="config.js?v=84"></script>
     <script src="ui-confirm.js?v=79"></script>
     <script src="api-services.js?v=80"></script>
     <script src="db-bridge.js?v=78"></script>
@@ -1186,9 +1186,8 @@
         // port (allocation), pemilik, subuser, database, backup, dan masa aktif
         // di Firebase ikut utuh.
         //
-        // PENTING: ID egg tidak sama antar panel (egg 1 = "Forge" di private,
-        // tetapi "Paper" di public_v2). Karena itu daftar game SELALU diambil
-        // hidup dari panel lewat ggDaftarNest(), tidak boleh di-hardcode.
+        // PENTING: Daftar game dan ID egg SELALU diambil hidup dari panel
+        // lewat ggDaftarNest(), tidak boleh di-hardcode.
         // ==========================================
         let ggTargetId = null;
         let ggCacheNest = null;

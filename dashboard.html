@@ -205,9 +205,8 @@
         .menu-card-header svg { width: 22px; height: 22px; }
         .menu-card h3 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text-main); }
         .menu-card p { color: var(--text-sub); margin: 0; font-size: 12.5px; line-height: 1.55; }
-        .card-internal:hover, .card-private:hover, .card-public:hover { border-color: var(--primary); background: var(--surface-2); }
+        .card-internal:hover, .card-public:hover { border-color: var(--primary); background: var(--surface-2); }
         .card-internal h3, .card-internal svg { color: var(--warning); fill: var(--warning); }
-        .card-private h3, .card-private svg { color: var(--primary); fill: var(--primary); }
         .card-public h3, .card-public svg { color: var(--success); fill: var(--success); }
 
         .role-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; margin: 0; background: rgba(251, 191, 36, 0.14); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.35); max-width: 100%; overflow-wrap: anywhere; }
@@ -498,7 +497,7 @@
 
     <div id="modalConfirm" class="system-modal-overlay" role="dialog" aria-modal="true"><div class="system-modal-popup" style="border-top: 3px solid var(--danger);"><svg class="modal-icon danger" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg><h3 style="color: var(--danger);">OTORISASI EKSEKUSI</h3><p id="confirmBody" style="color: var(--text-main); font-size: 13px; margin-bottom: 18px;">Anda akan melakukan pencabutan broadcast. Lanjutkan operasi?</p><div style="display: flex; gap: 10px;"><button type="button" class="btn-action btn-danger" style="margin: 0; flex: 1;" onclick="eksekusiCabutPengumuman()">Eksekusi</button><button type="button" class="btn-batal" style="margin: 0; flex: 1;" onclick="tutupModal('modalConfirm')">Batal</button></div></div></div>
 
-    <script src="config.js?v=83"></script>
+    <script src="config.js?v=84"></script>
     <script src="api-services.js?v=80"></script>
     <script src="ui-confirm.js?v=79"></script>
     <script src="db-bridge.js?v=78"></script>

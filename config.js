@@ -113,8 +113,8 @@ const GlobalConfig = {
         const mode = String(p?.panel?.mode || '').toLowerCase();
         if (mode === 'private' || mode === 'public_v2') return true;
         const hasDeprecated = (s) => /(?:^|[^a-z0-9]|public)v\s*2(?![a-z0-9])/i.test(s) || /\bprivate\b/.test(s);
-        if (/\b(panel|role)\b/.test(kat) && (hasDeprecated(kat) || hasDeprecated(nama))) return true;
-        if (/\brole\b/.test(nama) && !/\b(script|sc|bot)\b/.test(kat) && hasDeprecated(nama)) return true;
+        if (/\b(panel|role|reseller|partner)\b/.test(kat) && (hasDeprecated(kat) || hasDeprecated(nama))) return true;
+        if (/\b(role|reseller|partner)\b/.test(nama) && !/\b(script|sc|bot)\b/.test(kat) && hasDeprecated(nama)) return true;
         return false;
     },
 
@@ -152,7 +152,7 @@ const GlobalConfig = {
     },
 
     isRolePanelProduct: (p) => {
-        if (!p) return false;
+        if (!p || GlobalConfig.isDeprecatedPanelProduct(p)) return false;
         const spec = GlobalConfig.jenisProduk(p);
         if (spec?.type === 'role') return true;
         return /\brole\b/i.test(String(p?.kategori || '').toLowerCase());

@@ -303,6 +303,7 @@
                     <div class="toolbar">
                         <input id="searchExpired" type="text" aria-label="Cari entitas lisensi" placeholder="Cari entitas, otorisasi, atau memo..." oninput="listexpired()">
                         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="button" id="btnPurgeDeprecatedRoles" class="btn btn-outline" style="display: none; border-color: rgba(248, 113, 113, 0.5); color: #fca5a5;" onclick="bersihkanRoleUsang()">Hapus Role Private / V2 (<span id="deprecatedRoleCount">0</span>)</button>
                             <button type="button" class="btn btn-outline" style="border-color: var(--primary); color: var(--primary);" onclick="jalankanSweeperManual()">Jalankan Sweeper Sekarang</button>
                             <button type="button" class="btn btn-outline" onclick="confirmDeleteExpiredAll()">Purge Siklus Massal</button>
                         </div>
@@ -335,7 +336,7 @@
         </div>
     </div>
 
-    <script src="config.js?v=83"></script>
+    <script src="config.js?v=84"></script>
     <script src="db-bridge.js?v=78"></script>
     <script>
         if (localStorage.getItem('lite_mode') === 'true') {
@@ -404,6 +405,7 @@
         let usersCache = {};
         
         const ROLE_LABELS = { pemilik:'Administrator', partner_public:'Partner Public', reseller_public:'Reseller Public', demo:'Sesi Demo' };
+        const DEPRECATED_ROLES = new Set(['reseller_private', 'partner_private', 'reseller_public_v2', 'partner_public_v2', 'reseller']);
         
         // --- GATEKEEPER & ROLE VALIDATION ---
         // Pemilik dan Partner Public boleh masuk.
@@ -431,11 +433,33 @@
         function formatDate(ts){ if(!ts) return '-'; return new Date(Number(ts)).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}); }
         
         // --- SMART FILTER: Partner cuma bisa lihat sub-reseller yang dia bikin ---
+        function deprecatedRoleUsers() {
+            return Object.entries(usersCache).map(([uid, u]) => ({ uid, ...(u || {}) }))
+                .filter(u => u.username && DEPRECATED_ROLES.has(String(u.role || '').trim().toLowerCase()));
+        }
+
+        function bersihkanRoleUsang() {
+            if (role !== 'pemilik') return;
+            const rows = deprecatedRoleUsers();
+            if (!rows.length) return openSysModal('warning', 'DATABASE BERSIH', 'Tidak ada akun role Private / Public V2 yang tersisa.');
+            openSysModal('confirm', 'HAPUS ROLE PRIVATE / V2', `Ditemukan <b>${rows.length} akun</b> ber-role lama (Reseller/Partner Private atau Public V2).\n\nHapus akun usang tersebut secara permanen?`, async () => {
+                try {
+                    const updates = {};
+                    rows.forEach(u => { updates[u.uid] = null; });
+                    await usersRef.update(updates);
+                    openSysModal('success', 'PEMBERSIHAN BERHASIL', `${rows.length} akun role Private / Public V2 telah dihapus.`);
+                } catch (e) {
+                    openSysModal('error', 'GAGAL', 'Gagal menghapus akun usang: ' + escapeHtml(e.message));
+                }
+            });
+        }
+
         function manageableUsers(){ 
             return Object.entries(usersCache).map(([uid,u])=>({uid,...(u||{})}))
                 .filter(u => {
-                    // Pemilik gak pernah boleh di-expired
-                    if (String(u.role || '').toLowerCase() === 'pemilik') return false;
+                    // Pemilik dan role lama (Private / Public V2) tidak ditampilkan di modul perpanjangan
+                    const r = String(u.role || '').trim().toLowerCase();
+                    if (r === 'pemilik' || DEPRECATED_ROLES.has(r)) return false;
                     if (!u.username) return false;
                     // Jika bukan pemilik, WAJIB filternya sesuai maker
                     if (role !== 'pemilik' && u.maker !== myUsername) return false;
@@ -555,6 +579,12 @@
             document.getElementById('activeUser').innerText = active; 
             document.getElementById('blockedUser').innerText = blocked;
             
+            const btnDep = document.getElementById('btnPurgeDeprecatedRoles');
+            const cntDep = document.getElementById('deprecatedRoleCount');
+            const depCount = (role === 'pemilik') ? deprecatedRoleUsers().length : 0;
+            if (btnDep) btnDep.style.display = depCount > 0 ? 'inline-flex' : 'none';
+            if (cntDep) cntDep.innerText = depCount;
+
             let rows = rowsAll; 
             if(query) rows = rows.filter(u => `${u.username||''} ${u.role||''} ${u.maker||''} ${u.expiredNote||''}`.toLowerCase().includes(query));
             

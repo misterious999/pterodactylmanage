@@ -428,6 +428,10 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:var(--primary); width:18px;"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg>
                 Direktori Layanan Aktif
             </h2>
+            <div id="deprecatedCleanupBanner" style="display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px; padding:12px 14px; border-radius:12px; background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.35);">
+                <div id="deprecatedCleanupText" style="font-size:12px; color:#fca5a5; line-height:1.5;"></div>
+                <button type="button" id="btnBersihkanDeprecated" class="btn-action btn-delete" onclick="bersihkanProdukDeprecated()" style="white-space:nowrap;">Bersihkan Private / Public V2</button>
+            </div>
             <div class="table-responsive">
                 <table>
                     <thead>
@@ -464,7 +468,7 @@
         </div>
     </div>
 
-    <script src="config.js?v=83"></script>
+    <script src="config.js?v=84"></script>
     <script src="db-bridge.js?v=78"></script>
 
     <script>
@@ -877,11 +881,70 @@
         });
 
         // --- RENDER TABEL PRODUK ---
+        function updateDeprecatedBanner() {
+            const banner = document.getElementById('deprecatedCleanupBanner');
+            const textEl = document.getElementById('deprecatedCleanupText');
+            if (!banner || !textEl) return;
+            const depProductIds = Object.entries(currentProductsMap || {})
+                .filter(([, item]) => item && GlobalConfig.isDeprecatedPanelProduct(item))
+                .map(([id]) => id);
+            const depRenewKeys = Object.keys(currentRoleRenewPrices || {}).filter((id) => {
+                const prod = currentProductsMap[id];
+                return !prod || GlobalConfig.isDeprecatedPanelProduct(prod);
+            });
+            const depCats = currentCategories.filter((c) => GlobalConfig.isDeprecatedPanelProduct({ kategori: c, nama: '' }));
+            const total = depProductIds.length + depRenewKeys.length + depCats.length;
+            if (total === 0) {
+                banner.style.display = 'none';
+                return;
+            }
+            const parts = [];
+            if (depProductIds.length) parts.push(`<b>${depProductIds.length} produk</b> Private / Public V2`);
+            if (depRenewKeys.length) parts.push(`<b>${depRenewKeys.length} tarif perpanjang</b> lama`);
+            if (depCats.length) parts.push(`<b>${depCats.length} kategori</b> usang`);
+            textEl.innerHTML = `Terdeteksi ${parts.join(', ')} di database Firebase. Klik tombol di samping untuk menghapusnya secara permanen.`;
+            banner.style.display = 'flex';
+        }
+
+        window.bersihkanProdukDeprecated = function() {
+            const depEntries = Object.entries(currentProductsMap || {})
+                .filter(([, item]) => item && GlobalConfig.isDeprecatedPanelProduct(item));
+            const depRenewKeys = Object.keys(currentRoleRenewPrices || {}).filter((id) => {
+                const prod = currentProductsMap[id];
+                return !prod || GlobalConfig.isDeprecatedPanelProduct(prod);
+            });
+            const cleanCats = currentCategories.filter((c) => !GlobalConfig.isDeprecatedPanelProduct({ kategori: c, nama: '' }));
+            const catsChanged = cleanCats.length !== currentCategories.length;
+            if (!depEntries.length && !depRenewKeys.length && !catsChanged) {
+                return openSysModal('success', 'DATABASE BERSIH', 'Tidak ada produk, tarif, atau kategori Private / Public V2 tersisa.');
+            }
+            openSysModal('confirm', 'BERSIHKAN PRIVATE & PUBLIK V2', `Hapus permanen ${depEntries.length} produk usang, ${depRenewKeys.length} tarif perpanjang lama, dan perbarui daftar kategori di Firebase?`, async () => {
+                try {
+                    const updates = {};
+                    depEntries.forEach(([id]) => {
+                        updates[`store_products/${id}`] = null;
+                        updates[`store_settings/roleRenewPrices/${id}`] = null;
+                    });
+                    depRenewKeys.forEach((id) => {
+                        updates[`store_settings/roleRenewPrices/${id}`] = null;
+                    });
+                    if (catsChanged) {
+                        updates['store_settings/categories'] = cleanCats.join(', ') || 'Panel Publik, Role Panel, Script & Bot';
+                    }
+                    await database.ref('').update(updates);
+                    openSysModal('success', 'PEMBERSIHAN SELESAI', 'Seluruh produk, kategori, dan tarif perpanjang Private / Public V2 telah dihapus permanen dari database.');
+                } catch (err) {
+                    openSysModal('error', 'GAGAL MEMBERSIHKAN', err?.message || 'Gagal menghapus data usang.');
+                }
+            });
+        };
+
         productRef.on('value', (snapshot) => {
             const data = snapshot.val();
             currentProductsMap = data || {};
             productsLoaded = true;
             renderRoleRenewSettings();
+            updateDeprecatedBanner();
             tableBody.innerHTML = '';
 
             if (!data) {
@@ -895,13 +958,16 @@
                 const imgDisplay = (item.gambar && /^(https?:\/\/|\/)/i.test(item.gambar)) ? item.gambar : fallbackImg;
                 
                 const diskonBadge = item.diskon ? `<br><span style="display:inline-block; margin-top:5px; background: rgba(245, 158, 11, 0.2); color: #f59e0b; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight:bold;">${escapeHtml(item.diskon)}</span>` : '';
+                const isDeprecated = GlobalConfig.isDeprecatedPanelProduct(item);
                 const isRoleProd = GlobalConfig.isRolePanelProduct(item);
                 const effRenew = GlobalConfig.getRenewalPrice({ id: key, ...item }, currentRoleRenewPrices);
                 const renewBadge = (isRoleProd && effRenew !== parseInt(item.harga, 10))
                     ? `<br><span style="display:inline-block; margin-top:5px; background: rgba(56, 189, 248, 0.16); color: #38bdf8; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight:bold;">Renew: ${escapeHtml(formatRupiah(effRenew))}</span>`
                     : '';
                 const kategoriTeks = escapeHtml(item.kategori ? item.kategori : 'Sistem Umum');
-                const panelBadge = `<br><span style="display:inline-block; margin-top:5px; background: rgba(74, 222, 128, 0.14); color: var(--success); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight:bold;">${escapeHtml(teksJenisProduk(item))}</span>`;
+                const panelBadge = isDeprecated
+                    ? `<br><span style="display:inline-block; margin-top:5px; background: rgba(220, 38, 38, 0.16); color: #fca5a5; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight:bold;">Usang (Private / V2)</span>`
+                    : `<br><span style="display:inline-block; margin-top:5px; background: rgba(74, 222, 128, 0.14); color: var(--success); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight:bold;">${escapeHtml(teksJenisProduk(item))}</span>`;
                 const safeKey = escapeHtml(key);
 
                 const tr = document.createElement('tr');

@@ -1749,8 +1749,12 @@ async function findRenewTarget(env, targetType, mode, username) {
         const entry = Object.entries(users).find(([, u]) => u && String(u.username || '').trim().toLowerCase() === cleanUser);
         if (!entry) throw new PayError('Akun website dengan username tersebut tidak ditemukan.', 404);
         const [uid, u] = entry;
-        if (String(u.role || '').toLowerCase() === 'pemilik') {
+        const targetRole = String(u.role || '').toLowerCase();
+        if (targetRole === 'pemilik') {
             throw new PayError('Akun administrator tidak memerlukan perpanjangan.', 400);
+        }
+        if (['reseller_private', 'partner_private', 'reseller_public_v2', 'partner_public_v2', 'reseller'].includes(targetRole)) {
+            throw new PayError('Role Private / Public V2 sudah tidak tersedia. Saat ini hanya mendukung Role Panel Server Publik.', 410);
         }
         return {
             targetType: 'role',
@@ -3408,8 +3412,8 @@ function isDeprecatedPanelProduct(p) {
     const mode = String(p?.panel?.mode || '').toLowerCase();
     if (mode === 'private' || mode === 'public_v2') return true;
     const hasDeprecated = (s) => /(?:^|[^a-z0-9]|public)v\s*2(?![a-z0-9])/i.test(s) || /\bprivate\b/.test(s);
-    if (/\b(panel|role)\b/.test(kat) && (hasDeprecated(kat) || hasDeprecated(nama))) return true;
-    if (/\brole\b/.test(nama) && !/\b(script|sc|bot)\b/.test(kat) && hasDeprecated(nama)) return true;
+    if (/\b(panel|role|reseller|partner)\b/.test(kat) && (hasDeprecated(kat) || hasDeprecated(nama))) return true;
+    if (/\b(role|reseller|partner)\b/.test(nama) && !/\b(script|sc|bot)\b/.test(kat) && hasDeprecated(nama)) return true;
     return false;
 }
 
@@ -3447,7 +3451,7 @@ function getPanelModeForSpec(spec) {
 }
 
 function isRolePanelProduct(p) {
-    if (!p) return false;
+    if (!p || isDeprecatedPanelProduct(p)) return false;
     const spec = jenisProduk(p);
     if (spec?.type === 'role') return true;
     return /\brole\b/i.test(String(p?.kategori || '').toLowerCase());
