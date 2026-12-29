@@ -242,20 +242,18 @@
                 <div>
                     <label id="lblNewCpu">CPU Limit</label>
                     <select id="newCpu" style="display: none;">
+                        <option value="25">25%</option>
                         <option value="50">50%</option>
                         <option value="100" selected>100%</option>
+                        <option value="125">125%</option>
                         <option value="150">150%</option>
+                        <option value="175">175%</option>
                         <option value="200">200%</option>
-                        <option value="custom" style="color: var(--primary); font-weight: bold;">Custom (Ketik Manual)</option>
                     </select>
                     <button type="button" class="custom-select-trigger" id="trigger_newCpu" aria-labelledby="lblNewCpu label_newCpu" onclick="bukaModalSelect('newCpu', 'PILIH CPU LIMIT', 'Kapasitas pemrosesan komputasi')">
                         <span id="label_newCpu">100%</span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
                     </button>
-                    <div id="customWrap_newCpu" style="display: none; margin-top: 8px;">
-                        <input type="number" id="newCpuCustom" min="1" step="1" placeholder="Ketik CPU (%), mis. 250" aria-label="CPU Custom dalam persen">
-                        <small style="display:block; margin-top:4px; font-size:11px; color:var(--text-sub);">Satuan % (minimal 1%)</small>
-                    </div>
                 </div>
                 <div>
                     <label id="lblNewDisk">Disk Space</label>
@@ -536,7 +534,7 @@
 
         const LIMIT_CONFIG = {
             newRam: { wrapId: 'customWrap_newRam', inputId: 'newRamCustom', unit: 'gb', label: 'RAM Server' },
-            newCpu: { wrapId: 'customWrap_newCpu', inputId: 'newCpuCustom', unit: 'pct', label: 'CPU Limit' },
+            newCpu: { label: 'CPU Limit' },
             newDisk: { wrapId: 'customWrap_newDisk', inputId: 'newDiskCustom', unit: 'gb', label: 'Disk Space' },
         };
 
@@ -1312,7 +1310,7 @@
                 document.getElementById('newPassword').value = ""; 
                 document.getElementById('newEmail').value = ""; 
                 document.getElementById('newServerName').value = ""; 
-                ['newRamCustom', 'newCpuCustom', 'newDiskCustom'].forEach((cid) => {
+                ['newRamCustom', 'newDiskCustom'].forEach((cid) => {
                     const el = document.getElementById(cid);
                     if (el) el.value = '';
                 });

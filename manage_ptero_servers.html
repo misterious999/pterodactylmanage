@@ -272,20 +272,18 @@
                 <div>
                     <label id="lblServerCpu">CPU Limit</label>
                     <select id="serverCpu" style="display: none;">
+                        <option value="25">25%</option>
                         <option value="50">50%</option>
                         <option value="100" selected>100%</option>
+                        <option value="125">125%</option>
                         <option value="150">150%</option>
+                        <option value="175">175%</option>
                         <option value="200">200%</option>
-                        <option value="custom" style="color: var(--primary); font-weight: bold;">Custom (Ketik Manual)</option>
                     </select>
                     <button type="button" class="custom-select-trigger" id="trigger_serverCpu" aria-labelledby="lblServerCpu label_serverCpu" onclick="bukaModalSelect('serverCpu', 'PILIH CPU LIMIT', 'Kapasitas pemrosesan komputasi')">
                         <span id="label_serverCpu">100%</span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
                     </button>
-                    <div id="customWrap_serverCpu" style="display: none; margin-top: 8px;">
-                        <input type="number" id="serverCpuCustom" min="1" step="1" placeholder="Ketik CPU (%), mis. 250" aria-label="CPU Custom dalam persen">
-                        <small style="display:block; margin-top:4px; font-size:11px; color:var(--text-sub);">Satuan % (minimal 1%)</small>
-                    </div>
                 </div>
                 <div>
                     <label id="lblServerDisk">Disk Space</label>
@@ -546,7 +544,7 @@
 
         const LIMIT_CONFIG = {
             serverRam: { wrapId: 'customWrap_serverRam', inputId: 'serverRamCustom', unit: 'gb', label: 'RAM Server' },
-            serverCpu: { wrapId: 'customWrap_serverCpu', inputId: 'serverCpuCustom', unit: 'pct', label: 'CPU Limit' },
+            serverCpu: { label: 'CPU Limit' },
             serverDisk: { wrapId: 'customWrap_serverDisk', inputId: 'serverDiskCustom', unit: 'gb', label: 'Disk Space' },
         };
 
@@ -1094,7 +1092,7 @@
                 
                 munculkanModalStruk(cName, "Gunakan Sandi Akun Identitas", "Email Terdaftar", name, ramLabel);
                 document.getElementById('serverName').value = ""; 
-                ['serverRamCustom', 'serverCpuCustom', 'serverDiskCustom'].forEach((cid) => {
+                ['serverRamCustom', 'serverDiskCustom'].forEach((cid) => {
                     const el = document.getElementById(cid);
                     if (el) el.value = '';
                 });
