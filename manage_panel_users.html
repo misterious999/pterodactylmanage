@@ -304,6 +304,13 @@
         <section class="box" aria-labelledby="titleDirektoriJaringan">
             <div class="box-header">
                 <h2 id="titleDirektoriJaringan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg> Direktori Pengelola Jaringan</h2>
+                <button type="button" id="btnBersihkanTrash" class="btn-hapus" style="display: none; background: rgba(251, 191, 36, 0.14); color: var(--warning); border-color: rgba(251, 191, 36, 0.35);" onclick="bersihkanEntitasTrash()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                    <span id="labelBersihkanTrash">Bersihkan Trash (0)</span>
+                </button>
+            </div>
+            <div id="trashBanner" style="display: none; margin-bottom: 14px; padding: 12px 14px; border-radius: 10px; background: rgba(251, 191, 36, 0.10); border: 1px solid rgba(251, 191, 36, 0.35); color: var(--text-main); font-size: 12.5px; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                <span id="trashBannerText">Terdeteksi entitas trash di database.</span>
             </div>
             <div class="table-wrap">
             <table id="tabelWebUsers">
@@ -568,22 +575,70 @@
         }
 
         // --- SISTEM TARIK DATA (FILTER BERDASARKAN PEMBUAT) ---
+        let detectedTrashKeys = [];
+
+        function updateTrashBanner() {
+            const btn = document.getElementById('btnBersihkanTrash');
+            const lbl = document.getElementById('labelBersihkanTrash');
+            const banner = document.getElementById('trashBanner');
+            const txt = document.getElementById('trashBannerText');
+            const show = (myRole === 'pemilik' && detectedTrashKeys.length > 0);
+            if (btn) btn.style.display = show ? 'inline-flex' : 'none';
+            if (lbl) lbl.textContent = `Bersihkan Trash (${detectedTrashKeys.length})`;
+            if (banner) banner.style.display = show ? 'flex' : 'none';
+            if (txt) txt.innerHTML = `Terdeteksi <b>${detectedTrashKeys.length} entitas trash</b> di database Firebase (data kosong / sisa <code>isOnline: false</code> tanpa username). Klik <b>Bersihkan Trash</b> untuk menghapusnya permanen.`;
+        }
+
+        async function bersihkanEntitasTrash() {
+            if (myRole !== 'pemilik') return;
+            if (!detectedTrashKeys.length) {
+                return showAiSuccess('Tidak ada entitas trash yang perlu dibersihkan.', 'DATABASE BERSIH');
+            }
+            const btn = document.getElementById('btnBersihkanTrash');
+            const count = detectedTrashKeys.length;
+            const updates = {};
+            detectedTrashKeys.forEach((k) => { updates[k] = null; });
+            if (btn) btn.disabled = true;
+            try {
+                await database.ref('users').update(updates);
+                await database.ref('activity_logs').push({
+                    uid: currentUserId,
+                    username: myUsername,
+                    role: myRole,
+                    action: `Membersihkan ${count} entitas trash (sisa isOnline / tanpa username) dari database users.`,
+                    timestamp: Date.now()
+                }).catch(() => {});
+                detectedTrashKeys = [];
+                updateTrashBanner();
+                showAiSuccess(`${count} entitas trash berhasil dihapus permanen dari database Firebase.`, 'PEMBERSIHAN SELESAI');
+            } catch (e) {
+                showPeringatan('Gagal membersihkan entitas trash: ' + (e?.message || e));
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
         function ambilDataWebUsers() {
             if (!currentUserId || !allowedRoles.includes(myRole)) return;
             database.ref('users').on('value', (snap) => {
                 let tabel = `<tr><th>Kredensial Entitas</th><th>Klasifikasi Sistem</th><th>Masa Berlaku</th><th>Integritas Sesi</th><th>Tindakan</th></tr>`;
                 let d = []; 
+                const nextTrashKeys = [];
                 
                 snap.forEach(c => { 
                     let u = c.val(); 
-                    if(u && u.username) { 
+                    if(u && typeof u === 'object' && String(u.username || '').trim()) { 
                         u.uId = c.key; 
                         // Guard 2: Filter Data Tabel
                         if(myRole === 'pemilik' || myRole === 'demo' || u.maker === myUsername) {
                             d.push(u);
                         }
-                    } 
+                    } else if (c.key) {
+                        nextTrashKeys.push(c.key);
+                    }
                 });
+                detectedTrashKeys = nextTrashKeys;
+                updateTrashBanner();
                 
                 const svgShield = `<svg viewBox="0 0 24 24" style="width:14px; fill:var(--primary);"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>`;
                 const svgKey = `<svg viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>`;

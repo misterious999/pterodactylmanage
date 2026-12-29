@@ -1058,7 +1058,7 @@
                 if (snap && snap.exists()) {
                     snap.forEach(c => {
                         let u = c.val();
-                        if (role === 'pemilik' || role === 'demo' || u.maker === username) {
+                        if (u && typeof u === 'object' && String(u.username || '').trim() && (role === 'pemilik' || role === 'demo' || u.maker === username)) {
                             tUsers++;
                             // Online hanya jika isOnline masih true DAN denyut
                             // lastActive masih segar. Tab yang ditutup langsung
@@ -1144,7 +1144,6 @@
                 console.warn('Sweeper trigger err:', e);
             }
             
-            database.ref('users/' + userId + '/isOnline').set(false).catch(function(){});
             database.ref('users/' + userId).remove().catch(function(){});
             ['panel_user_id','user_id','user_id_ptero','panel_username','username','panel_role','role','panel_password','ptero_user_id','fzb_token'].forEach(function(k){ localStorage.removeItem(k); });
             // Tunggu pengguna menekan OK dulu, baru dialihkan ke login

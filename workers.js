@@ -364,7 +364,10 @@ async function handleAuth(pathname, request, env, cors) {
     // ---------- LOGOUT ----------
     if (pathname === '/auth/logout') {
         if (!sess) return reply('Sesi berakhir, silakan login.', 401, cors);
-        await dbCall(env, `users/${sess.uid}`, 'PATCH', { isOnline: false }).catch(() => {});
+        const live = await getSessionUser(env, sess).catch(() => null);
+        if (live) {
+            await dbCall(env, `users/${sess.uid}`, 'PATCH', { isOnline: false }).catch(() => {});
+        }
         await logActivity(env, sess, 'Keluar dari Control Center.');
         return jsonHttp({ ok: true }, 200, cors);
     }
@@ -3905,8 +3908,13 @@ async function sweepExpired(env, scheduledTime) {
     const websiteUsersInGrace = []; // expired <= now < expired + GRACE_MS -> Masa tenggang 3 hari!
     const websiteUsersActive = [];  // masih aktif atau diperpanjang
 
+    let trashUserCount = 0;
     for (const [uid, u] of Object.entries(allWebsiteUsers)) {
-        if (!u || !u.username) continue;
+        if (!u || typeof u !== 'object' || !String(u.username || '').trim()) {
+            updates[`users/${uid}`] = null;
+            trashUserCount++;
+            continue;
+        }
         const role = String(u.role || '').toLowerCase();
         if (role === 'pemilik') continue; // Administrator utama bebas lisensi
         const expiredAt = saneTs(u.expiredAt);
@@ -3927,6 +3935,9 @@ async function sweepExpired(env, scheduledTime) {
                 queueExpiryReminder(`web_${uid}`, { jenis: 'role', mode: 'website', username: u.username, nama: u.username, sisaMs, expiredAt, phone: u.phone, reminderStages: wStages });
             }
         }
+    }
+    if (trashUserCount > 0) {
+        log(`[Cleanup] ${trashUserCount} entitas trash (sisa isOnline / tanpa username) dihapus otomatis dari users.`);
     }
 
     for (const [mode, panel] of Object.entries(PANELS)) {
