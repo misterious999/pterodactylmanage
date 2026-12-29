@@ -355,11 +355,11 @@
     // Floating Kotak Masukan Icon
     function initKotakMasukanFab() {
         var p = (window.location.pathname || '/').toLowerCase();
-        if (p.indexOf('kotak_masukan') >= 0 || p.indexOf('promo-video') >= 0) return;
+        if (p === '/inbox' || p.indexOf('/inbox.') >= 0 || p.indexOf('promo-video') >= 0) return;
         if (document.getElementById('zxKotakMasukanFab')) return;
         var fab = document.createElement('a');
         fab.id = 'zxKotakMasukanFab';
-        fab.href = '/kotak_masukan.html';
+        fab.href = '/inbox';
         fab.setAttribute('aria-label', 'Buka Kotak Masukan');
         fab.setAttribute('title', 'Kotak Masukan & Saran Web');
         fab.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 11h-4.18c-.41 1.16-1.51 2-2.82 2s-2.41-.84-2.82-2H5V5h14v9zm-7-2l3.5-3.5h-2.5V6h-2v2.5H8.5L12 12z"/></svg><span>Kotak Masukan</span>';
@@ -422,7 +422,7 @@
                 { icon: 'ri-home-5-line', title: 'Beranda ZeroixDark', sub: 'Ringkasan layanan, telemetri, dan katalog', tag: 'Hal', run: function () { window.location.href = '/'; } },
                 { icon: 'ri-shopping-bag-3-line', title: 'Toko Layanan & Panel', sub: 'Beli Panel Server Publik & Role', tag: 'Toko', run: function () { window.location.href = '/store'; } },
                 { icon: 'ri-pulse-line', title: 'Status Node & Gateway', sub: 'Pantau RAM, CPU, Disk & slot port live', tag: 'Live', run: function () { window.location.href = '/status'; } },
-                { icon: 'ri-inbox-2-line', title: 'Kotak Masukan & Saran', sub: 'Kirim saran web ke Owner & lihat aturan SP', tag: 'Publik', run: function () { window.location.href = '/kotak_masukan.html'; } },
+                { icon: 'ri-inbox-2-line', title: 'Kotak Masukan & Saran', sub: 'Kirim saran web ke Owner & lihat aturan SP', tag: 'Publik', run: function () { window.location.href = '/inbox'; } },
                 { icon: 'ri-shield-keyhole-line', title: 'Masuk Control Center', sub: 'Login ke panel manajemen server & reseller', tag: 'Auth', run: function () { window.location.href = '/login'; } },
                 { icon: 'ri-slideshow-3-line', title: 'Halaman Video Promo', sub: 'Presentasi interaktif ZeroixDark', tag: 'Media', run: function () { window.location.href = '/promo-video'; } },
                 { icon: 'ri-file-text-line', title: 'Syarat & Ketentuan', sub: 'Aturan layanan, masa aktif & refund', tag: 'Legal', run: function () { window.location.href = '/syarat-ketentuan'; } },

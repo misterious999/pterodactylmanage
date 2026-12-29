@@ -1,5 +1,5 @@
 /* ZeroixDark PWA Service Worker */
-const CACHE_NAME = 'zeroixdark-v111';
+const CACHE_NAME = 'zeroixdark-v112';
 
 const PRECACHE_ASSETS = [
     '/manifest.json',
@@ -8,10 +8,10 @@ const PRECACHE_ASSETS = [
     '/default-product.svg',
     '/config.js?v=84',
     '/ui-confirm.js?v=79',
-    '/db-bridge.js?v=79',
+    '/db-bridge.js?v=80',
     '/api-services.js?v=80',
     '/page-loader.js?v=81',
-    '/motion-fx.js?v=8',
+    '/motion-fx.js?v=9',
     '/ptero-ui.css?v=10',
     '/esports-hud-web.css?v=5',
     '/404.html'
@@ -32,8 +32,8 @@ const PUBLIC_NAV_ALLOWLIST = new Set([
     '/privasi.html',
     '/login',
     '/login.html',
-    '/kotak_masukan',
-    '/kotak_masukan.html'
+    '/inbox',
+    '/inbox.html'
 ]);
 
 const OFFLINE_HTML = `<!DOCTYPE html>
