@@ -414,9 +414,7 @@
                     items.unshift({ icon: 'ri-dashboard-3-line', title: 'Control Center Dashboard', sub: 'Ringkasan node & manajemen', tag: 'Admin', run: function () { window.location.href = '/dashboard.html'; } });
                     if (admRole === 'pemilik') {
                         items.splice(1, 0,
-                            { icon: 'ri-bill-line', title: 'Manajemen Order & Invoice', sub: 'Pantau QRIS, export CSV & re-provision', tag: 'Admin', run: function () { window.location.href = '/manage_orders.html'; } },
-                            { icon: 'ri-store-3-line', title: 'Kelola Produk & Voucher', sub: 'Etalase produk, harga role & kode promo', tag: 'Admin', run: function () { window.location.href = '/manage_products.html'; } },
-                            { icon: 'ri-eye-line', title: 'Log Audit Sistem', sub: 'Riwayat aktivitas otorisasi panel', tag: 'Admin', run: function () { window.location.href = '/activity_logs.html'; } }
+                            { icon: 'ri-store-3-line', title: 'Kelola Produk & Voucher', sub: 'Etalase produk, harga role & kode promo', tag: 'Admin', run: function () { window.location.href = '/manage_products.html'; } }
                         );
                     }
                 }
