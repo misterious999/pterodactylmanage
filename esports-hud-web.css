@@ -1,80 +1,85 @@
 /*
- * ZeroixDark · Clean Tactical UI Theme
- * Menggabungkan aksen Esports HUD (#0a0f14, #20e3b2, #ff4655, Chakra Petch)
- * dengan layout bersih, rapi, dan nyaman dibaca di mobile maupun desktop.
+ * ZeroixDark · Modern Cloud Slate Theme
+ * Sistem desain bersih, profesional, dan responsif untuk infrastruktur panel cloud & marketplace QRIS.
  */
-@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-    --bg: #0a0f14 !important;
-    --bg-color: #0a0f14 !important;
-    --bg-dark: #0a0f14 !important;
-    --surface: #0f1720 !important;
-    --surface-2: #15202c !important;
-    --card: #0f1720 !important;
-    --card-bg: #0f1720 !important;
-    --card-solid: #0f1720 !important;
-    --card-hover: #15202c !important;
-    --input-bg: #080d12 !important;
-    --line: #1e2c3a !important;
-    --line-strong: #2a3e52 !important;
-    --border: #1e2c3a !important;
-    --border-color: #1e2c3a !important;
-    --border-strong: #2a3e52 !important;
-    --ink: #eef4f6 !important;
-    --text-main: #eef4f6 !important;
-    --muted: #8fa3ad !important;
-    --text-sub: #8fa3ad !important;
-    --accent: #20e3b2 !important;
-    --accent-solid: #14b890 !important;
-    --accent-hi: #6cf5cf !important;
-    --primary: #20e3b2 !important;
-    --primary-solid: #14b890 !important;
-    --primary-hover: #6cf5cf !important;
-    --primary-glow: rgba(32, 227, 178, 0.16) !important;
-    --primary-soft: rgba(32, 227, 178, 0.10) !important;
-    --primary-line: rgba(32, 227, 178, 0.34) !important;
-    --a1: #20e3b2 !important;
-    --a2: #14b890 !important;
-    --a3: #6cf5cf !important;
-    --btn-ink: #041511 !important;
-    --glossy-surface: linear-gradient(180deg, rgba(32, 227, 178, 0.04) 0%, #0f1720 42%, #0c131b 100%) !important;
-    --glossy-btn: linear-gradient(180deg, #2be8b8 0%, #16be94 100%) !important;
-    --glossy-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-    --success: #20e3b2 !important;
-    --danger: #ff4655 !important;
-    --warning: #ffd166 !important;
+    --bg: #090d14 !important;
+    --bg-color: #090d14 !important;
+    --bg-dark: #090d14 !important;
+    --surface: #101622 !important;
+    --surface-2: #172030 !important;
+    --card: #101622 !important;
+    --card-bg: #101622 !important;
+    --card-solid: #101622 !important;
+    --card-hover: #172030 !important;
+    --input-bg: #070a10 !important;
+    --line: #1e293b !important;
+    --line-strong: #334155 !important;
+    --border: #1e293b !important;
+    --border-color: #1e293b !important;
+    --border-strong: #334155 !important;
+    --ink: #f8fafc !important;
+    --text-main: #f8fafc !important;
+    --muted: #94a3b8 !important;
+    --text-sub: #94a3b8 !important;
+    --accent: #38bdf8 !important;
+    --accent-solid: #2563eb !important;
+    --accent-hi: #bae6fd !important;
+    --primary: #38bdf8 !important;
+    --primary-solid: #2563eb !important;
+    --primary-hover: #7dd3fc !important;
+    --primary-glow: rgba(37, 99, 235, 0.18) !important;
+    --primary-soft: rgba(56, 189, 248, 0.10) !important;
+    --primary-line: rgba(56, 189, 248, 0.34) !important;
+    --a1: #38bdf8 !important;
+    --a2: #2563eb !important;
+    --a3: #f87171 !important;
+    --btn-ink: #ffffff !important;
+    --glossy-surface: #101622 !important;
+    --glossy-btn: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) !important;
+    --glossy-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    --success: #34d399 !important;
+    --danger: #f87171 !important;
+    --warning: #fbbf24 !important;
     --radius: 12px !important;
 }
 
 html {
-    background-color: #0a0f14 !important;
+    background-color: #090d14 !important;
 }
 
 body {
-    font-family: 'Sora', system-ui, -apple-system, sans-serif !important;
-    background-color: #0a0f14 !important;
-    background-image: radial-gradient(ellipse 85% 42% at 50% -10%, rgba(32, 227, 178, 0.08), transparent 72%) !important;
+    font-family: 'Plus Jakarta Sans', 'Sora', system-ui, -apple-system, sans-serif !important;
+    background-color: #090d14 !important;
+    background-image: radial-gradient(ellipse 80% 38% at 50% -12%, rgba(56, 189, 248, 0.07), transparent 72%) !important;
     background-attachment: scroll !important;
-    color: #eef4f6 !important;
+    color: #f8fafc !important;
 }
 
 ::selection {
-    background: rgba(32, 227, 178, 0.24) !important;
+    background: rgba(56, 189, 248, 0.25) !important;
     color: #ffffff !important;
 }
 
-/* Navbar & Header Bersih */
+/* Navbar & Header */
 .navbar,
 .top-nav {
     display: flex !important;
     align-items: center !important;
     min-height: 70px;
-    background: rgba(10, 15, 20, 0.90) !important;
-    backdrop-filter: blur(14px) saturate(135%);
-    -webkit-backdrop-filter: blur(14px) saturate(135%);
-    border-bottom: 1px solid rgba(30, 44, 58, 0.85) !important;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34) !important;
+    background: rgba(9, 13, 20, 0.88) !important;
+    backdrop-filter: blur(12px) saturate(130%);
+    -webkit-backdrop-filter: blur(12px) saturate(130%);
+    border-bottom: 1px solid #1e293b !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+}
+
+.navbar::after,
+.top-nav::after {
+    display: none !important;
+    content: none !important;
 }
 
 .navbar .nav-inner {
@@ -91,44 +96,35 @@ body {
     padding-bottom: 13px !important;
 }
 
-.navbar::after,
-.top-nav::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(32, 227, 178, 0) 0%, rgba(32, 227, 178, 0.45) 30%, rgba(32, 227, 178, 0.16) 70%, rgba(255, 70, 85, 0.32) 100%);
-    pointer-events: none;
-}
-
 .brand,
 .desk-logo,
 .mobile-logo {
-    font-family: 'Chakra Petch', 'Sora', system-ui, sans-serif !important;
-    letter-spacing: 0.02em;
+    font-family: 'Plus Jakarta Sans', 'Sora', system-ui, sans-serif !important;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     white-space: nowrap;
     line-height: 1.2;
 }
 
 .brand span b,
-.brand b {
-    color: #20e3b2 !important;
+.brand b,
+.desk-logo b,
+.mobile-logo b {
+    color: #38bdf8 !important;
 }
 
 .brand svg [stroke="#38bdf8"],
 .desk-logo svg [stroke="#38bdf8"],
 .mobile-logo svg [stroke="#38bdf8"],
 .brand-logo svg [stroke="#38bdf8"] {
-    stroke: #20e3b2 !important;
+    stroke: #38bdf8 !important;
 }
 
 .brand svg [fill="#38bdf8"],
 .desk-logo svg [fill="#38bdf8"],
 .mobile-logo svg [fill="#38bdf8"],
 .brand-logo svg [fill="#38bdf8"] {
-    fill: #20e3b2 !important;
+    fill: #38bdf8 !important;
 }
 
 .nav-links {
@@ -140,6 +136,13 @@ body {
     white-space: nowrap;
     border-radius: 8px;
     line-height: 1.2;
+    color: #94a3b8;
+}
+
+.nav-links a.nav-a:hover,
+.nav-link-plain:hover {
+    color: #f8fafc !important;
+    background: rgba(56, 189, 248, 0.10) !important;
 }
 
 .navbar .btn,
@@ -181,22 +184,22 @@ body {
 
 /* Sidebar Dashboard */
 .sidebar {
-    background: linear-gradient(180deg, #0f1720 0%, #0a0f14 100%) !important;
-    border-left-color: #1e2c3a !important;
+    background: #0d131f !important;
+    border-left-color: #1e293b !important;
 }
 
-/* Display Headings */
-h1, h2, .h2 {
-    font-family: 'Chakra Petch', 'Sora', system-ui, sans-serif !important;
-    letter-spacing: -0.01em !important;
+/* Typography Headings */
+h1, h2, .h2, .section-title {
+    font-family: 'Plus Jakarta Sans', 'Sora', system-ui, sans-serif !important;
+    letter-spacing: -0.025em !important;
 }
 
 h1 .hl-accent,
 .hl-accent {
-    color: #20e3b2 !important;
+    color: #38bdf8 !important;
 }
 
-/* Kartu & Container Clean (tanpa sudut terpotong yang memutus border) */
+/* Matte Solid Cards (Elevation reserved for overlays) */
 .card,
 .box,
 .spec-card,
@@ -209,16 +212,22 @@ h1 .hl-accent,
 .menu-section,
 .stat,
 .login-showcase,
-main.login-box,
+main.login-box {
+    border-radius: 12px !important;
+    background: #101622 !important;
+    border: 1px solid #1e293b !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    clip-path: none !important;
+}
+
 .system-modal-popup,
 .select-picker-popup,
 .pay-modal,
 .pay-box {
-    border-radius: 12px !important;
-    background: var(--glossy-surface) !important;
-    border: 1px solid #1e2c3a !important;
-    border-top-color: rgba(255, 255, 255, 0.08) !important;
-    box-shadow: var(--glossy-sheen), 0 14px 32px rgba(0, 0, 0, 0.42) !important;
+    border-radius: 14px !important;
+    background: #101622 !important;
+    border: 1px solid #334155 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 48px rgba(0, 0, 0, 0.55) !important;
     clip-path: none !important;
 }
 
@@ -227,37 +236,38 @@ main.login-box,
 .product-card:hover,
 .node-card:hover,
 .menu-card:hover {
-    border-color: rgba(32, 227, 178, 0.45) !important;
+    border-color: #334155 !important;
 }
 
 .spec-card.featured-node {
-    border-color: rgba(32, 227, 178, 0.50) !important;
-    background: linear-gradient(180deg, rgba(32, 227, 178, 0.08) 0%, #0f1720 48%, #0c131b 100%) !important;
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.06) 0%, #101622 52%) !important;
 }
 
-/* Baris & Badge */
+/* Inner Rows & Badges */
 .cp-row,
 .showcase-list li,
 .info-detail-system {
     border-radius: 10px !important;
-    background: #0a1017 !important;
-    border-color: #1e2c3a !important;
+    background: #0b1019 !important;
+    border-color: #1e293b !important;
 }
 
 .hero-pill,
-.showcase-badge {
+.showcase-badge,
+.top-nav-pill {
     border-radius: 999px !important;
-    border-color: rgba(32, 227, 178, 0.32) !important;
-    background: rgba(32, 227, 178, 0.08) !important;
-    color: #6cf5cf !important;
+    border-color: rgba(56, 189, 248, 0.30) !important;
+    background: rgba(56, 189, 248, 0.08) !important;
+    color: #bae6fd !important;
 }
 
 .hero-pill-dot {
-    background: #20e3b2 !important;
-    box-shadow: 0 0 8px rgba(32, 227, 178, 0.75) !important;
+    background: #34d399 !important;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18) !important;
 }
 
-/* Tombol Konsisten & Mudah Dibaca */
+/* Buttons & Controls */
 .btn,
 .btn-top,
 .btn-nav-home,
@@ -278,6 +288,8 @@ main.login-box,
 .btn-mini,
 .btn-wa-reset,
 .btn-cta,
+.btn-beli,
+.btn-category,
 .pay-primary,
 .burger,
 .store-burger,
@@ -285,16 +297,55 @@ main.login-box,
 .btn-menu,
 .system-btn,
 .sidebar-btn {
-    border-radius: 9px !important;
-    font-family: 'Sora', system-ui, sans-serif !important;
+    border-radius: 10px !important;
+    font-family: 'Plus Jakarta Sans', 'Sora', system-ui, sans-serif !important;
     text-transform: none !important;
-    letter-spacing: 0 !important;
+    letter-spacing: -0.005em !important;
     clip-path: none !important;
+}
+
+.btn,
+.btn-top,
+.btn-nav-home,
+.btn-nav-notif,
+.btn-nav-orders,
+.btn-back,
+.back-btn,
+.btn-menu,
+.user-profile,
+.burger,
+.store-burger,
+.status-burger,
+.btn-category {
+    background: #101622 !important;
+    border-color: #263449 !important;
+    color: #e2e8f0 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+.btn:hover,
+.btn-top:hover,
+.btn-nav-home:hover,
+.btn-nav-notif:hover,
+.btn-nav-orders:hover,
+.btn-back:hover,
+.back-btn:hover,
+.btn-menu:hover,
+.user-profile:hover,
+.burger:hover,
+.store-burger:hover,
+.status-burger:hover,
+.btn-category:hover {
+    background: #172030 !important;
+    border-color: #38bdf8 !important;
+    color: #f8fafc !important;
 }
 
 .btn.p,
 .btn.primary,
 .btn-login,
+.btn-beli,
+.btn-category.active,
 .btn-tambah,
 .btn-submit,
 .btn-primary-action,
@@ -308,15 +359,17 @@ main.login-box,
 .pay-primary,
 #promoIntro .dl-btn,
 .price-card.featured .p-tag {
-    background: var(--glossy-btn) !important;
-    color: #041511 !important;
-    border: 1px solid #6cf5cf !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 6px 18px rgba(32, 227, 178, 0.18) !important;
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #3b82f6 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(37, 99, 235, 0.25) !important;
 }
 
 .btn.p:hover,
 .btn.primary:hover,
 .btn-login:hover,
+.btn-beli:hover:not(:disabled),
+.btn-category.active:hover,
 .btn-tambah:hover,
 .btn-submit:hover,
 .btn-primary-action:hover,
@@ -328,44 +381,55 @@ main.login-box,
 .btn-wa-reset:hover,
 .btn-cta.primary:hover,
 .pay-primary:hover {
-    color: #041511 !important;
-    border-color: #9bf9df !important;
-    filter: brightness(1.06);
+    color: #ffffff !important;
+    border-color: #60a5fa !important;
+    filter: brightness(1.08);
 }
 
-/* Form Input & Tabel */
+.order-badge,
+.notif-badge {
+    background: #2563eb !important;
+    color: #ffffff !important;
+}
+
+.order-badge.has-pending {
+    background: #f59e0b !important;
+    color: #090d14 !important;
+}
+
+/* Form Input & Tables */
 input:not([type="checkbox"]):not([type="radio"]),
 select,
 textarea,
 .custom-select-trigger {
-    border-radius: 9px !important;
-    background: #080d12 !important;
-    border-color: #26384a !important;
-    color: #eef4f6 !important;
+    border-radius: 10px !important;
+    background: #070a10 !important;
+    border-color: #263449 !important;
+    color: #f8fafc !important;
 }
 
 input:not([type="checkbox"]):not([type="radio"]):focus,
 select:focus,
 textarea:focus,
 .custom-select-trigger.active {
-    border-color: #20e3b2 !important;
-    box-shadow: 0 0 0 3px rgba(32, 227, 178, 0.16) !important;
-    background: #0b1219 !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
+    background: #0b1019 !important;
 }
 
 .table-wrap {
     border-radius: 12px !important;
-    border-color: #1e2c3a !important;
-    background: #0d141c !important;
+    border-color: #1e293b !important;
+    background: #101622 !important;
 }
 
 th {
-    background: #131d28 !important;
-    color: #8fa3ad !important;
+    background: #172030 !important;
+    color: #94a3b8 !important;
 }
 
 tr:hover td {
-    background: rgba(32, 227, 178, 0.04) !important;
+    background: rgba(56, 189, 248, 0.04) !important;
 }
 
 /* Mobile drawers */
@@ -373,16 +437,16 @@ tr:hover td {
     .nav-links,
     .store-nav-drawer,
     .status-nav-drawer {
-        background: #0d151e !important;
-        border-color: #1e2c3a !important;
+        background: #0d131f !important;
+        border-color: #1e293b !important;
     }
 }
 
-/* Scrollbar Clean */
+/* Scrollbar */
 *::-webkit-scrollbar-thumb {
-    background: #243647 !important;
+    background: #263449 !important;
     border-radius: 4px !important;
 }
 *::-webkit-scrollbar-thumb:hover {
-    background: #20e3b2 !important;
+    background: #38bdf8 !important;
 }

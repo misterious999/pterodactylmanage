@@ -113,21 +113,21 @@
         '.zx-wave-dots i:nth-child(2) { animation-delay: 0.16s; }',
         '.zx-wave-dots i:nth-child(3) { animation-delay: 0.32s; }',
 
-        /* Midnight Slate Shimmer Skeletons */
-        '.zx-skel { display: block; border-radius: 8px; background: linear-gradient(110deg, #0b1526 22%, #182c4f 45%, #0b1526 68%); background-size: 220% 100%; animation: zxShimmerSweep 1.35s ease-in-out infinite; }',
+        /* Slate Cloud Shimmer Skeletons */
+        '.zx-skel { display: block; border-radius: 8px; background: linear-gradient(110deg, #101622 22%, #1d293e 45%, #101622 68%); background-size: 220% 100%; animation: zxShimmerSweep 1.35s ease-in-out infinite; }',
         '.zx-skel-pill { display: inline-block; width: 76px; height: 22px; border-radius: 999px; }',
         '.zx-skel-num { display: inline-block; width: 92px; height: 28px; border-radius: 8px; vertical-align: middle; }',
         '.zx-skel-line { height: 12px; width: 100%; border-radius: 6px; }',
         '.zx-skel-title { height: 17px; width: 72%; border-radius: 7px; }',
-        '.zx-skel-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 14px; border: 1px solid #1d2f4d; background: linear-gradient(180deg, rgba(56, 189, 248, 0.04) 0%, #0c1526 42%, #0a1220 100%); box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.1); }',
+        '.zx-skel-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 12px; border: 1px solid #1e293b; background: #101622; }',
         '.zx-skel-thumb { height: 118px; width: 100%; border-radius: 10px; }',
-        '.zx-skel-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid #1d2f4d; margin-top: auto; }',
+        '.zx-skel-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid #1e293b; margin-top: auto; }',
         '.zx-skel-btn { height: 38px; width: 108px; border-radius: 9px; }',
-        '.zx-skel-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #1d2f4d; background: #08101e; }',
+        '.zx-skel-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #1e293b; background: #0b1019; }',
         '.zx-skel-table-line { height: 14px; border-radius: 6px; margin: 4px 0; }',
 
         /* Sweeping Indeterminate Telemetry Bar */
-        '.zx-bar-track { position: relative; overflow: hidden; background: #08101e; border-radius: 999px; }',
+        '.zx-bar-track { position: relative; overflow: hidden; background: #090d14; border-radius: 999px; }',
         '.zx-bar-sweep { position: absolute; inset: 0 auto 0 0; width: 42% !important; background: linear-gradient(90deg, transparent, #0ea5e9, #7dd3fc, transparent) !important; animation: zxIndetSweep 1.35s ease-in-out infinite; }',
 
         /* Live Checking Marker & Subtle Entrance */

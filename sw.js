@@ -1,5 +1,5 @@
 /* ZeroixDark PWA Service Worker */
-const CACHE_NAME = 'zeroixdark-v107';
+const CACHE_NAME = 'zeroixdark-v108';
 
 const PRECACHE_ASSETS = [
     '/manifest.json',
@@ -10,10 +10,10 @@ const PRECACHE_ASSETS = [
     '/ui-confirm.js?v=79',
     '/db-bridge.js?v=78',
     '/api-services.js?v=80',
-    '/page-loader.js?v=80',
-    '/motion-fx.js?v=5',
-    '/ptero-ui.css?v=9.9',
-    '/esports-hud-web.css?v=4',
+    '/page-loader.js?v=81',
+    '/motion-fx.js?v=6',
+    '/ptero-ui.css?v=10',
+    '/esports-hud-web.css?v=5',
     '/404.html'
 ];
 
@@ -41,18 +41,18 @@ const OFFLINE_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="generator" content="Build by Pstar7">
   <title>Sedang Offline | ZeroixDark</title>
-  <meta name="theme-color" content="#060b16">
+  <meta name="theme-color" content="#090d14">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100dvh; display: flex; align-items: center; justify-content: center;
-      padding: 24px; background: radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.12), #060b16 60%); color: #f1f5f9;
+      padding: 24px; background: radial-gradient(ellipse 80% 38% at 50% -12%, rgba(56, 189, 248, 0.07), transparent 72%), #090d14; color: #f8fafc;
       font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; text-align: center;
     }
     .card {
-      max-width: 420px; width: 100%; padding: 28px 24px; border-radius: 14px;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.05) 0%, #0c1526 38%, #0a1220 100%);
-      border: 1px solid #263d61; box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 20px 44px rgba(0, 0, 0, 0.6);
+      max-width: 420px; width: 100%; padding: 28px 24px; border-radius: 12px;
+      background: #101622;
+      border: 1px solid #1e293b; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 20px 44px rgba(0, 0, 0, 0.55);
     }
     h1 { font-size: 1.4rem; margin-bottom: 10px; color: #38bdf8; }
     p { font-size: 0.94rem; color: #94a3b8; line-height: 1.6; margin-bottom: 22px; }
@@ -62,7 +62,7 @@ const OFFLINE_HTML = `<!DOCTYPE html>
       padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.88rem;
       cursor: pointer; text-decoration: none; border: 1px solid transparent;
     }
-    button { background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%); color: #031525; border-color: #7dd3fc; }
+    button { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border-color: #3b82f6; }
     button:hover { filter: brightness(1.08); }
     a { background: #132038; color: #f1f5f9; border-color: #263d61; }
     a:hover { border-color: #38bdf8; color: #7dd3fc; }

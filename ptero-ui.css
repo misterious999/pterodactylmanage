@@ -1,45 +1,45 @@
 /*
- * ZeroixDark Design System (Clean Tactical Dark UI)
+ * ZeroixDark Design System (Modern Cloud Slate UI)
  * Digunakan seragam di seluruh halaman manajemen & administrasi panel.
  */
-@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 @import url('https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css');
 
 :root {
-    --bg: #0a0f14;
-    --bg-color: #0a0f14;
-    --bg-dark: #0a0f14;
-    --card: #0f1720;
-    --card-bg: #0f1720;
-    --card-hover: #15202c;
-    --card-solid: #0f1720;
-    --surface: #0f1720;
-    --surface-2: #15202c;
-    --input-bg: #080d12;
-    --border-color: #1e2c3a;
-    --border: #1e2c3a;
-    --border-strong: #2a3e52;
-    --line: #1e2c3a;
-    --ink: #eef4f6;
-    --text-main: #eef4f6;
-    --muted: #8fa3ad;
-    --text-sub: #8fa3ad;
-    --a1: #20e3b2;
-    --a2: #14b890;
-    --a3: #6cf5cf;
-    --primary: #20e3b2;
-    --primary-solid: #14b890;
-    --primary-hover: #6cf5cf;
-    --btn-ink: #041511;
-    --primary-glow: rgba(32, 227, 178, 0.16);
-    --primary-soft: rgba(32, 227, 178, 0.10);
-    --primary-line: rgba(32, 227, 178, 0.34);
-    --glossy-surface: linear-gradient(180deg, rgba(32, 227, 178, 0.04) 0%, #0f1720 42%, #0c131b 100%);
-    --glossy-btn: linear-gradient(180deg, #2be8b8 0%, #16be94 100%);
-    --glossy-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    --success: #20e3b2;
-    --danger: #ff4655;
-    --warning: #ffd166;
+    --bg: #090d14;
+    --bg-color: #090d14;
+    --bg-dark: #090d14;
+    --card: #101622;
+    --card-bg: #101622;
+    --card-hover: #172030;
+    --card-solid: #101622;
+    --surface: #101622;
+    --surface-2: #172030;
+    --input-bg: #070a10;
+    --border-color: #1e293b;
+    --border: #1e293b;
+    --border-strong: #334155;
+    --line: #1e293b;
+    --ink: #f8fafc;
+    --text-main: #f8fafc;
+    --muted: #94a3b8;
+    --text-sub: #94a3b8;
+    --a1: #38bdf8;
+    --a2: #2563eb;
+    --a3: #f87171;
+    --primary: #38bdf8;
+    --primary-solid: #2563eb;
+    --primary-hover: #7dd3fc;
+    --btn-ink: #ffffff;
+    --primary-glow: rgba(37, 99, 235, 0.18);
+    --primary-soft: rgba(56, 189, 248, 0.10);
+    --primary-line: rgba(56, 189, 248, 0.34);
+    --glossy-surface: #101622;
+    --glossy-btn: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    --glossy-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --success: #34d399;
+    --danger: #f87171;
+    --warning: #fbbf24;
     --radius: 12px;
 }
 
@@ -49,9 +49,9 @@ html {
     overflow-x: clip;
 }
 body {
-    font-family: 'Sora', system-ui, -apple-system, sans-serif !important;
+    font-family: 'Plus Jakarta Sans', 'Sora', system-ui, -apple-system, sans-serif !important;
     font-weight: 400;
-    background: radial-gradient(circle at 50% -15%, rgba(14, 165, 233, 0.11) 0%, rgba(6, 11, 22, 0) 55%), var(--bg-color) !important;
+    background: radial-gradient(ellipse 80% 38% at 50% -12%, rgba(56, 189, 248, 0.06), transparent 72%), var(--bg-color) !important;
     color: var(--ink) !important;
     line-height: 1.6;
     overflow-x: clip !important;
@@ -107,9 +107,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 h1, h2 {
-    font-family: 'Sora', system-ui, sans-serif !important;
+    font-family: 'Plus Jakarta Sans', 'Sora', system-ui, sans-serif !important;
     font-weight: 700 !important;
-    letter-spacing: -0.02em !important;
+    letter-spacing: -0.025em !important;
     color: var(--ink) !important;
 }
 h2 {
@@ -234,8 +234,8 @@ select option {
 /* Tombol Utama Dark Blue Clean & Aksi */
 .btn-tambah, .btn-submit, .btn-primary-action, .btn-primary, .btn-save {
     background: var(--glossy-btn) !important;
-    color: var(--btn-ink) !important;
-    border: 1px solid #7dd3fc !important;
+    color: #ffffff !important;
+    border: 1px solid #3b82f6 !important;
     border-radius: 10px !important;
     min-height: 44px !important;
     padding: 11px 18px !important;
@@ -243,7 +243,7 @@ select option {
     font-weight: 700 !important;
     cursor: pointer !important;
     letter-spacing: 0.01em !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px rgba(14, 165, 233, 0.2) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(37, 99, 235, 0.25) !important;
     transition: filter 150ms ease, border-color 150ms ease !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -252,7 +252,7 @@ select option {
 }
 .btn-tambah:hover, .btn-submit:hover, .btn-primary-action:hover, .btn-primary:hover, .btn-save:hover {
     filter: brightness(1.08) !important;
-    border-color: #bae6fd !important;
+    border-color: #60a5fa !important;
     transform: none !important;
 }
 
