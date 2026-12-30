@@ -182,11 +182,7 @@ body {
     }
 }
 
-/* Sidebar Dashboard */
-.sidebar {
-    background: #0d131f !important;
-    border-left-color: #1e293b !important;
-}
+/* Sidebar Dashboard (dikelola langsung oleh Glassy V10 di dashboard.html) */
 
 /* Typography Headings */
 h1, h2, .h2, .section-title {
@@ -295,8 +291,7 @@ main.login-box {
 .store-burger,
 .status-burger,
 .btn-menu,
-.system-btn,
-.sidebar-btn {
+.system-btn {
     border-radius: 10px !important;
     font-family: 'Plus Jakarta Sans', 'Sora', system-ui, sans-serif !important;
     text-transform: none !important;

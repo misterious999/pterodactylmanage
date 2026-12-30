@@ -41,62 +41,204 @@
             outline-offset: 2px;
         }
 
-        /* Responsive Sidebar (Kanan) */
-        .sidebar-overlay { position: fixed; inset: 0; background: rgba(4, 8, 18, 0.82); z-index: 9998; opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 200ms ease; }
-        .sidebar {
-            position: fixed; top: 0; right: 0; width: 280px; height: 100dvh; max-height: 100dvh;
-            background: linear-gradient(180deg, #0f1b30 0%, #0a1220 100%); border-left: 1px solid var(--line-strong);
-            z-index: 9999; transition: width 250ms ease, right 250ms ease;
-            display: flex; flex-direction: column; padding: 18px 15px calc(24px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
+        /* ZeroixDark Glassy V10 Capsule Sidebar (Kanan) */
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(4, 8, 18, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 9998; opacity: 0; visibility: hidden; transition: opacity 220ms ease, visibility 220ms ease; }
+        body.lite-mode .sidebar-overlay { backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .sidebar.zx-v10 {
+            position: fixed; top: 14px; right: 14px; width: 292px; height: calc(100dvh - 28px); max-height: calc(100dvh - 28px);
+            border-radius: 26px;
+            background: linear-gradient(180deg, rgba(22, 37, 64, 0.80) 0%, rgba(10, 17, 31, 0.90) 100%) !important;
+            backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border: 1px solid rgba(56, 189, 248, 0.28) !important;
+            box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 24px 56px rgba(0, 0, 0, 0.56) !important;
+            z-index: 9999;
+            transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), right 320ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex; flex-direction: column; gap: 7px;
+            padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+            overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none;
         }
-        .sidebar.close { width: 84px; }
-        .sidebar-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); margin-bottom: 16px; flex-shrink: 0; }
-        .sidebar.close .sidebar-header { justify-content: center; }
-        .desk-logo { display: flex; align-items: center; gap: 10px; color: var(--text-main); font-weight: 700; font-size: 16px; }
-        .sidebar.close .desk-logo { display: none; }
-        .desk-logo svg { width: 30px; height: 30px; }
-        .btn-sidebar-toggle { background: transparent; border: none; color: var(--text-sub); cursor: pointer; display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 8px; }
-        .btn-sidebar-toggle:hover { color: var(--primary); background: var(--surface-2); }
-        .btn-sidebar-toggle svg { width: 22px; height: 22px; fill: currentColor; }
+        .sidebar.zx-v10::-webkit-scrollbar { display: none; }
+        body.lite-mode .sidebar.zx-v10 { background: #0d1626 !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .sidebar.zx-v10::after {
+            content: ''; position: absolute; top: 18px; right: 4px; width: 3px; height: 42px; border-radius: 99px;
+            background: linear-gradient(180deg, #bae6fd, #38bdf8); opacity: 0.72; pointer-events: none;
+        }
+        .sidebar.zx-v10.close { width: 74px; border-radius: 37px; padding: 14px 10px; align-items: center; }
+        .sidebar.zx-v10.close::after { opacity: 0.45; height: 28px; }
+
+        .sidebar-header {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 0 4px 8px; border-bottom: 1px solid rgba(56, 189, 248, 0.16); flex-shrink: 0; width: 100%;
+        }
+        .sidebar.zx-v10.close .sidebar-header { flex-direction: column; justify-content: center; gap: 8px; padding-bottom: 10px; }
+        .desk-logo { display: flex; align-items: center; gap: 10px; color: var(--text-main); font-weight: 800; font-size: 15px; min-width: 0; }
+        .desk-logo svg { width: 34px; height: 34px; flex-shrink: 0; }
+        .desk-brand-meta { display: flex; flex-direction: column; line-height: 1.15; }
+        .desk-brand-sub { font-size: 10px; font-weight: 600; color: var(--primary); letter-spacing: 0.05em; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+        .sidebar.zx-v10.close .desk-brand-meta { display: none; }
+        .sidebar.zx-v10.close .desk-logo { justify-content: center; }
+        .sidebar.zx-v10.close .desk-logo svg { width: 32px; height: 32px; }
+
+        .btn-sidebar-toggle {
+            background: rgba(15, 25, 45, 0.85); border: 1px solid rgba(56, 189, 248, 0.24);
+            color: var(--text-sub); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            min-width: 44px; min-height: 44px; width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+            transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+        }
+        .btn-sidebar-toggle:hover { color: #ffffff; border-color: var(--primary); background: rgba(56, 189, 248, 0.16); }
+        .btn-sidebar-toggle i { font-size: 18px; line-height: 1; }
+        .sidebar.zx-v10.close .btn-sidebar-toggle i.ri-sidebar-fold-line { transform: rotate(180deg); }
         .icon-close { display: none; }
 
-        .sidebar-profile { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 14px; flex-shrink: 0; width: 100%; overflow: visible; }
-        .sidebar-profile-img { width: 68px; height: 68px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border-color); margin-bottom: 10px; background-color: var(--surface-2); flex-shrink: 0; }
-        .sidebar.close .sidebar-profile-img { width: 42px; height: 42px; margin-bottom: 0; border-radius: 8px; }
-        .profile-info { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; flex-shrink: 0; }
-        .sidebar.close .profile-info { opacity: 0; height: 0; overflow: hidden; pointer-events: none; }
-        .sidebar-profile-name { font-size: 15px; font-weight: 700; color: var(--text-main); margin: 0; overflow-wrap: anywhere; }
-        #expiryTimerSidebar { margin: 0 !important; width: 100%; white-space: normal; text-align: center; line-height: 1.4; }
-        .profile-edit-box { background: var(--surface-2); padding: 12px; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 16px; flex-shrink: 0; }
-        .sidebar.close .profile-edit-box { opacity: 0; height: 0; padding: 0; margin-bottom: 0; border: none; pointer-events: none; overflow: hidden; }
-        .profile-edit-box input { width: 100%; min-height: 44px; padding: 8px 10px; margin-bottom: 10px; background: var(--input-bg); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--text-main); font-size: 12.5px; }
-        .profile-edit-box input:focus { border-color: var(--primary); }
+        /* Search Pill */
+        .sidebar-search-wrap {
+            position: relative; display: flex; align-items: center; width: 100%; flex-shrink: 0;
+            background: rgba(7, 11, 20, 0.62); border: 1px solid rgba(56, 189, 248, 0.20);
+            border-radius: 999px; min-height: 38px; padding: 0 12px; gap: 8px;
+            transition: border-color 180ms ease, background-color 180ms ease;
+        }
+        .sidebar-search-wrap:focus-within { border-color: var(--primary); background: rgba(7, 11, 20, 0.88); }
+        .sidebar-search-wrap i { color: var(--primary); font-size: 15px; flex-shrink: 0; }
+        .sidebar-search-input {
+            width: 100%; border: none !important; background: transparent !important; box-shadow: none !important;
+            color: var(--text-main); font-size: 12.5px; font-family: inherit; outline: none; padding: 6px 0; min-width: 0;
+        }
+        .sidebar-search-input::placeholder { color: var(--text-sub); }
+        .sidebar-search-clear {
+            display: none; background: transparent; border: none; color: var(--text-sub); cursor: pointer;
+            font-size: 15px; padding: 4px; border-radius: 50%; line-height: 1; min-width: 26px; min-height: 26px;
+            align-items: center; justify-content: center;
+        }
+        .sidebar-search-clear.show { display: inline-flex; }
+        .sidebar-search-kbd {
+            font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-sub);
+            background: rgba(30, 41, 59, 0.7); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; flex-shrink: 0;
+        }
+        .sidebar.zx-v10.close .sidebar-search-wrap {
+            width: 46px; height: 46px; min-height: 46px; padding: 0; justify-content: center; cursor: pointer;
+        }
+        .sidebar.zx-v10.close .sidebar-search-input,
+        .sidebar.zx-v10.close .sidebar-search-clear,
+        .sidebar.zx-v10.close .sidebar-search-kbd { display: none !important; }
 
-        .sidebar-menu { display: flex; flex-direction: column; gap: 8px; flex-grow: 1; flex-shrink: 0; }
-        .sidebar-btn { position: relative; width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: flex-start; gap: 12px; border: 1px solid transparent; background: transparent; color: var(--text-sub); font-family: inherit; flex-shrink: 0; }
-        .sidebar.close .sidebar-btn { justify-content: center; padding: 10px; }
-        .sidebar-btn:hover { color: var(--text-main); background: var(--surface-2); border-color: var(--line); }
-        .sidebar-btn svg { min-width: 20px; height: 20px; fill: currentColor; }
-        .link-name { white-space: nowrap; }
-        .sidebar.close .link-name { opacity: 0; width: 0; overflow: hidden; pointer-events: none; }
-        .sidebar-btn-setting { background: var(--surface-2); color: var(--primary); border-color: var(--line); }
-        .sidebar-btn-logout { background: rgba(248, 113, 113, 0.12); color: var(--danger); border-color: rgba(248, 113, 113, 0.3); margin-top: auto; }
-        .sidebar-btn-logout:hover { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+        /* Primary Navigation & Luminous Active Pill */
+        .sidebar-menu { display: flex; flex-direction: column; gap: 2px; flex-grow: 1; flex-shrink: 0; width: 100%; }
+        .sidebar-section-lbl {
+            display: flex; align-items: center; justify-content: space-between; width: 100%;
+            font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+            color: var(--text-sub); text-transform: uppercase; padding: 5px 10px 2px; background: transparent; border: none; cursor: pointer;
+        }
+        .sidebar-section-lbl i { font-size: 14px; transition: transform 200ms ease; }
+        .sidebar-section-lbl.collapsed i { transform: rotate(-90deg); }
+        .sidebar.zx-v10.close .sidebar-section-lbl { display: none; }
+        .sidebar-group-body { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+        .sidebar-group-body.collapsed { display: none; }
+        .sidebar.zx-v10.close .sidebar-group-body.collapsed { display: flex; }
+
+        .sidebar-btn {
+            position: relative; width: 100%; min-height: 36px; padding: 6px 12px; border-radius: 12px; font-weight: 600;
+            cursor: pointer; font-size: 12.5px; display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+            border: 1px solid transparent; background: transparent; color: #cbd5e1; font-family: inherit; flex-shrink: 0;
+            text-decoration: none;
+            transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+        }
+        .sidebar-btn:hover { color: #ffffff; background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.24); transform: translateX(-2px); }
+        .sidebar-btn i.nav-ico { font-size: 18px; min-width: 20px; text-align: center; flex-shrink: 0; }
+        .link-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; text-align: left; }
+        .zx-pill-tag {
+            font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+            padding: 2px 7px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.30);
+            flex-shrink: 0;
+        }
+        /* Luminous Frosted Active Pill (Signature Glassy V10) */
+        .sidebar-btn.is-active {
+            background: linear-gradient(135deg, #f8fafc 0%, #dbeafe 100%) !important;
+            color: #060b16 !important; font-weight: 700; border-color: #ffffff !important;
+            box-shadow: 0 8px 22px rgba(56, 189, 248, 0.32) !important; transform: none;
+        }
+        .sidebar-btn.is-active i.nav-ico { color: #0284c7 !important; }
+        .sidebar-btn.is-active .zx-pill-tag { background: #0284c7; color: #ffffff; border-color: transparent; }
+
+        /* Status Dots for Management Links */
+        .zx-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+        .zx-dot.sky { background: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.75); }
+        .zx-dot.amber { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.75); }
+        .zx-dot.emerald { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.75); }
+        .zx-dot.violet { background: #93c5fd; box-shadow: 0 0 8px rgba(147, 197, 253, 0.75); }
+
+        .sidebar.zx-v10.close .sidebar-btn { width: 46px; height: 46px; min-height: 46px; padding: 0; justify-content: center; border-radius: 15px; margin: 0 auto; }
+        .sidebar.zx-v10.close .sidebar-btn:hover { transform: scale(1.06); }
+        .sidebar.zx-v10.close .link-name,
+        .sidebar.zx-v10.close .zx-pill-tag { display: none !important; }
+        .sidebar.zx-v10.close .sidebar-btn.zx-dot-item { width: 44px; height: 34px; min-height: 34px; border-radius: 999px; }
+        .sidebar.zx-v10.close .sidebar-btn.zx-dot-item i.nav-ico { display: none; }
+
+        /* Hover Floating Tooltip when Collapsed */
+        .sidebar.zx-v10.close .sidebar-btn[data-tip]:hover::after {
+            content: attr(data-tip); position: fixed; right: 98px;
+            background: #0b1424; color: #f8fafc; border: 1px solid rgba(56, 189, 248, 0.42);
+            padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55); pointer-events: none; z-index: 10050;
+        }
+        .sidebar-search-empty { display: none; font-size: 12px; color: var(--text-sub); text-align: center; padding: 12px 8px; }
+
+        /* Bottom Glass License Card & User Dock */
+        .sidebar-license-card {
+            width: 100%; background: rgba(7, 12, 22, 0.68); border: 1px solid rgba(56, 189, 248, 0.22);
+            border-radius: 14px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
+        }
+        .sidebar-license-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        #expiryTimerSidebar { margin: 0 !important; width: 100%; white-space: normal; text-align: center; line-height: 1.4; }
+        .btn-photo-toggle {
+            background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.26); color: #7dd3fc;
+            font-size: 11px; font-weight: 700; border-radius: 8px; padding: 5px 9px; cursor: pointer; font-family: inherit;
+            display: inline-flex; align-items: center; gap: 5px; min-height: 30px;
+        }
+        .btn-photo-toggle:hover { background: rgba(56, 189, 248, 0.20); color: #ffffff; }
+        .profile-edit-box { display: none; padding-top: 6px; border-top: 1px solid var(--line); }
+        .profile-edit-box.open { display: block; }
+        .profile-edit-box input { width: 100%; min-height: 40px; padding: 7px 10px; margin-bottom: 8px; background: var(--input-bg); border: 1px solid var(--line-strong); border-radius: 10px; color: var(--text-main); font-size: 12px; }
+        .sidebar.zx-v10.close .sidebar-license-card { display: none; }
+
+        .sidebar-user-dock {
+            width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 9px;
+            background: rgba(8, 13, 24, 0.78); border: 1px solid rgba(56, 189, 248, 0.18);
+            border-radius: 18px; padding: 8px 9px; flex-shrink: 0;
+        }
+        .sidebar-user-meta { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+        .sidebar-avatar-wrap { position: relative; flex-shrink: 0; }
+        .sidebar-profile-img { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; border: 1.5px solid rgba(56, 189, 248, 0.45); background-color: var(--surface-2); display: block; }
+        .sidebar-online-dot { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: #34d399; border: 2px solid #080d18; }
+        .sidebar-profile-name { font-size: 13.5px; font-weight: 700; color: var(--text-main); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sidebar-profile-sub { font-size: 10.5px; color: var(--text-sub); margin: 0; }
+        .sidebar-btn-logout-icon {
+            min-width: 40px; width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(248, 113, 113, 0.34);
+            background: rgba(248, 113, 113, 0.12); color: #f87171; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+            transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+        }
+        .sidebar-btn-logout-icon:hover { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+        .sidebar.zx-v10.close .sidebar-user-dock {
+            flex-direction: column; padding: 8px 6px; gap: 8px; border-radius: 24px;
+        }
+        .sidebar.zx-v10.close .sidebar-user-text { display: none; }
+        .sidebar.zx-v10.close .sidebar-btn-logout-icon { width: 42px; height: 42px; border-radius: 50%; }
         .tooltip { display: none; }
 
-        /* Top Nav & Main Container */
+        /* Top Nav & Main Container synchronized with Floating Glassy V10 Capsule */
         .top-nav {
-            position: fixed; top: 0; left: 0; width: calc(100% - 280px);
-            background: rgba(6, 11, 22, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--border-color); padding: 13px 5%;
+            position: fixed; top: 14px; left: 16px; width: calc(100% - 338px);
+            border-radius: 16px;
+            background: rgba(9, 13, 20, 0.86) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            border: 1px solid #1e293b !important; padding: 11px 20px !important;
             display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 98;
-            transition: width 250ms ease;
+            transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .sidebar.close ~ .top-nav { width: calc(100% - 84px); }
-        .main-container { padding: 94px 5% 40px; max-width: 1400px; margin: 0 auto; margin-right: 280px; transition: margin-right 250ms ease; position: relative; z-index: 1; }
-        .sidebar.close ~ .main-container { margin-right: 84px; }
-        .footer { text-align: center; margin-top: 40px; padding: 20px 16px; font-size: 12px; color: var(--text-sub); border-top: 1px solid var(--border-color); margin-right: 280px; }
-        .sidebar.close ~ .footer { margin-right: 84px; }
+        .sidebar.zx-v10.close ~ .top-nav { width: calc(100% - 120px); }
+        .main-container { padding: 98px 5% 40px; max-width: 1400px; margin: 0 auto; margin-right: 320px; transition: margin-right 320ms cubic-bezier(0.22, 1, 0.36, 1); position: relative; z-index: 1; }
+        .sidebar.zx-v10.close ~ .main-container { margin-right: 102px; }
+        .footer { text-align: center; margin-top: 40px; padding: 20px 16px; font-size: 12px; color: var(--text-sub); border-top: 1px solid var(--border-color); margin-right: 320px; transition: margin-right 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+        .sidebar.zx-v10.close ~ .footer { margin-right: 102px; }
 
         .top-nav-context {
             display: flex; align-items: center; gap: 10px; min-width: 0;
@@ -138,26 +280,39 @@
             .top-nav-node { display: none; }
         }
         @media (max-width: 768px) {
-            .sidebar { right: -300px; width: 300px !important; max-width: 85vw; }
-            .sidebar.active { right: 0; }
+            .sidebar.zx-v10 {
+                top: 0; right: -320px; height: 100dvh; max-height: 100dvh;
+                width: min(306px, 88vw) !important; border-radius: 24px 0 0 24px !important;
+                padding: 16px 14px calc(22px + env(safe-area-inset-bottom)); align-items: stretch !important;
+            }
+            .sidebar.zx-v10::after { display: none; }
+            .sidebar.zx-v10.active { right: 0; }
             .sidebar-overlay.active { opacity: 1; visibility: visible; }
-            .top-nav { width: 100% !important; padding: 12px 14px; justify-content: space-between; gap: 10px; }
+            .top-nav { top: 0 !important; left: 0 !important; width: 100% !important; border-radius: 0 !important; border-left: none !important; border-right: none !important; padding: 12px 14px !important; justify-content: space-between; gap: 10px; }
             .top-nav-context, .nav-sep { display: none; }
             .header-controls { gap: 6px; }
             .top-nav .zx-cmd-trigger { padding: 8px !important; min-width: 42px; justify-content: center; }
             .btn-menu, .notif-btn { min-width: 42px !important; width: 42px !important; height: 42px !important; }
-            .main-container { margin-right: 0 !important; padding-top: 80px; }
+            .main-container { margin-right: 0 !important; padding-top: 82px; }
             .footer { margin-right: 0 !important; }
             .mobile-logo { display: flex; }
             .mobile-hide { display: none !important; }
-            .sidebar.close .link-name, .sidebar.close .profile-edit-box { display: block !important; opacity: 1 !important; width: auto !important; height: auto !important; overflow: visible !important; pointer-events: auto; }
-            .sidebar.close .profile-info { display: flex !important; flex-direction: column; align-items: center; opacity: 1 !important; width: 100% !important; height: auto !important; overflow: visible !important; pointer-events: auto; }
-            .sidebar-profile-img, .sidebar.close .sidebar-profile-img { width: 64px !important; height: 64px !important; margin-bottom: 10px !important; }
-            .sidebar.close .sidebar-btn { justify-content: flex-start !important; padding: 10px 14px !important; }
+            .sidebar.zx-v10.close .sidebar-header { flex-direction: row !important; justify-content: space-between !important; }
+            .sidebar.zx-v10.close .desk-brand-meta { display: flex !important; }
+            .sidebar.zx-v10.close .sidebar-search-wrap { width: 100% !important; height: auto !important; min-height: 42px !important; padding: 0 12px !important; justify-content: flex-start !important; }
+            .sidebar.zx-v10.close .sidebar-search-input { display: block !important; }
+            .sidebar.zx-v10.close .sidebar-section-lbl { display: flex !important; }
+            .sidebar.zx-v10.close .sidebar-btn,
+            .sidebar.zx-v10.close .sidebar-btn.zx-dot-item { width: 100% !important; height: auto !important; min-height: 40px !important; justify-content: flex-start !important; padding: 7px 12px !important; border-radius: 12px !important; }
+            .sidebar.zx-v10.close .sidebar-btn.zx-dot-item i.nav-ico { display: inline-block !important; }
+            .sidebar.zx-v10.close .link-name,
+            .sidebar.zx-v10.close .zx-pill-tag { display: inline-block !important; opacity: 1 !important; width: auto !important; overflow: visible !important; }
+            .sidebar.zx-v10.close .sidebar-license-card { display: flex !important; }
+            .sidebar.zx-v10.close .sidebar-user-dock { flex-direction: row !important; padding: 8px 9px !important; border-radius: 18px !important; }
+            .sidebar.zx-v10.close .sidebar-user-text { display: block !important; }
+            .sidebar.zx-v10.close .sidebar-btn[data-tip]:hover::after { display: none !important; }
             .icon-menu { display: none; }
             .icon-close { display: block; fill: var(--danger) !important; }
-            .sidebar-header { justify-content: space-between !important; }
-            .desk-logo { display: flex !important; }
             #btnPerpanjangWA { width: 100%; justify-content: center; margin-top: 10px; margin-left: 0 !important; }
             .menu-section { padding: 18px; }
             .menu-card { padding: 18px; }
@@ -256,13 +411,13 @@
         @media (max-width: 480px) { .notif-panel { position: fixed; top: 66px; left: 16px; right: 16px; width: auto; } }
         @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
     </style>
-    <link rel="stylesheet" href="esports-hud-web.css?v=5">
+    <link rel="stylesheet" href="esports-hud-web.css?v=6">
 </head>
 <body>
     <script src="page-loader.js?v=81"></script>
 
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-    <aside class="sidebar" id="sidebarMenu" aria-label="Sidebar Control Center">
+    <aside class="sidebar zx-v10" id="sidebarMenu" aria-label="Sidebar Control Center">
         <div class="sidebar-header">
             <div class="desk-logo">
                 <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -276,61 +431,127 @@
                     <polygon points="16,48.5 48.5,48.5 41.5,42.5 25,42.5" fill="#0ea5e9"/>
                     <path d="M 32 25.2 L 33.4 30.6 L 38.8 32 L 33.4 33.4 L 32 38.8 L 30.6 33.4 L 25.2 32 L 30.6 30.6 Z" fill="#ffffff"/>
                 </svg>
-                <span>Zeroix<b>Dark</b></span>
+                <div class="desk-brand-meta">
+                    <span>Zeroix<b>Dark</b></span>
+                    <span class="desk-brand-sub">Control Center</span>
+                </div>
             </div>
-            <button type="button" class="btn-sidebar-toggle mobile-hide" aria-label="Lipat atau buka sidebar" onclick="toggleSidebar()">
-                <svg class="icon-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
-                <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+            <button type="button" class="btn-sidebar-toggle mobile-hide" aria-label="Lipat atau buka sidebar" title="Lipat / Buka Sidebar" onclick="toggleSidebar()">
+                <i class="ri-sidebar-fold-line" aria-hidden="true"></i>
             </button>
             <button type="button" class="btn-sidebar-toggle" style="display: none;" id="mobileCloseBtn" aria-label="Tutup sidebar" onclick="toggleSidebar()">
-                <svg viewBox="0 0 24 24" style="fill: var(--danger);" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                <i class="ri-close-line" style="color: var(--danger);" aria-hidden="true"></i>
             </button>
         </div>
 
-        <div class="sidebar-profile">
-            <img id="sidebarProfilePic" src="https://ui-avatars.com/api/?name=Admin&background=0284c7&color=fff" alt="Foto Profil" class="sidebar-profile-img" width="72" height="72">
-            <div class="profile-info">
-                <p class="sidebar-profile-name" id="sidebarName">Admin</p>
-                <span id="roleUser" class="role-badge">MEMUAT ROLE...</span>
-                <span id="expiryTimerSidebar" class="expiry-timer" style="margin-top: 8px; margin-left: 0;"></span>
-            </div>
+        <div class="sidebar-search-wrap" onclick="focusSidebarSearch()" title="Cari menu sidebar">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <input type="search" id="sidebarSearchInput" class="sidebar-search-input" placeholder="Cari menu..." aria-label="Cari menu navigasi" autocomplete="off" oninput="filterSidebarMenu(this.value)">
+            <button type="button" id="sidebarSearchClear" class="sidebar-search-clear" aria-label="Bersihkan pencarian" onclick="event.stopPropagation(); clearSidebarSearch();"><i class="ri-close-line" aria-hidden="true"></i></button>
+            <span class="sidebar-search-kbd" aria-hidden="true">/</span>
         </div>
 
-        <div class="profile-edit-box">
-            <label for="inputProfileUrl" style="display:block;font-size:11px;color:var(--text-sub);margin-bottom:6px;">URL Foto Profil Baru</label>
-            <input type="text" id="inputProfileUrl" placeholder="https://..." autocomplete="off">
-            <button type="button" class="btn-action btn-success btn-small-submit" onclick="simpanFotoProfil()">Perbarui Profil</button>
-        </div>
+        <nav class="sidebar-menu" aria-label="Navigasi Control Center">
+            <a href="#top" id="navSideOverview" class="sidebar-btn is-active" data-nav="overview" data-tip="Ringkasan Panel" onclick="setSidebarActive(this); if(window.innerWidth<=768){toggleSidebar();}">
+                <i class="nav-ico ri-dashboard-3-line" aria-hidden="true"></i>
+                <span class="link-name">Ringkasan</span>
+                <span class="zx-pill-tag">Live</span>
+            </a>
 
-        <div class="sidebar-menu">
-            <button type="button" id="btnKelolaToko" class="sidebar-btn sidebar-btn-setting" style="display: none;" onclick="window.location.href='manage_products.html'">
-                <i class="ri-store-3-line" style="font-size: 18px;" aria-hidden="true"></i>
-                <span class="link-name">Etalase &amp; Voucher</span>
-            </button>
+            <a href="manage_ptero_users.html?mode=public" id="navSideDeploy" class="sidebar-btn" style="display: none;" data-nav="deploy" data-tip="Deploy User+Server">
+                <i class="nav-ico ri-add-circle-line" aria-hidden="true"></i>
+                <span class="link-name">Deploy User+Server</span>
+            </a>
 
-            <a href="/store" class="sidebar-btn" style="color: var(--primary);">
-                <i class="ri-shopping-bag-3-line" style="font-size: 18px;" aria-hidden="true"></i>
+            <a href="manage_ptero_servers.html?mode=public" id="navSideAddServer" class="sidebar-btn" style="display: none;" data-nav="servers" data-tip="Tambah Server">
+                <i class="nav-ico ri-server-line" aria-hidden="true"></i>
+                <span class="link-name">Tambah Server</span>
+            </a>
+
+            <a href="/store" class="sidebar-btn" data-nav="store" data-tip="Toko Server">
+                <i class="nav-ico ri-shopping-bag-3-line" aria-hidden="true"></i>
                 <span class="link-name">Toko Server</span>
             </a>
 
-            <a href="/inbox" class="sidebar-btn">
-                <i class="ri-inbox-2-line" style="font-size: 18px;" aria-hidden="true"></i>
+            <a href="/status" class="sidebar-btn" data-nav="status" data-tip="Status Node">
+                <i class="nav-ico ri-pulse-line" aria-hidden="true"></i>
+                <span class="link-name">Status Node</span>
+            </a>
+
+            <a href="/inbox" class="sidebar-btn" data-nav="inbox" data-tip="Kotak Masukan">
+                <i class="nav-ico ri-inbox-2-line" aria-hidden="true"></i>
                 <span class="link-name">Kotak Masukan</span>
+                <span class="zx-pill-tag">Saran</span>
             </a>
 
-            <a href="/" class="sidebar-btn">
-                <i class="ri-home-5-line" style="font-size: 18px;" aria-hidden="true"></i>
-                <span class="link-name">Beranda Web</span>
-            </a>
-
-            <button type="button" class="sidebar-btn" onclick="bukaModalPassword()">
-                <i class="ri-lock-password-line" style="font-size: 18px;" aria-hidden="true"></i>
-                <span class="link-name">Kredensial Akun</span>
+            <button type="button" class="sidebar-section-lbl" id="btnGroupMgmtToggle" onclick="toggleSidebarGroup('sidebarGroupMgmt', this)" aria-expanded="true">
+                <span>Manajemen &amp; Akun</span>
+                <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
             </button>
 
-            <button type="button" class="sidebar-btn sidebar-btn-logout" onclick="logout()">
-                <i class="ri-logout-box-r-line" style="font-size: 18px;" aria-hidden="true"></i>
-                <span class="link-name">Terminasi Sesi</span>
+            <div class="sidebar-group-body" id="sidebarGroupMgmt">
+                <button type="button" id="btnKelolaToko" class="sidebar-btn zx-dot-item" style="display: none;" data-tip="Etalase & Voucher" onclick="window.location.href='manage_products.html'">
+                    <span class="zx-dot sky" aria-hidden="true"></span>
+                    <i class="nav-ico ri-store-3-line" aria-hidden="true"></i>
+                    <span class="link-name">Etalase &amp; Voucher</span>
+                </button>
+
+                <a href="manage_panel_users.html" id="sideNavWebUsers" class="sidebar-btn zx-dot-item" style="display: none;" data-tip="Kelola Akses Web">
+                    <span class="zx-dot amber" aria-hidden="true"></span>
+                    <i class="nav-ico ri-team-line" aria-hidden="true"></i>
+                    <span class="link-name">Kelola Akses Web</span>
+                </a>
+
+                <a href="manage_expired.html" id="sideNavExpired" class="sidebar-btn zx-dot-item" style="display: none;" data-tip="Lisensi & Expired">
+                    <span class="zx-dot emerald" aria-hidden="true"></span>
+                    <i class="nav-ico ri-calendar-check-line" aria-hidden="true"></i>
+                    <span class="link-name">Lisensi &amp; Expired</span>
+                </a>
+
+                <button type="button" class="sidebar-btn zx-dot-item" data-tip="Kredensial Akun" onclick="bukaModalPassword()">
+                    <span class="zx-dot violet" aria-hidden="true"></span>
+                    <i class="nav-ico ri-lock-password-line" aria-hidden="true"></i>
+                    <span class="link-name">Kredensial Akun</span>
+                </button>
+
+                <a href="/" class="sidebar-btn zx-dot-item" data-tip="Beranda Web">
+                    <span class="zx-dot sky" aria-hidden="true"></span>
+                    <i class="nav-ico ri-home-5-line" aria-hidden="true"></i>
+                    <span class="link-name">Beranda Web</span>
+                </a>
+            </div>
+
+            <div id="sidebarSearchEmpty" class="sidebar-search-empty">Menu tidak ditemukan.</div>
+        </nav>
+
+        <div class="sidebar-license-card">
+            <div class="sidebar-license-top">
+                <span id="roleUser" class="role-badge">MEMUAT ROLE...</span>
+                <button type="button" class="btn-photo-toggle" onclick="toggleProfileEditBox()" aria-expanded="false" id="btnPhotoToggle">
+                    <i class="ri-image-edit-line" aria-hidden="true"></i> Foto
+                </button>
+            </div>
+            <span id="expiryTimerSidebar" class="expiry-timer"></span>
+            <div class="profile-edit-box" id="profileEditBox">
+                <label for="inputProfileUrl" style="display:block;font-size:11px;color:var(--text-sub);margin-bottom:6px;">URL Foto Profil Baru</label>
+                <input type="text" id="inputProfileUrl" placeholder="https://..." autocomplete="off">
+                <button type="button" class="btn-action btn-success btn-small-submit" onclick="simpanFotoProfil()">Perbarui Profil</button>
+            </div>
+        </div>
+
+        <div class="sidebar-user-dock">
+            <div class="sidebar-user-meta">
+                <div class="sidebar-avatar-wrap">
+                    <img id="sidebarProfilePic" src="https://ui-avatars.com/api/?name=Admin&background=0284c7&color=fff" alt="Foto Profil" class="sidebar-profile-img" width="40" height="40">
+                    <span class="sidebar-online-dot" aria-hidden="true"></span>
+                </div>
+                <div class="sidebar-user-text" style="min-width:0;">
+                    <p class="sidebar-profile-name" id="sidebarName">Admin</p>
+                    <p class="sidebar-profile-sub">Sesi Control Center</p>
+                </div>
+            </div>
+            <button type="button" class="sidebar-btn-logout-icon" onclick="logout()" aria-label="Keluar sesi" title="Keluar Sesi">
+                <i class="ri-logout-box-r-line" aria-hidden="true"></i>
             </button>
         </div>
     </aside>
@@ -579,22 +800,107 @@
         function showAiAlert(pesan, judul = "PERINGATAN SISTEM") { document.getElementById('alertTitle').innerText = judul; document.getElementById('alertBody').innerHTML = pesan; document.getElementById('modalAlert').style.display = 'flex'; }
         function showAiSuccess(pesan, judul = "STATUS OK") { document.getElementById('aiSuccessTitle').innerText = judul; document.getElementById('successBody').innerHTML = pesan; document.getElementById('modalSuccess').style.display = 'flex'; }
         
-        function toggleSidebar() { 
+        if (localStorage.getItem('zx_sidebar_closed') === '1' && window.innerWidth > 768) {
+            const sbInit = document.getElementById('sidebarMenu');
+            if (sbInit) sbInit.classList.add('close');
+        }
+
+        function toggleSidebar() {
             const sidebar = document.getElementById('sidebarMenu');
             const overlay = document.getElementById('sidebarOverlay');
             if (window.innerWidth > 768) {
                 sidebar.classList.toggle('close');
+                localStorage.setItem('zx_sidebar_closed', sidebar.classList.contains('close') ? '1' : '0');
             } else {
-                sidebar.classList.toggle('active'); 
-                overlay.classList.toggle('active'); 
-                
-                if (sidebar.classList.contains('active')) {
-                    document.getElementById('mobileCloseBtn').style.display = 'flex';
-                } else {
-                    document.getElementById('mobileCloseBtn').style.display = 'none';
-                }
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+                const mobClose = document.getElementById('mobileCloseBtn');
+                if (mobClose) mobClose.style.display = sidebar.classList.contains('active') ? 'flex' : 'none';
             }
         }
+
+        function focusSidebarSearch() {
+            const sidebar = document.getElementById('sidebarMenu');
+            const input = document.getElementById('sidebarSearchInput');
+            if (window.innerWidth > 768 && sidebar.classList.contains('close')) {
+                sidebar.classList.remove('close');
+                localStorage.setItem('zx_sidebar_closed', '0');
+                setTimeout(() => { if (input) input.focus(); }, 180);
+            } else if (input) {
+                input.focus();
+            }
+        }
+
+        function filterSidebarMenu(raw) {
+            const q = String(raw || '').trim().toLowerCase();
+            const clearBtn = document.getElementById('sidebarSearchClear');
+            const emptyEl = document.getElementById('sidebarSearchEmpty');
+            const groupBody = document.getElementById('sidebarGroupMgmt');
+            const groupBtn = document.getElementById('btnGroupMgmtToggle');
+            if (clearBtn) clearBtn.classList.toggle('show', q.length > 0);
+            const btns = document.querySelectorAll('.sidebar-menu .sidebar-btn');
+            let visibleCount = 0;
+            btns.forEach((btn) => {
+                if (btn.dataset.roleHidden === '1') {
+                    btn.style.display = 'none';
+                    return;
+                }
+                const label = (btn.innerText || btn.dataset.tip || '').toLowerCase();
+                const match = !q || label.includes(q);
+                btn.style.display = match ? 'flex' : 'none';
+                if (match) visibleCount++;
+            });
+            if (q && groupBody && groupBody.classList.contains('collapsed')) {
+                groupBody.classList.remove('collapsed');
+                if (groupBtn) {
+                    groupBtn.classList.remove('collapsed');
+                    groupBtn.setAttribute('aria-expanded', 'true');
+                }
+            }
+            if (emptyEl) emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+
+        function clearSidebarSearch() {
+            const input = document.getElementById('sidebarSearchInput');
+            if (input) {
+                input.value = '';
+                filterSidebarMenu('');
+                input.focus();
+            }
+        }
+
+        function toggleSidebarGroup(groupId, btn) {
+            const box = document.getElementById(groupId);
+            if (!box || !btn) return;
+            const willCollapse = !box.classList.contains('collapsed');
+            box.classList.toggle('collapsed', willCollapse);
+            btn.classList.toggle('collapsed', willCollapse);
+            btn.setAttribute('aria-expanded', willCollapse ? 'false' : 'true');
+        }
+
+        function toggleProfileEditBox() {
+            const box = document.getElementById('profileEditBox');
+            const btn = document.getElementById('btnPhotoToggle');
+            if (!box) return;
+            const open = box.classList.toggle('open');
+            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) {
+                const inp = document.getElementById('inputProfileUrl');
+                if (inp) setTimeout(() => inp.focus(), 60);
+            }
+        }
+
+        function setSidebarActive(btnEl) {
+            document.querySelectorAll('.sidebar-menu .sidebar-btn').forEach((b) => b.classList.remove('is-active'));
+            if (btnEl) btnEl.classList.add('is-active');
+        }
+
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes((ev.target && ev.target.tagName) || '')) {
+                ev.preventDefault();
+                focusSidebarSearch();
+            }
+        });
 
         // Peta akses panel per role, selaras dengan PANEL_ACCESS di workers.js,
         // supaya kartu Tinjauan Infrastruktur tidak menampilkan panel yang
@@ -622,11 +928,28 @@
             if (el) el.style.display = 'flex';
         });
 
+        // Role-gate untuk menu sidebar agar sinkron dengan hak akses halaman.
+        const sideDeployEl = document.getElementById('navSideDeploy');
+        const sideAddSrvEl = document.getElementById('navSideAddServer');
+        const sideWebUsersEl = document.getElementById('sideNavWebUsers');
+        const sideExpiredEl = document.getElementById('sideNavExpired');
+        const btnKelolaEl = document.getElementById('btnKelolaToko');
+
+        [sideDeployEl, sideAddSrvEl, sideWebUsersEl, sideExpiredEl, btnKelolaEl].forEach((el) => {
+            if (el) el.dataset.roleHidden = '1';
+        });
+
         // Seksi menu deploy mengikuti panel yang boleh diakses role.
-        if (allowedPanels.includes('public')) document.getElementById('sectionPublic').style.display = 'block';
+        if (allowedPanels.includes('public')) {
+            document.getElementById('sectionPublic').style.display = 'block';
+            if (sideDeployEl) { sideDeployEl.dataset.roleHidden = '0'; sideDeployEl.style.display = 'flex'; }
+            if (sideAddSrvEl) { sideAddSrvEl.dataset.roleHidden = '0'; sideAddSrvEl.style.display = 'flex'; }
+        }
 
         if (canManageWeb) {
             document.getElementById('sectionWeb').style.display = 'block';
+            if (sideWebUsersEl) { sideWebUsersEl.dataset.roleHidden = '0'; sideWebUsersEl.style.display = 'flex'; }
+            if (sideExpiredEl) { sideExpiredEl.dataset.roleHidden = '0'; sideExpiredEl.style.display = 'flex'; }
             if (['pemilik', 'partner_public'].includes(role)) {
                 document.getElementById('boxTotalUserPanel').style.display = 'flex';
                 document.getElementById('boxOnlineUser').style.display = 'flex';
@@ -635,7 +958,7 @@
         if (role === 'pemilik') {
             document.getElementById('menuExpired').style.display = 'block';
             document.getElementById('boxPengumumanAdmin').style.display = 'block';
-            document.getElementById('btnKelolaToko').style.display = 'flex';
+            if (btnKelolaEl) { btnKelolaEl.dataset.roleHidden = '0'; btnKelolaEl.style.display = 'flex'; }
             document.getElementById('titleTotalUser').innerText = 'Total Entitas';
         } else if (role === 'partner_public') {
             document.getElementById('titleTotalUser').innerText = 'Jaringan Anda';
