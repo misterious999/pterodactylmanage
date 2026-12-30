@@ -329,8 +329,8 @@
         </div>
 
         <h1 class="brand-title">Zeroix<b>Dark</b></h1>
-        <div class="login-subtitle">Control Center</div>
-        <p class="login-desc">Autentikasi akun untuk mengelola panel Pterodactyl, server aktif, dan jaringan reseller.</p>
+        <div class="login-subtitle">Control Center (Reseller &amp; Admin)</div>
+        <p class="login-desc">Halaman ini khusus akun <b>Pengelola / Reseller / Partner</b> website. Jika Anda baru membeli Panel Server untuk bot, cek detail akun atau reset kata sandi lewat <a href="/store?portal=1" style="color:var(--accent);font-weight:700;">Cek Panel Saya</a>.</p>
 
         <div id="sessionRedirectBanner" class="session-banner" role="status">
             <span class="zx-orbital zx-orbital-sm" aria-hidden="true"><span class="zx-orbital-core"></span></span>
@@ -369,9 +369,11 @@
         </form>
 
         <div class="login-footer-info">
+            <div>Baru beli Panel Bot / butuh reset sandi panel? <a href="/store?portal=1">Buka Cek Panel Saya</a></div>
             <div>Belum punya panel atau akun reseller? <a href="/store">Beli via QRIS Otomatis</a></div>
             <div class="footer-sub-links">
                 <a href="/status">Status Node</a>
+                <a href="/inbox">Kotak Masukan</a>
                 <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a>
                 <a href="/privasi">Privasi</a>
             </div>
@@ -400,7 +402,7 @@
             <div class="system-modal-header" id="forgotModalTitle">Reset Kata Sandi</div>
             <div class="system-modal-body" id="forgotMsgText">Demi keamanan (hashing PBKDF2-SHA256 dan pencabutan sesi otomatis), reset kata sandi Control Center dilakukan melalui verifikasi Admin atau Partner pembuat akun Anda.</div>
             <div class="modal-btn-col">
-                <a id="btnWaLupaSandi" href="#" target="_blank" rel="noopener" class="btn-wa-reset">
+                <a id="btnWaLupaSandi" href="#" target="_blank" rel="noopener noreferrer" class="btn-wa-reset">
                     <i class="ri-whatsapp-line" aria-hidden="true" style="font-size:18px;"></i>
                     <span>Minta Reset ke Admin</span>
                 </a>

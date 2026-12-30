@@ -273,8 +273,8 @@
 
     <main class="wrap">
         <div class="header">
-            <h1>Status Node &amp; Gateway</h1>
-            <p>Telemetri RAM, CPU, disk, model prosesor, dan slot port kosong pada tiap server VPS Pterodactyl sebelum checkout.</p>
+            <h1>Status Server &amp; Kesiapan Order</h1>
+            <p>Selama status di bawah <b>Online</b> dan masih ada <b>Slot Tersedia</b>, pesanan panel Anda lewat QRIS langsung dibuat otomatis.</p>
         </div>
 
         <section class="summary-banner" aria-live="polite">
@@ -355,6 +355,7 @@
         <div class="links">
             <a href="/">Beranda</a>
             <a href="/store">Toko Layanan</a>
+            <a href="/inbox">Kotak Masukan</a>
             <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a>
             <a href="/privasi">Kebijakan Privasi</a>
             <a href="/login">Login Panel</a>
@@ -609,15 +610,15 @@
 
             if (allNodeOk) {
                 dot.className = 'status-marker ok';
-                sumTitle.textContent = 'Semua Sistem Berjalan Normal';
+                sumTitle.textContent = 'Server Siap Order: Semua Sistem Normal';
             } else if (apiOk) {
                 dot.className = 'status-marker';
-                sumTitle.textContent = `API Gateway Online (${onlineCount}/1 Node Aktif)`;
+                sumTitle.textContent = `Gateway Online (${onlineCount}/1 Server Utama Aktif)`;
             } else {
                 dot.className = 'status-marker err';
                 sumTitle.textContent = 'Sebagian Layanan Mengalami Gangguan';
             }
-            sumSub.textContent = `${onlineCount}/1 Node Online · ${totalServers} server · ${totalFreePorts} slot port kosong · Update ${new Date().toLocaleTimeString('id-ID')} WIB`;
+            sumSub.textContent = `Tersedia ${totalFreePorts} slot server baru · ${totalServers} server berjalan · Diperbarui ${new Date().toLocaleTimeString('id-ID')} WIB`;
             btn.disabled = false;
             btn.innerHTML = '<i class="ri-refresh-line" aria-hidden="true"></i> Muat Ulang';
         }

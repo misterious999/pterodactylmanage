@@ -346,6 +346,47 @@
         .flow-step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
         .flow-step p { color: var(--muted); font-size: .86rem; line-height: 1.55; }
 
+        /* Beginner Interactive Guide */
+        .wizard-shell {
+            background: var(--glossy-surface); border: 1px solid var(--line-strong);
+            border-radius: 14px; padding: 24px; box-shadow: var(--glossy-sheen);
+        }
+        .wizard-cols { display: grid; grid-template-columns: 1.05fr 1fr; gap: 22px; align-items: start; }
+        .wizard-step-lbl { font-size: .78rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; display: block; }
+        .wizard-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+        .wiz-opt {
+            min-height: 52px; padding: 11px 13px; border-radius: 10px; text-align: left;
+            background: #08101e; border: 1px solid var(--line); color: var(--ink);
+            font-family: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+            transition: border-color 150ms ease, background-color 150ms ease;
+        }
+        .wiz-opt:hover { border-color: var(--accent); background: var(--surface-2); }
+        .wiz-opt.active { border-color: var(--accent); background: rgba(37, 99, 235, 0.18); box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35); }
+        .wiz-opt strong { font-size: .88rem; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+        .wiz-opt small { font-size: .76rem; color: var(--muted); line-height: 1.35; }
+        .wiz-result-card {
+            background: #08101e; border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+        }
+        .wiz-res-badge {
+            align-self: flex-start; font-size: .72rem; font-weight: 700; padding: 4px 10px;
+            border-radius: 999px; background: rgba(56, 189, 248, 0.14); color: var(--accent-hi);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        .wiz-res-title { font-size: 1.25rem; font-weight: 800; color: var(--ink); }
+        .wiz-res-price { font-family: 'JetBrains Mono', monospace; font-size: 1.35rem; font-weight: 800; color: var(--accent-hi); }
+        .wiz-res-why { font-size: .88rem; color: var(--muted); line-height: 1.6; }
+        .glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+        .glossary-card {
+            background: var(--glossy-surface); border: 1px solid var(--line);
+            border-radius: 12px; padding: 18px;
+        }
+        .glossary-card h3 { font-size: .96rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+        .glossary-card h3 i { color: var(--accent); }
+        .glossary-card p { font-size: .86rem; color: var(--muted); line-height: 1.6; }
+        @media (max-width: 900px) { .wizard-cols { grid-template-columns: 1fr; } }
+        @media (max-width: 560px) { .wizard-opts, .glossary-grid { grid-template-columns: 1fr; } .wizard-shell { padding: 18px; } }
+
         /* Tech Stack Table Grid */
         .stack-grid {
             display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
@@ -573,10 +614,11 @@
         </div>
         <div class="nav-links" id="navLinks">
             <div class="nav-anchors">
-                <a class="nav-a" href="#metrics">Telemetri</a>
-                <a class="nav-a" href="#layanan">Layanan</a>
-                <a class="nav-a" href="#produk">Produk</a>
-                <a class="nav-a" href="/status">Status Node</a>
+                <a class="nav-a" href="#panduan-pemula">Pilih Paket</a>
+                <a class="nav-a" href="#produk">Harga</a>
+                <a class="nav-a" href="#cara-beli">Cara Beli</a>
+                <a class="nav-a" href="/status">Status Server</a>
+                <a class="nav-a" href="/inbox">Kotak Masukan</a>
             </div>
             <span class="nav-sep" aria-hidden="true"></span>
             <div class="nav-actions">
@@ -593,31 +635,31 @@
     <div class="wrap">
         <header class="hero">
             <div>
-                <span class="hero-pill"><span class="hero-pill-dot" aria-hidden="true"></span> Aktivasi QRIS Otomatis · 24/7 Edge Provisioning</span>
-                <h1>Panel Server <span class="hl-accent">Aktif Otomatis</span> Setelah QRIS Lunas.</h1>
-                <p class="lead">Panel Pterodactyl Server Publik untuk <span class="mono" style="color:var(--accent-hi);font-weight:600;">Bot WhatsApp, Telegram, Discord, &amp; Web API</span>. Pembayaran lewat QRIS diproses langsung oleh sistem sehingga akun dan server dibuat tanpa antre konfirmasi manual.</p>
+                <span class="hero-pill"><span class="hero-pill-dot" aria-hidden="true"></span> Pembayaran QRIS Otomatis · Langsung Aktif 24 Jam</span>
+                <h1>Jalankan Bot &amp; Server <span class="hl-accent">24 Jam Online</span> Tanpa Ribet.</h1>
+                <p class="lead">Cocok untuk pemula maupun reseller: pilih paket sesuai kebutuhan bot WhatsApp, Telegram, atau proyek Anda, scan QRIS dari aplikasi pembayaran apa saja, dan akun panel langsung aktif di layar tanpa menunggu konfirmasi manual.</p>
                 <div class="ctas">
-                    <a class="btn p" href="/store"><i class="ri-shopping-bag-3-line" aria-hidden="true"></i> Beli Panel di Toko</a>
-                    <a class="btn" href="/status"><i class="ri-pulse-line" aria-hidden="true"></i> Cek Status Node</a>
-                    <a class="btn wa-toggle" id="waBtn" href="#" rel="noopener"><i class="ri-whatsapp-line" aria-hidden="true"></i> Tanya via WhatsApp</a>
-                    <a class="btn" href="/dashboard"><i class="ri-login-box-line" aria-hidden="true"></i> Control Center</a>
+                    <a class="btn p" href="/store"><i class="ri-shopping-bag-3-line" aria-hidden="true"></i> Lihat Paket &amp; Harga</a>
+                    <a class="btn" href="#panduan-pemula"><i class="ri-compass-3-line" aria-hidden="true"></i> Bantu Pilih Paket</a>
+                    <a class="btn" href="/store?portal=1"><i class="ri-user-settings-line" aria-hidden="true"></i> Cek Panel Saya</a>
+                    <a class="btn wa-toggle" id="waBtn" href="#" rel="noopener noreferrer"><i class="ri-whatsapp-line" aria-hidden="true"></i> Tanya Admin</a>
                 </div>
                 <div class="spec-strip">
-                    <span><i class="ri-qr-code-line" aria-hidden="true"></i> Pembayaran QRIS Semua Bank &amp; E-Wallet</span>
-                    <span><i class="ri-lock-password-line" aria-hidden="true"></i> Hashing PBKDF2-SHA256</span>
-                    <span><i class="ri-calendar-check-line" aria-hidden="true"></i> Masa Aktif 30 Hari</span>
+                    <span><i class="ri-qr-code-line" aria-hidden="true"></i> QRIS Semua Bank &amp; E-Wallet</span>
+                    <span><i class="ri-smartphone-line" aria-hidden="true"></i> Bot Tetap Jalan Walau HP Mati</span>
+                    <span><i class="ri-shield-check-line" aria-hidden="true"></i> Akun &amp; Sandi Terenkripsi</span>
                 </div>
             </div>
 
-            <aside class="cluster-panel" aria-label="Ringkasan Status Node Langsung">
+            <aside class="cluster-panel" aria-label="Ringkasan Status Server Saat Ini">
                 <div class="cp-head">
-                    <h2>Status Cluster Saat Ini</h2>
-                    <a class="cp-link" href="/status">Detail lengkap</a>
+                    <h2>Kesiapan Server Sekarang</h2>
+                    <a class="cp-link" href="/status">Lihat detail</a>
                 </div>
                 <div class="cp-list" id="heroClusterList">
                     <div class="cp-row" aria-hidden="true">
                         <div style="flex:1;min-width:0;">
-                            <div class="cp-name">Panel Public (DE)</div>
+                            <div class="cp-name">Server Utama (Public DE)</div>
                             <span class="zx-skel zx-skel-line" style="width:74%;margin-top:6px;"></span>
                         </div>
                         <span class="cp-badge zx-badge-checking"><span class="zx-wave-dots"><i></i><i></i><i></i></span></span>
@@ -626,56 +668,128 @@
             </aside>
         </header>
 
+        <section id="panduan-pemula">
+            <h2 class="h2">Baru Pertama Kali? Pilih Paket dalam 10 Detik</h2>
+            <p class="sub">Jawab 2 pertanyaan sederhana di bawah ini agar sistem mencocokkan paket yang pas dan tidak kemahalan.</p>
+            <div class="wizard-shell">
+                <div class="wizard-cols">
+                    <div>
+                        <span class="wizard-step-lbl">1. Mau dipakai untuk apa?</span>
+                        <div class="wizard-opts" id="wizGoalOpts">
+                            <button type="button" class="wiz-opt active" data-goal="wa" onclick="setWizGoal('wa', this)">
+                                <strong><i class="ri-whatsapp-line" aria-hidden="true"></i> Bot WhatsApp</strong>
+                                <small>Stiker, auto-reply, store WA, atau Baileys</small>
+                            </button>
+                            <button type="button" class="wiz-opt" data-goal="tg" onclick="setWizGoal('tg', this)">
+                                <strong><i class="ri-telegram-line" aria-hidden="true"></i> Bot Telegram / Discord</strong>
+                                <small>Bot grup, notif otomatis, atau script ringan</small>
+                            </button>
+                            <button type="button" class="wiz-opt" data-goal="heavy" onclick="setWizGoal('heavy', this)">
+                                <strong><i class="ri-cpu-line" aria-hidden="true"></i> Multi-Bot / Script Berat</strong>
+                                <small>Banyak bot sekaligus atau script NodeJS/Python berat</small>
+                            </button>
+                            <button type="button" class="wiz-opt" data-goal="reseller" onclick="setWizGoal('reseller', this)">
+                                <strong><i class="ri-store-2-line" aria-hidden="true"></i> Mau Jualan Panel</strong>
+                                <small>Dapat akses membuat akun panel untuk pembeli Anda</small>
+                            </button>
+                        </div>
+
+                        <span class="wizard-step-lbl">2. Seberapa ramai penggunaannya?</span>
+                        <div class="wizard-opts" id="wizScaleOpts" style="margin-bottom: 0;">
+                            <button type="button" class="wiz-opt active" data-scale="light" onclick="setWizScale('light', this)">
+                                <strong>Baru Coba / Ringan</strong>
+                                <small>1 script atau pemakaian pribadi / beberapa grup</small>
+                            </button>
+                            <button type="button" class="wiz-opt" data-scale="busy" onclick="setWizScale('busy', this)">
+                                <strong>Aktif Ramai / Jualan</strong>
+                                <small>Banyak grup aktif atau perlu cadangan memori lega</small>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="wiz-result-card" id="wizResultCard" aria-live="polite">
+                        <span class="wiz-res-badge" id="wizResTag">Rekomendasi Pemula</span>
+                        <div class="wiz-res-title" id="wizResTitle">Menghubungkan ke katalog...</div>
+                        <div class="wiz-res-price" id="wizResPrice">-</div>
+                        <p class="wiz-res-why" id="wizResWhy">Memeriksa paket aktif terbaik dari toko agar sesuai kebutuhan Anda.</p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+                            <a id="wizBuyLink" href="/store" class="btn p" style="flex:1 1 180px;"><i class="ri-shopping-bag-3-line" aria-hidden="true"></i> Pesan Paket Ini</a>
+                            <a href="/store" class="btn" style="flex:1 1 140px;">Lihat Semua Harga</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section id="metrics">
-            <h2 class="h2">Telemetri Terverifikasi</h2>
-            <p class="sub">Data diambil langsung dari API Gateway, endpoint node Pterodactyl, dan database toko tanpa angka buatan.</p>
+            <h2 class="h2">Ringkasan Data Langsung</h2>
+            <p class="sub">Angka asli yang ditarik langsung dari server dan database toko saat Anda membuka halaman ini.</p>
             <div class="cards">
                 <div class="card">
-                    <span class="k">Kesiapan Cluster Node</span>
+                    <span class="k">Kesiapan Server Publik</span>
                     <div class="v" id="statNodesOnline"><span class="zx-skel zx-skel-num" aria-label="Memuat"></span></div>
-                    <div class="note" id="statPortsNote">Memeriksa slot port dan kapasitas VPS dari /status/nodes...</div>
+                    <div class="note" id="statPortsNote">Memeriksa slot kosong dan status mesin server...</div>
                 </div>
                 <div class="card">
-                    <span class="k">Katalog Layanan Aktif</span>
+                    <span class="k">Paket Tersedia di Toko</span>
                     <div class="v" id="statCatalogCount"><span class="zx-skel zx-skel-num" aria-label="Memuat"></span></div>
-                    <div class="note">Jumlah paket panel dan role aktif yang dapat langsung dipesan di halaman Toko.</div>
+                    <div class="note">Pilihan paket panel dan akses reseller yang siap langsung dibeli lewat QRIS.</div>
                 </div>
                 <div class="card">
                     <span class="k">Aktivitas Toko Tercatat</span>
                     <div class="v" id="statViews"><span class="zx-skel zx-skel-num" aria-label="Memuat"></span></div>
-                    <div class="note">Tercatat di database toko · Apresiasi pengguna: <strong id="statLikes">-</strong></div>
+                    <div class="note">Kunjungan tercatat di toko · Tanda suka: <strong id="statLikes">-</strong></div>
                 </div>
             </div>
         </section>
 
         <section id="layanan">
-            <h2 class="h2">Infrastruktur Panel Publik</h2>
-            <p class="sub">Fokus pada satu node server publik berperforma tinggi untuk stabilitas bot dan proyek online Anda.</p>
+            <h2 class="h2">Kamus Pemula &amp; Spesifikasi</h2>
+            <p class="sub">Penjelasan singkat istilah teknis dengan bahasa sehari-hari supaya Anda tidak salah pilih paket.</p>
             <div class="services-split">
                 <article class="service-card primary-tier">
                     <div>
-                        <span class="service-tag">Node Germany · Server Publik</span>
-                        <h3>Panel Pterodactyl Publik</h3>
-                        <p>Berjalan di node Germany bertenaga AMD EPYC yang siap menangani bot WhatsApp, Telegram, Discord, maupun Web API secara 24 jam penuh setelah QRIS lunas.</p>
+                        <span class="service-tag">Node Germany · AMD EPYC</span>
+                        <h3>Apa itu Panel Server?</h3>
+                        <p>Anggap saja panel ini seperti "komputer online 24 jam" di internet. Anda tinggal mengunggah file bot WhatsApp/Telegram atau script Python/NodeJS ke panel, lalu klik tombol Start. Walau HP atau laptop Anda dimatikan, bot tetap berjalan.</p>
                     </div>
                     <ul class="service-bullets">
-                        <li><i class="ri-check-line" aria-hidden="true"></i> Aktivasi instan &amp; alokasi port otomatis via Worker</li>
-                        <li><i class="ri-check-line" aria-hidden="true"></i> Masa aktif 30 hari dengan masa tenggang 3 hari</li>
-                        <li><i class="ri-check-line" aria-hidden="true"></i> Pantau beban RAM, CPU, dan Disk live di halaman Status</li>
+                        <li><i class="ri-check-line" aria-hidden="true"></i> Aktif otomatis hitungan detik setelah QRIS terbayar</li>
+                        <li><i class="ri-check-line" aria-hidden="true"></i> Masa aktif 30 hari dengan pengingat &amp; tenggang 3 hari</li>
+                        <li><i class="ri-check-line" aria-hidden="true"></i> Bisa upgrade RAM kapan saja tanpa memindahkan file</li>
                     </ul>
                 </article>
                 <div class="service-stack">
                     <article class="service-card">
-                        <span class="service-tag">Node DE · High Performance</span>
-                        <h3>Spesifikasi Hardware Terukur</h3>
-                        <p>Dirancang agar proses deployment berjalan konsisten tanpa kehabisan resource mendadak saat traffic bot meningkat.</p>
+                        <span class="service-tag">Kapasitas Mesin</span>
+                        <h3>Hardware Server Utama</h3>
+                        <p>Menggunakan prosesor AMD EPYC dengan total 26 GB RAM dan 200 GB NVMe Disk yang dibagi terukur agar bot tetap stabil.</p>
                         <div class="spec-chip-inline"><i class="ri-cpu-line" aria-hidden="true"></i> Public DE: AMD EPYC · 26 GB RAM · 6 CPU · 200 GB Disk</div>
                     </article>
                     <article class="service-card">
-                        <span class="service-tag">Multi-Tenant Control Center</span>
-                        <h3>Akun Reseller &amp; Partner Publik</h3>
-                        <p>Role reseller_public dan partner_public langsung aktif setelah transaksi QRIS selesai untuk membuat serta mengelola akun panel pelanggan.</p>
+                        <span class="service-tag">Peluang Usaha</span>
+                        <h3>Akun Reseller &amp; Partner</h3>
+                        <p>Ingin menjual panel ke teman atau pelanggan? Paket Reseller Public dan Partner Public memberi akses ke Control Center untuk mencetak akun panel sendiri.</p>
                     </article>
+                </div>
+            </div>
+
+            <div class="glossary-grid">
+                <div class="glossary-card">
+                    <h3><i class="ri-database-2-line" aria-hidden="true"></i> RAM (Ruang Gerak Program)</h3>
+                    <p>Menentukan seberapa banyak data yang bisa dijalankan bersamaan. Bot ringan cukup 1 GB hingga 2 GB, sedangkan bot ramai fitur atau banyak grup lebih nyaman memakai 4 GB ke atas.</p>
+                </div>
+                <div class="glossary-card">
+                    <h3><i class="ri-speed-up-line" aria-hidden="true"></i> CPU (Kecepatan Proses)</h3>
+                    <p>Mengatur seberapa cepat bot merespons perintah. Paket 100% sampai 200% menjaga respon tetap lancar saat banyak pesan masuk serentak.</p>
+                </div>
+                <div class="glossary-card">
+                    <h3><i class="ri-hard-drive-2-line" aria-hidden="true"></i> Disk (Penyimpanan File)</h3>
+                    <p>Tempat menyimpan file script, gambar, serta sesi login bot (seperti folder auth WhatsApp) agar tidak hilang saat server di-restart.</p>
+                </div>
+                <div class="glossary-card">
+                    <h3><i class="ri-qr-code-line" aria-hidden="true"></i> QRIS &amp; Portal Mandiri</h3>
+                    <p>Cukup scan 1 kode QR lewat GoPay, DANA, OVO, ShopeePay, atau mobile banking. Data login bisa dicek ulang atau di-reset kapan saja di menu <b>Cek Panel Saya</b>.</p>
                 </div>
             </div>
         </section>
@@ -721,15 +835,15 @@
         </section>
 
         <section id="stack">
-            <h2 class="h2">Arsitektur &amp; Komponen Sistem</h2>
-            <p class="sub">Komponen utama yang menjalankan katalog toko, otorisasi Control Center, dan provisioning panel.</p>
+            <h2 class="h2">Perlindungan Akun &amp; Pembayaran</h2>
+            <p class="sub">Langkah keamanan nyata yang diterapkan pada website dan gateway transaksi.</p>
             <div class="stack-grid">
-                <div class="stack-item"><i class="ri-terminal-box-line" aria-hidden="true"></i> <span>Pterodactyl Wings &amp; Application API</span></div>
-                <div class="stack-item"><i class="ri-cloud-line" aria-hidden="true"></i> <span>Cloudflare Edge Workers Gateway</span></div>
-                <div class="stack-item"><i class="ri-database-2-line" aria-hidden="true"></i> <span>Firebase Realtime Database (Locked Rules)</span></div>
-                <div class="stack-item"><i class="ri-lock-password-line" aria-hidden="true"></i> <span>Hashing PBKDF2-SHA256 &amp; Token HMAC</span></div>
-                <div class="stack-item"><i class="ri-qr-code-line" aria-hidden="true"></i> <span>Dynamic QRIS Payment Gateway</span></div>
-                <div class="stack-item"><i class="ri-time-line" aria-hidden="true"></i> <span>Auto-Sweeper Masa Tenggang 3 Hari</span></div>
+                <div class="stack-item"><i class="ri-lock-password-line" aria-hidden="true"></i> <span>Sandi di-hash PBKDF2-SHA256 &amp; salt unik</span></div>
+                <div class="stack-item"><i class="ri-shield-keyhole-line" aria-hidden="true"></i> <span>Token sesi bertanda tangan HMAC-SHA256</span></div>
+                <div class="stack-item"><i class="ri-database-2-line" aria-hidden="true"></i> <span>Database terkunci di balik Cloudflare Worker</span></div>
+                <div class="stack-item"><i class="ri-qr-code-line" aria-hidden="true"></i> <span>Tagihan QRIS diverifikasi server sebelum aktif</span></div>
+                <div class="stack-item"><i class="ri-speed-up-line" aria-hidden="true"></i> <span>Pembatasan percobaan berulang anti brute-force</span></div>
+                <div class="stack-item"><i class="ri-time-line" aria-hidden="true"></i> <span>Masa tenggang 3 hari sebelum penghapusan otomatis</span></div>
             </div>
         </section>
 
@@ -768,7 +882,7 @@
                 </div>
                 <div class="ctas" style="margin-top:0;">
                     <a class="btn p" href="/store"><i class="ri-shopping-bag-3-line" aria-hidden="true"></i> Buka Katalog Toko</a>
-                    <a class="btn wa-toggle" id="waBtn2" href="#" rel="noopener"><i class="ri-whatsapp-line" aria-hidden="true"></i> Chat Admin WhatsApp</a>
+                    <a class="btn wa-toggle" id="waBtn2" href="#" rel="noopener noreferrer"><i class="ri-whatsapp-line" aria-hidden="true"></i> Chat Admin WhatsApp</a>
                 </div>
             </div>
         </section>
@@ -793,8 +907,9 @@
             <h4>Navigasi</h4>
             <a class="fk" href="/store">Toko Layanan</a>
             <a class="fk" href="/status">Status Infrastruktur</a>
+            <a class="fk" href="/inbox">Kotak Masukan</a>
             <a class="fk" href="/login">Masuk Control Center</a>
-            <a class="fk" href="#layanan">Layanan Server</a>
+            <a class="fk" href="#panduan-pemula">Pilih Paket Pemula</a>
             <a class="fk" href="#faq">FAQ</a>
         </div>
         <div>
@@ -848,7 +963,80 @@
         return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    // Live Products (Maksimal 6 di beranda)
+    // Live Products (Maksimal 6 di beranda + Pemilih Paket Pemula)
+    let homeCatalogItems = [];
+    let wizGoal = 'wa';
+    let wizScale = 'light';
+
+    function renderBeginnerWizard() {
+        const tagEl = document.getElementById('wizResTag');
+        const titleEl = document.getElementById('wizResTitle');
+        const priceEl = document.getElementById('wizResPrice');
+        const whyEl = document.getElementById('wizResWhy');
+        const linkEl = document.getElementById('wizBuyLink');
+        if (!titleEl || !priceEl || !whyEl || !linkEl) return;
+
+        const filtered = homeCatalogItems.filter((p) => !GlobalConfig.isDeprecatedPanelProduct(p));
+        if (!filtered.length) {
+            titleEl.textContent = 'Lihat Daftar Paket di Toko';
+            priceEl.textContent = 'Mulai dari paket hemat';
+            whyEl.textContent = 'Buka halaman Toko untuk melihat semua pilihan RAM, harga terbaru, dan ketersediaan slot server.';
+            linkEl.href = '/store';
+            return;
+        }
+
+        const isRole = (p) => GlobalConfig.isRolePanelProduct(p);
+        const parseSpec = (p) => GlobalConfig.jenisProduk(p);
+        let picked = null;
+        let reason = '';
+
+        if (wizGoal === 'reseller') {
+            const roles = filtered.filter((p) => isRole(p)).sort((a, b) => a.harga - b.harga);
+            picked = wizScale === 'busy' && roles.length > 1 ? roles[roles.length - 1] : roles[0];
+            if (picked) {
+                reason = wizScale === 'busy'
+                    ? 'Cocok jika Anda ingin mengelola banyak pelanggan sekaligus membuat akun reseller bawahan di Control Center.'
+                    : 'Pilihan hemat untuk mulai berjualan panel server kepada pelanggan dengan aktivasi akun website 30 hari.';
+            }
+        } else {
+            const targetRamMb = wizGoal === 'tg'
+                ? (wizScale === 'busy' ? 3072 : 1024)
+                : (wizGoal === 'heavy' ? (wizScale === 'busy' ? 8192 : 6144) : (wizScale === 'busy' ? 4096 : 2048));
+            const panels = filtered
+                .map((p) => ({ p, sp: parseSpec(p) }))
+                .filter(({ sp }) => sp && sp.type === 'panel')
+                .map(({ p, sp }) => ({ p, ram: parseInt(sp.ram, 10) || 0 }));
+            const finite = panels.filter((x) => x.ram > 0).sort((a, b) => a.ram - b.ram);
+            const match = finite.find((x) => x.ram >= targetRamMb) || finite[finite.length - 1] || panels[0];
+            if (match) {
+                picked = match.p;
+                const gbLabel = match.ram > 0 ? Math.round(match.ram / 1024) + ' GB RAM' : 'kapasitas lega';
+                const goalText = wizGoal === 'tg' ? 'Bot Telegram / Discord' : (wizGoal === 'heavy' ? 'Multi-Bot atau Script Berat' : 'Bot WhatsApp');
+                reason = `Paket ${gbLabel} ini pas untuk menjalankan ${goalText} pada skala ${wizScale === 'busy' ? 'ramai aktif' : 'pemula / ringan'} supaya tetap stabil 24 jam.`;
+            }
+        }
+
+        if (!picked) picked = filtered[0];
+        if (tagEl) tagEl.textContent = wizGoal === 'reseller' ? 'Rekomendasi Usaha Reseller' : 'Cocok Untuk Anda';
+        titleEl.textContent = picked.nama;
+        priceEl.textContent = rupiah(picked.harga) + ' / 30 hari';
+        whyEl.textContent = reason || (picked.deskripsi || 'Paket siap pakai dengan aktivasi otomatis setelah pembayaran QRIS.');
+        linkEl.href = '/store?product=' + encodeURIComponent(picked.id);
+    }
+
+    window.setWizGoal = function (goal, btn) {
+        wizGoal = goal;
+        document.querySelectorAll('#wizGoalOpts .wiz-opt').forEach((el) => el.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        renderBeginnerWizard();
+    };
+    window.setWizScale = function (scale, btn) {
+        wizScale = scale;
+        document.querySelectorAll('#wizScaleOpts .wiz-opt').forEach((el) => el.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        renderBeginnerWizard();
+    };
+
     const grid = document.getElementById('prodGrid');
     const statCatalogEl = document.getElementById('statCatalogCount');
     getJson('store_products').then((data) => {
@@ -856,6 +1044,7 @@
         if (!data || typeof data !== 'object') {
             if (statCatalogEl) statCatalogEl.textContent = 'Offline';
             grid.innerHTML = '<div class="prod-state">Katalog sementara tidak dapat dimuat. <a href="/store" style="color:var(--accent);font-weight:600;">Buka halaman Toko</a> untuk mencoba ulang.</div>';
+            renderBeginnerWizard();
             return;
         }
         const allValid = Object.keys(data).map((k) => {
@@ -865,9 +1054,13 @@
                 nama: String(p.nama || ''),
                 harga: Number(p.harga || 0),
                 kategori: String(p.kategori || ''),
-                deskripsi: String(p.deskripsi || '')
+                deskripsi: String(p.deskripsi || ''),
+                panel: p.panel || null
             };
-        }).filter((p) => p.nama && p.harga > 0).sort((a, b) => a.harga - b.harga);
+        }).filter((p) => p.nama && p.harga > 0 && !(typeof GlobalConfig !== 'undefined' && GlobalConfig.isDeprecatedPanelProduct(p))).sort((a, b) => a.harga - b.harga);
+
+        homeCatalogItems = allValid;
+        renderBeginnerWizard();
 
         if (statCatalogEl) statCatalogEl.textContent = allValid.length + ' paket';
 
@@ -943,7 +1136,7 @@
             if (!el) return;
             el.href = href;
             el.target = '_blank';
-            el.rel = 'noopener';
+            el.rel = 'noopener noreferrer';
             el.classList.add('wa-on');
         });
     }

@@ -902,8 +902,8 @@
     <main>
         <div class="hero">
             <div class="hero-copy">
-                <h1>Layanan Server &amp; Panel <span class="hl-accent">Pterodactyl</span></h1>
-                <p>Pilih paket Panel Pterodactyl Server Publik atau akun reseller. Pantau langsung kapasitas RAM, CPU, dan slot port kosong sebelum checkout via QRIS.</p>
+                <h1>Belanja Server &amp; Panel <span class="hl-accent">Pterodactyl</span></h1>
+                <p>Cara pesan singkat: pilih paket, isi username serta nomor WhatsApp, scan QRIS, lalu akun dan server langsung aktif otomatis. Belum pernah beli? Gunakan tombol <b>Bantu Pilih Paket</b> di bawah.</p>
             </div>
             <div class="hero-stats">
                 <div class="stat-badge views">
@@ -983,10 +983,10 @@
                 <option value="price-desc">Harga: Termahal</option>
             </select>
             <button type="button" class="btn-renew-quick btn-advisor-quick" onclick="bukaModalAdvisor()">
-                <i class="ri-compass-3-line" aria-hidden="true"></i> Saran Paket
+                <i class="ri-compass-3-line" aria-hidden="true"></i> Bantu Pilih Paket
             </button>
             <button type="button" class="btn-renew-quick btn-portal-quick" onclick="bukaModalPortal()">
-                <i class="ri-user-settings-line" aria-hidden="true"></i> Panel Saya
+                <i class="ri-user-settings-line" aria-hidden="true"></i> Cek Panel Saya
             </button>
             <button type="button" class="btn-renew-quick btn-upgrade-quick" onclick="bukaModalUpgrade()">
                 <i class="ri-arrow-up-double-line" aria-hidden="true"></i> Upgrade RAM
@@ -1225,7 +1225,7 @@
                 </div>
 
                 <div class="pay-actions" style="margin-top:12px;">
-                    <a id="portalOpenPanelLink" href="#" target="_blank" rel="noopener" class="btn-hist-action btn-hist-sec" style="justify-content:center; text-decoration:none;">
+                    <a id="portalOpenPanelLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-hist-action btn-hist-sec" style="justify-content:center; text-decoration:none;">
                         <i class="ri-external-link-line"></i> Buka Halaman Login Panel
                     </a>
                     <button type="button" onclick="resetFormPortal()">Ganti Akun Lain</button>
@@ -1249,19 +1249,19 @@
                     <input type="text" id="pfLockedSpec" readonly disabled>
                     <small class="pay-lock-hint"><i class="ri-lock-2-line" aria-hidden="true"></i> Ditentukan langsung oleh sistem sesuai paket yang Anda beli.</small>
                 </label>
-                <label><span id="pfUsernameLabel">Username</span><input type="text" id="pfUsername" placeholder="huruf kecil tanpa spasi" autocomplete="off" autocapitalize="off" maxlength="30"></label>
-                <label><span id="pfPasswordLabel">Password</span>
+                <label><span id="pfUsernameLabel">Username Akun Baru</span><input type="text" id="pfUsername" placeholder="contoh: budibot1 (huruf kecil, tanpa spasi)" autocomplete="off" autocapitalize="off" maxlength="30"><small style="display:block;margin-top:4px;font-size:11px;color:var(--muted);">Dipakai saat login ke panel. Minimal 3 karakter huruf kecil atau angka.</small></label>
+                <label><span id="pfPasswordLabel">Password Akun Baru</span>
                     <div class="pw-field-wrap">
-                        <input type="password" id="pfPassword" placeholder="minimal 8 karakter" autocomplete="new-password" maxlength="72">
+                        <input type="password" id="pfPassword" placeholder="minimal 8 karakter (contoh: BudiBot2026)" autocomplete="new-password" maxlength="72">
                         <button type="button" class="pw-toggle-btn" id="pfPassToggle" onclick="toggleCheckoutPass()" aria-label="Tampilkan atau sembunyikan password"><i class="ri-eye-line" aria-hidden="true"></i></button>
                     </div>
                 </label>
-                <label id="pfServerRow">Nama Server<input type="text" id="pfServer" placeholder="Contoh: Bot WhatsApp" autocomplete="off" maxlength="50"></label>
-                <label>Nomor WhatsApp<input type="tel" id="pfPhone" placeholder="08xxxxxxxxxx" inputmode="numeric" autocomplete="tel" maxlength="16"></label>
-                <label id="pfEggRow">Lingkungan Server
+                <label id="pfServerRow">Nama Server<input type="text" id="pfServer" placeholder="Contoh: Bot WhatsApp Saya" autocomplete="off" maxlength="50"></label>
+                <label>Nomor WhatsApp Aktif<input type="tel" id="pfPhone" placeholder="08xxxxxxxxxx" inputmode="numeric" autocomplete="tel" maxlength="16"><small style="display:block;margin-top:4px;font-size:11px;color:var(--muted);">Untuk menerima pengingat perpanjangan &amp; melacak pesanan jika berganti perangkat.</small></label>
+                <label id="pfEggRow">Bahasa / Tipe Bot (Egg Server)
                     <select id="pfEgg">
-                        <option value="15">NodeJS (Bot / Server)</option>
-                        <option value="18">Python (Bot / Server)</option>
+                        <option value="15">NodeJS (Cocok untuk Bot WA Baileys &amp; JS)</option>
+                        <option value="18">Python (Cocok untuk Script / Bot Python)</option>
                     </select>
                 </label>
                 <div class="voucher-box" id="pfVoucherWrap">
@@ -1474,7 +1474,8 @@
                 <a href="/" style="color:var(--ink);">Beranda</a>
                 <a href="/status" style="color:var(--ink);">Status Node</a>
                 <a href="#" onclick="event.preventDefault(); bukaModalSupport();" style="color:var(--ink);">Pusat Bantuan</a>
-                <a id="footerBotLink" href="#" target="_blank" rel="noopener" hidden style="color:var(--a1);">Bot Telegram</a>
+                <a id="footerBotLink" href="#" target="_blank" rel="noopener noreferrer" hidden style="color:var(--a1);">Bot Telegram</a>
+                <a href="/inbox" style="color:var(--ink);">Kotak Masukan</a>
                 <a href="/syarat-ketentuan" style="color:var(--ink);">Syarat &amp; Ketentuan</a>
                 <a href="/privasi" style="color:var(--ink);">Kebijakan Privasi</a>
                 <a href="/login" style="color:var(--a1);">Login Control Center</a>
@@ -1682,9 +1683,9 @@
                     cpuStr = ` · CPU ${info.cpuAllocatedPercent}%`;
                 }
                 if (free <= 0) {
-                    return `<span class="node-pill is-full"><i class="ri-error-warning-line"></i> ${label}: Slot Penuh${ramStr}${cpuStr}</span>`;
+                    return `<span class="node-pill is-full"><i class="ri-error-warning-line"></i> ${label}: Slot Baru Penuh${ramStr}${cpuStr}</span>`;
                 }
-                return `<span class="node-pill is-ok"><i class="ri-checkbox-circle-line"></i> ${label}: ${free} slot${ramStr}${cpuStr}</span>`;
+                return `<span class="node-pill is-ok"><i class="ri-checkbox-circle-line"></i> ${label}: Siap Order · ${free} slot tersisa${ramStr}${cpuStr}</span>`;
             }).join('');
         }
 

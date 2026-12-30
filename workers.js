@@ -34,10 +34,17 @@ function corsHeaders(origin) {
     };
 }
 
+const SEC_HEADERS = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Cache-Control': 'no-store',
+};
+
 function reply(body, status, headers) {
     return new Response(typeof body === 'string' ? JSON.stringify({ error: body }) : body, {
         status,
-        headers: { 'Content-Type': 'application/json', ...headers },
+        headers: { 'Content-Type': 'application/json', ...SEC_HEADERS, ...headers },
     });
 }
 
@@ -64,6 +71,8 @@ const PBKDF2_ITERATIONS = 100000;
 const PUBLIC_READ_NODES = new Set(['store_products', 'store_settings', 'store_stats', 'suggestion_box']);
 const MANAGER_CREATE_ROLES = new Set(['pemilik', 'partner_public']);
 const SELF_ROW_FIELDS = new Set(['isOnline', 'lastLoginAt', 'lastActive', 'updatedAt', 'usernameLower', 'profilePic', 'telegramId', 'telegramUsername', 'telegramLinkedAt']);
+const PROTECTED_USER_FIELDS = new Set(['warningCount', 'totalWarnings', 'penaltyCount', 'lastWarningAt', 'lastWarningReason']);
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const PTERO_BOOKKEEPING_NODES = new Set(['ptero_users_expired', 'ptero_servers_expired', 'ptero_sweeper_state']);
 const FIREBASE_URL = 'https://cobaaja-ac5d0-default-rtdb.firebaseio.com';
 
@@ -146,7 +155,7 @@ async function decryptPendingInput(env, token) {
 async function verifySession(env, request) {
     const m = (request.headers.get('Authorization') || '').match(/^Bearer v1\.([A-Za-z0-9_-]+)\.([0-9a-f]{64})$/);
     if (!m) return null;
-    if (await hmacHex(env, m[1]) !== m[2]) return null;
+    if (!constantTimeEqualHex(await hmacHex(env, m[1]), m[2])) return null;
     try {
         const sess = JSON.parse(new TextDecoder().decode(fromB64url(m[1])));
         return (sess && sess.e > Date.now() && sess.uid && sess.r) ? sess : null;
@@ -210,12 +219,32 @@ function tooManyFails(ip) {
 const noteFail = (ip) => loginFails.set(ip, [...(loginFails.get(ip) || []).filter((t) => Date.now() - t < 600000), Date.now()]);
 const clearFails = (ip) => loginFails.delete(ip);
 
+const rateBuckets = new Map();
+
+function checkRateLimit(bucket, ip, maxHits = 20, windowMs = 600000) {
+    const now = Date.now();
+    const key = `${bucket}:${ip || 'anon'}`;
+    const list = (rateBuckets.get(key) || []).filter((t) => now - t < windowMs);
+    if (list.length >= maxHits) {
+        rateBuckets.set(key, list);
+        return false;
+    }
+    list.push(now);
+    rateBuckets.set(key, list);
+    if (rateBuckets.size > 500) {
+        for (const [k, arr] of rateBuckets.entries()) {
+            if (!arr.length || now - arr[arr.length - 1] >= windowMs) rateBuckets.delete(k);
+        }
+    }
+    return true;
+}
+
 // ---------- Utilisasi data ----------
 
 function validRel(rel) {
     rel = String(rel || '');
     if (rel.length === 0 || rel.length > 512) return false;
-    return rel.split('/').every((s) => /^[^.$#\[\]/"\s\x00]+$/.test(s) && s !== '.' && s !== '..');
+    return rel.split('/').every((s) => /^[^.$#\[\]/"\s\x00]+$/.test(s) && s !== '.' && s !== '..' && !DANGEROUS_KEYS.has(s));
 }
 
 function deepCollectKeys(obj, out = new Set()) {
@@ -254,7 +283,7 @@ async function deepHashPasswords(obj, sess, stampPasswordChange) {
     return obj;
 }
 
-const jsonHttp = (data, status, cors) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...cors } });
+const jsonHttp = (data, status, cors) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...SEC_HEADERS, ...cors } });
 
 // ==========================================
 // /auth/*
@@ -439,6 +468,9 @@ async function authorizeDbWrite(rel, method, body, sess, env) {
     const top = seg[0];
     const isPemilik = sess && sess.r === 'pemilik';
     const keys = deepCollectKeys(body);
+    for (const dk of DANGEROUS_KEYS) {
+        if (keys.has(dk)) return { error: 'Payload mengandung kunci tidak aman.', status: 400 };
+    }
     const passwordVal = deepGetKey(body, 'password');
 
     // ---------- Anonim: hanya statistik toko, maksimal ±1 per langkah ----------
@@ -487,6 +519,9 @@ async function authorizeDbWrite(rel, method, body, sess, env) {
         }
         if (isPemilik) return { ok: true, body };
         if (MANAGER_CREATE_ROLES.has(sess.r) && targetUid) {
+            for (const pf of PROTECTED_USER_FIELDS) {
+                if (keys.has(pf)) return { error: 'Tidak berhak mengubah catatan peringatan akun.', status: 403 };
+            }
             const targetUser = await dbCall(env, `users/${targetUid}`, 'GET').catch(() => null);
             if (targetUser && targetUser.maker === sess.u) {
                 if (String(targetUser.role || '').toLowerCase() === 'pemilik' ||
@@ -1742,6 +1777,10 @@ const SUGGESTION_CATEGORIES = new Set([
 async function handleSuggestionCreate(request, env, cors) {
     const sess = await verifySession(env, request);
     if (!sess) return reply('Sesi berakhir, silakan login.', 401, cors);
+    const ip = request.headers.get('CF-Connecting-IP') || 'anon';
+    if (!checkRateLimit('sugg_create', ip, 12, 600000)) {
+        return reply('Terlalu sering mengirim masukan. Tunggu beberapa menit lalu coba lagi.', 429, cors);
+    }
     const role = String(sess.r || '').trim().toLowerCase();
     if (role === 'demo') return reply('Sesi Demo tidak dapat mengirim masukan.', 403, cors);
 
@@ -1964,8 +2003,19 @@ async function findRenewTarget(env, targetType, mode, username) {
 async function handlePayment(pathname, request, env, cors) {
     const ok200 = (data) => new Response(JSON.stringify({ success: true, data }), {
         status: 200,
-        headers: { 'Content-Type': 'application/json', ...cors },
+        headers: { 'Content-Type': 'application/json', ...SEC_HEADERS, ...cors },
     });
+    const payIp = request.headers.get('CF-Connecting-IP') || 'anon';
+    const sensitivePayPaths = new Set([
+        '/pay/portal-status', '/pay/portal-reset-password', '/pay/order-lookup',
+        '/pay/support-create', '/pay/support-track', '/pay/voucher-check',
+        '/pay/renew-check', '/pay/upgrade-check', '/pay/create', '/pay/renew-create', '/pay/upgrade-create',
+    ]);
+    if (request.method === 'POST' && sensitivePayPaths.has(pathname)) {
+        if (!checkRateLimit('pay:' + pathname, payIp, 25, 600000)) {
+            return reply('Terlalu banyak permintaan dari jaringan Anda. Tunggu beberapa menit lalu coba lagi.', 429, cors);
+        }
+    }
 
     try {
         // ---------- STATUS KONEKSI MERCHANT JAGOBAYAR ----------
