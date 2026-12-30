@@ -1,10 +1,10 @@
 /* ZeroixDark PWA Service Worker */
-const CACHE_NAME = 'zeroixdark-v112';
+const CACHE_NAME = 'zeroixdark-v113';
 
 const PRECACHE_ASSETS = [
     '/manifest.json',
-    '/favicon.svg?v=9.6',
-    '/favicon-512.png?v=9.4',
+    '/favicon.svg?v=10.0',
+    '/favicon-512.png?v=10.0',
     '/default-product.svg',
     '/config.js?v=84',
     '/ui-confirm.js?v=79',
