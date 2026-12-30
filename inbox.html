@@ -258,10 +258,51 @@
             display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
             margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
         }
-        .btn-warn-account, .btn-delete-item {
+        .btn-reply-item, .btn-warn-account, .btn-delete-item {
             min-height: 40px; padding: 8px 13px; border-radius: 9px;
             font-family: inherit; font-size: 12px; font-weight: 700;
             cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-reply-item {
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--primary);
+        }
+        .btn-reply-item:hover { background: rgba(56, 189, 248, 0.22); }
+        .reply-thread {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .reply-item {
+            padding: 11px 13px;
+            border-radius: 10px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            background: rgba(37, 99, 235, 0.08);
+        }
+        .reply-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 5px;
+            font-size: 11.5px;
+        }
+        .reply-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .reply-body {
+            font-size: 13px;
+            line-height: 1.55;
+            color: #e2e8f0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
         }
         .btn-warn-account {
             border: 1px solid rgba(251, 191, 36, 0.45);
@@ -373,8 +414,8 @@
                     <p>Seluruh isi Kotak Masukan bersifat publik dan dapat dilihat oleh semua pengunjung maupun pengguna akun website.</p>
                 </div>
                 <div class="rule-item">
-                    <h3><i class="ri-delete-bin-line" style="color: var(--danger);" aria-hidden="true"></i> Hak Hapus Khusus Pemilik</h3>
-                    <p>Hanya akun dengan role <b>Pemilik (Owner)</b> yang berwenang menghapus masukan atau memberikan tanda peringatan.</p>
+                    <h3><i class="ri-delete-bin-line" style="color: var(--danger);" aria-hidden="true"></i> Balasan &amp; Hapus Khusus Pemilik</h3>
+                    <p>Hanya akun dengan role <b>Pemilik (Owner)</b> yang berwenang membalas masukan, menghapus masukan, atau memberi tanda peringatan.</p>
                 </div>
                 <div class="rule-item">
                     <h3><i class="ri-alarm-warning-line" style="color: var(--warning);" aria-hidden="true"></i> Batas Surat Peringatan (3x SP)</h3>
@@ -441,6 +482,7 @@
                     <div class="filter-pills" role="group" aria-label="Filter masukan">
                         <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all', this)">Semua</button>
                         <button type="button" class="filter-pill" data-filter="normal" onclick="setFilter('normal', this)">Aktif</button>
+                        <button type="button" class="filter-pill" data-filter="replied" onclick="setFilter('replied', this)">Dibalas Owner</button>
                         <button type="button" class="filter-pill" data-filter="warned" onclick="setFilter('warned', this)">Ditandai (SP)</button>
                     </div>
                 </div>
@@ -464,6 +506,10 @@
             <div id="sysModalReasonWrap" style="display: none; margin-bottom: 10px;">
                 <label for="sysModalReasonInput">Alasan Surat Peringatan (Opsional)</label>
                 <input type="text" id="sysModalReasonInput" maxlength="160" placeholder="Contoh: Saran nyeleneh / spam di luar topik">
+            </div>
+            <div id="sysModalReplyWrap" style="display: none; margin-bottom: 10px;">
+                <label for="sysModalReplyInput">Isi Balasan Pemilik</label>
+                <textarea id="sysModalReplyInput" maxlength="1000" style="min-height: 105px;" placeholder="Tulis balasan Anda untuk masukan ini..."></textarea>
             </div>
             <div class="system-btn-group">
                 <button type="button" id="sysModalCancel" class="system-btn btn-cancel" style="display: none;">Batal</button>
@@ -513,12 +559,14 @@
             return map[clean] || (clean ? clean.replace(/_/g, ' ').toUpperCase() : 'Pengguna');
         }
 
-        function showModal({ title, body, okLabel = 'Mengerti', okClass = 'btn-ok', showCancel = false, withReason = false, onConfirm = null }) {
+        function showModal({ title, body, okLabel = 'Mengerti', okClass = 'btn-ok', showCancel = false, withReason = false, withReply = false, onConfirm = null }) {
             const overlay = document.getElementById('sysModal');
             const titleEl = document.getElementById('sysModalTitle');
             const bodyEl = document.getElementById('sysModalBody');
             const reasonWrap = document.getElementById('sysModalReasonWrap');
             const reasonInp = document.getElementById('sysModalReasonInput');
+            const replyWrap = document.getElementById('sysModalReplyWrap');
+            const replyInp = document.getElementById('sysModalReplyInput');
             const btnCancel = document.getElementById('sysModalCancel');
             const btnOk = document.getElementById('sysModalConfirm');
 
@@ -526,6 +574,8 @@
             bodyEl.innerHTML = body;
             reasonWrap.style.display = withReason ? 'block' : 'none';
             if (reasonInp) reasonInp.value = '';
+            if (replyWrap) replyWrap.style.display = withReply ? 'block' : 'none';
+            if (replyInp) replyInp.value = '';
             btnCancel.style.display = showCancel ? 'inline-flex' : 'none';
             btnOk.textContent = okLabel;
             btnOk.className = 'system-btn ' + okClass;
@@ -533,10 +583,16 @@
             btnCancel.onclick = () => { overlay.style.display = 'none'; };
             btnOk.onclick = () => {
                 const reasonVal = reasonInp ? reasonInp.value.trim() : '';
+                const replyVal = replyInp ? replyInp.value.trim() : '';
+                if (withReply && replyVal.length < 2) {
+                    if (replyInp) replyInp.focus();
+                    return;
+                }
                 overlay.style.display = 'none';
-                if (onConfirm) onConfirm(reasonVal);
+                if (onConfirm) onConfirm(withReply ? replyVal : reasonVal);
             };
             overlay.style.display = 'flex';
+            if (withReply && replyInp) setTimeout(() => replyInp.focus(), 40);
         }
 
         function updateAccountUI() {
@@ -585,7 +641,7 @@
                 } else if (activeRole === 'pemilik') {
                     spBanner.className = 'sp-banner';
                     document.getElementById('spBannerTitle').textContent = `Mode Owner Aktif (${currentUser.username || 'admin'})`;
-                    document.getElementById('spBannerDesc').textContent = 'Anda dapat menandai akun pengirim saran nyeleneh (SP 1–3, batas 3 = -1 hari) dan menghapus isi Kotak Masukan.';
+                    document.getElementById('spBannerDesc').textContent = 'Anda dapat membalas masukan, menandai akun pengirim saran nyeleneh (SP 1-3, batas 3 = -1 hari), dan menghapus isi Kotak Masukan.';
                     const badgeEl = document.getElementById('spBannerBadge');
                     badgeEl.className = 'sp-badge';
                     badgeEl.textContent = 'ROLE PEMILIK';
@@ -649,6 +705,7 @@
 
             let items = allSuggestions.slice();
             if (currentFilter === 'normal') items = items.filter((s) => s.status !== 'warned');
+            else if (currentFilter === 'replied') items = items.filter((s) => Array.isArray(s.replies) && s.replies.length > 0);
             else if (currentFilter === 'warned') items = items.filter((s) => s.status === 'warned');
 
             if (!items.length) {
@@ -674,6 +731,19 @@
                         </div>`;
                 }
 
+                let repliesHtml = '';
+                const repliesArr = Array.isArray(s.replies) ? s.replies.filter((r) => r && r.message) : [];
+                if (repliesArr.length) {
+                    repliesHtml = `<div class="reply-thread">` + repliesArr.map((r) => `
+                        <div class="reply-item">
+                            <div class="reply-head">
+                                <span class="reply-badge"><i class="ri-shield-star-line" aria-hidden="true"></i> Balasan Pemilik (${escapeHtml(r.by || 'Owner')})</span>
+                                <span class="feed-time">${escapeHtml(formatWIB(r.createdAt))}</span>
+                            </div>
+                            <div class="reply-body">${escapeHtml(r.message)}</div>
+                        </div>`).join('') + `</div>`;
+                }
+
                 let ownerHtml = '';
                 if (isOwner) {
                     const safeId = escapeHtml(s.id);
@@ -686,6 +756,10 @@
                         : '';
                     ownerHtml = `
                         <div class="owner-actions">
+                            <button type="button" class="btn-reply-item" onclick="balasSaran('${safeId}', '${safeAuthor}')">
+                                <i class="ri-reply-line" aria-hidden="true"></i>
+                                Balas Masukan
+                            </button>
                             ${warnBtn}
                             <button type="button" class="btn-delete-item" onclick="hapusSaran('${safeId}', '${safeAuthor}')">
                                 <i class="ri-delete-bin-line" aria-hidden="true"></i>
@@ -706,10 +780,41 @@
                         </div>
                         <div class="feed-body">${escapeHtml(s.message || '')}</div>
                         ${warnHtml}
+                        ${repliesHtml}
                         ${ownerHtml}
                     </article>`;
             }).join('');
         }
+
+        window.balasSaran = function(id, authorUsername) {
+            if (activeRole !== 'pemilik') return;
+            showModal({
+                title: 'Balas Masukan Pengguna',
+                body: `Kirim balasan resmi sebagai <b>Pemilik (Owner)</b> untuk masukan dari <b>${escapeHtml(authorUsername)}</b>. Balasan akan tampil publik di bawah masukan ini.`,
+                okLabel: 'Kirim Balasan',
+                okClass: 'btn-ok',
+                showCancel: true,
+                withReply: true,
+                onConfirm: async (replyText) => {
+                    try {
+                        const token = localStorage.getItem('fzb_token') || '';
+                        const res = await GlobalConfig.workerFetch('/api/suggestions/reply', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer ' + token
+                            },
+                            body: JSON.stringify({ suggestionId: id, reply: replyText })
+                        });
+                        const json = await res.json().catch(() => null);
+                        if (!res.ok || !json?.ok) throw new Error(json?.error || 'Gagal mengirim balasan.');
+                        if (window.ZeroixToast) ZeroixToast('Balasan Pemilik berhasil diterbitkan.', 'success');
+                    } catch (err) {
+                        showModal({ title: 'Gagal Membalas', body: escapeHtml(err.message || 'Terjadi kesalahan.') });
+                    }
+                }
+            });
+        };
 
         window.tandaiAkunSaran = function(id, authorUsername) {
             if (activeRole !== 'pemilik') return;

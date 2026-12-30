@@ -705,6 +705,9 @@ async function coreGateway(request, env, origin, cors) {
         if (pathname === '/api/suggestions/warn' && request.method === 'POST') {
             return handleSuggestionWarn(request, env, cors);
         }
+        if (pathname === '/api/suggestions/reply' && request.method === 'POST') {
+            return handleSuggestionReply(request, env, cors);
+        }
         if (pathname.startsWith('/pay/')) {
             return handlePayment(pathname, request, env, cors);
         }
@@ -1907,6 +1910,56 @@ async function handleSuggestionWarn(request, env, cors) {
         penaltyApplied,
         penaltyDays: penaltyApplied ? 1 : 0,
         newExpiredAt,
+    }, 200, cors);
+}
+
+async function handleSuggestionReply(request, env, cors) {
+    const sess = await verifySession(env, request);
+    if (!sess) return reply('Sesi berakhir, silakan login.', 401, cors);
+    if (String(sess.r || '').trim().toLowerCase() !== 'pemilik') {
+        return reply('Hanya role Pemilik yang berhak membalas isi Kotak Masukan.', 403, cors);
+    }
+    const ip = request.headers.get('CF-Connecting-IP') || 'anon';
+    if (!checkRateLimit('sugg_reply', ip, 30, 600000)) {
+        return reply('Terlalu sering mengirim balasan. Tunggu sebentar.', 429, cors);
+    }
+
+    let input;
+    try { input = await request.json(); } catch { return reply('Invalid JSON', 400, cors); }
+    const suggestionId = String(input.suggestionId || '').trim();
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(suggestionId)) {
+        return reply('ID masukan tidak valid.', 400, cors);
+    }
+    const replyText = String(input.reply || input.message || '').trim().slice(0, 1000);
+    if (replyText.length < 2) {
+        return reply('Isi balasan minimal 2 karakter.', 400, cors);
+    }
+
+    const suggestion = await firebaseRest(env, `suggestion_box/${suggestionId}`).catch(() => null);
+    if (!suggestion) return reply('Isi Kotak Masukan tidak ditemukan.', 404, cors);
+
+    const now = Date.now();
+    const replies = Array.isArray(suggestion.replies) ? suggestion.replies.slice(-19) : [];
+    const entry = {
+        by: String(sess.u || 'Pemilik'),
+        role: 'pemilik',
+        message: replyText,
+        createdAt: now,
+    };
+    replies.push(entry);
+
+    const updates = {
+        [`suggestion_box/${suggestionId}/replies`]: replies,
+        [`suggestion_box/${suggestionId}/repliedAt`]: now,
+        [`suggestion_box/${suggestionId}/repliedBy`]: entry.by,
+    };
+
+    await firebaseRest(env, '', 'PATCH', updates);
+    return jsonHttp({
+        ok: true,
+        suggestionId,
+        replies,
+        reply: entry,
     }, 200, cors);
 }
 
