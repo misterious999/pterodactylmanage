@@ -509,7 +509,7 @@
             #promoIntro .dl-btn span.dl-text { display: none; }
         }
     </style>
-    <link rel="stylesheet" href="esports-hud-web.css?v=5">
+    <link rel="stylesheet" href="esports-hud-web.css?v=6">
 </head>
 <body>
 <div id="promoIntro" class="promo-hidden" role="dialog" aria-modal="true" aria-label="Presentasi ZeroixDark">
@@ -626,7 +626,7 @@
         </div>
         <div class="nav-links" id="navLinks">
             <div class="nav-anchors">
-                <a class="nav-a" href="#panduan-pemula">Pilih Paket</a>
+                <a class="nav-a is-active" href="#panduan-pemula">Pilih Paket</a>
                 <a class="nav-a" href="#produk">Harga</a>
                 <a class="nav-a" href="#cara-beli">Cara Beli</a>
                 <a class="nav-a" href="/status">Status Server</a>
@@ -1341,6 +1341,12 @@
                 }
             });
         }
+        document.querySelectorAll('.nav-anchors a.nav-a[href^="#"]').forEach((link) => {
+            link.addEventListener('click', () => {
+                document.querySelectorAll('.nav-anchors a.nav-a').forEach((n) => n.classList.remove('is-active'));
+                link.classList.add('is-active');
+            });
+        });
     }
 })();
 </script>

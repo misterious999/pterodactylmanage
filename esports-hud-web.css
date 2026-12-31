@@ -63,17 +63,44 @@ body {
     color: #ffffff !important;
 }
 
-/* Navbar & Header */
+/* Navbar & Glassy V10 Capsule Topbars */
 .navbar,
+header.navbar {
+    position: sticky !important;
+    top: 12px !important;
+    z-index: 100 !important;
+    width: min(1220px, calc(100% - 24px)) !important;
+    margin: 12px auto 0 !important;
+    border-radius: 22px !important;
+    padding: 0 18px !important;
+    display: flex !important;
+    align-items: center !important;
+    min-height: 62px;
+    background: linear-gradient(180deg, rgba(20, 34, 58, 0.80) 0%, rgba(10, 17, 31, 0.90) 100%) !important;
+    backdrop-filter: blur(22px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 16px 40px rgba(0, 0, 0, 0.45) !important;
+}
+
 .top-nav {
     display: flex !important;
     align-items: center !important;
-    min-height: 70px;
-    background: rgba(9, 13, 20, 0.88) !important;
-    backdrop-filter: blur(12px) saturate(130%);
-    -webkit-backdrop-filter: blur(12px) saturate(130%);
-    border-bottom: 1px solid #1e293b !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+    min-height: 64px;
+    background: linear-gradient(180deg, rgba(20, 34, 58, 0.80) 0%, rgba(10, 17, 31, 0.90) 100%) !important;
+    backdrop-filter: blur(22px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.24) !important;
+    box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 12px 32px rgba(0, 0, 0, 0.36) !important;
+}
+
+body.lite-mode header.navbar,
+body.lite-mode .top-nav,
+body.lite-mode .zx-capsule-topbar,
+body.lite-mode header.topbar {
+    background: #0d1626 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
 }
 
 .navbar::after,
@@ -82,12 +109,68 @@ body {
     content: none !important;
 }
 
-.navbar .nav-inner {
-    width: 100%;
+.navbar .nav-inner,
+.navbar .wrap.nav-inner {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
     display: flex;
     align-items: center;
-    padding-top: 14px !important;
-    padding-bottom: 14px !important;
+    gap: 14px !important;
+    padding: 9px 0 !important;
+}
+
+/* Post-login & Standalone Glassy V10 Capsule Topbar */
+.zx-capsule-topbar,
+header.topbar {
+    position: relative;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 18px !important;
+    margin-bottom: 24px !important;
+    border-radius: 22px !important;
+    background: linear-gradient(180deg, rgba(20, 34, 58, 0.80) 0%, rgba(10, 17, 31, 0.90) 100%) !important;
+    backdrop-filter: blur(22px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.28) !important;
+    box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 16px 38px rgba(0, 0, 0, 0.42) !important;
+}
+
+.zx-capsule-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #f8fafc;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    min-width: 0;
+}
+.zx-capsule-brand svg {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+}
+.zx-capsule-brand b {
+    color: #38bdf8;
+}
+.zx-capsule-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.30);
+    color: #bae6fd;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
 }
 
 .top-nav {
@@ -128,21 +211,62 @@ body {
 }
 
 .nav-links {
-    gap: 12px !important;
+    gap: 10px !important;
 }
 
 .nav-links a.nav-a,
 .nav-link-plain {
     white-space: nowrap;
-    border-radius: 8px;
+    border-radius: 999px !important;
+    padding: 7px 11px !important;
+    font-size: .835rem !important;
     line-height: 1.2;
-    color: #94a3b8;
+    color: #cbd5e1;
+    transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.navbar .zx-cmd-trigger,
+.zx-capsule-topbar .zx-cmd-trigger {
+    background: rgba(15, 25, 45, 0.78) !important;
+    border: 1px solid #263449 !important;
+    color: #cbd5e1 !important;
+    padding: 7px 12px !important;
+    gap: 6px !important;
+    display: inline-flex !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+}
+.navbar .zx-cmd-trigger:hover,
+.zx-capsule-topbar .zx-cmd-trigger:hover {
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+}
+
+.zx-capsule-topbar .expiry-timer {
+    display: inline-flex !important;
+    flex-direction: column;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 6px 14px !important;
+    min-height: 40px;
+    line-height: 1.2;
 }
 
 .nav-links a.nav-a:hover,
 .nav-link-plain:hover {
-    color: #f8fafc !important;
-    background: rgba(56, 189, 248, 0.10) !important;
+    color: #ffffff !important;
+    background: rgba(56, 189, 248, 0.14) !important;
+}
+
+.nav-links a.nav-a.is-active,
+.nav-link-plain.is-active,
+header.topbar .nav-btn.is-active,
+.zx-capsule-topbar .nav-btn.is-active {
+    background: linear-gradient(135deg, #f8fafc 0%, #dbeafe 100%) !important;
+    color: #060b16 !important;
+    border-color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.26) !important;
 }
 
 .navbar .btn,
@@ -151,22 +275,50 @@ body {
 .navbar .btn-nav-notif,
 .navbar .btn-nav-orders,
 .navbar .zx-cmd-trigger,
+.navbar .burger,
+.navbar .store-burger,
+.navbar .status-burger,
+.zx-capsule-topbar .btn-back,
+.zx-capsule-topbar .back-btn,
+.zx-capsule-topbar .zx-cmd-trigger,
+.zx-capsule-topbar .expiry-timer,
+header.topbar .nav-btn,
+header.topbar .back-btn,
 .top-nav .zx-cmd-trigger,
 .top-nav .btn-menu,
 .top-nav .user-profile {
-    min-height: 42px;
+    min-height: 40px;
     height: auto;
     line-height: 1.2;
     align-items: center;
+    border-radius: 999px !important;
+}
+
+.top-nav .notif-btn,
+.navbar .burger,
+.navbar .store-burger,
+.navbar .status-burger {
+    border-radius: 50% !important;
 }
 
 @media (max-width: 1040px) {
-    .navbar {
-        min-height: 66px;
+    .navbar,
+    header.navbar {
+        min-height: 58px;
+        width: calc(100% - 20px) !important;
+        top: 10px !important;
+        margin-top: 10px !important;
+        padding: 0 14px !important;
+        border-radius: 18px !important;
     }
-    .navbar .nav-inner {
-        padding-top: 12px !important;
-        padding-bottom: 12px !important;
+    .navbar .nav-inner,
+    .navbar .wrap.nav-inner {
+        padding: 7px 0 !important;
+    }
+    .zx-capsule-topbar,
+    header.topbar {
+        padding: 12px 14px !important;
+        border-radius: 18px !important;
     }
     .top-nav {
         min-height: 64px;
@@ -427,13 +579,26 @@ tr:hover td {
     background: rgba(56, 189, 248, 0.04) !important;
 }
 
-/* Mobile drawers */
+/* Mobile drawers synchronized with Glassy V10 capsule navbar */
 @media (max-width: 1040px) {
     .nav-links,
     .store-nav-drawer,
     .status-nav-drawer {
-        background: #0d131f !important;
-        border-color: #1e293b !important;
+        top: calc(100% + 10px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        border-radius: 20px !important;
+        background: rgba(12, 21, 38, 0.94) !important;
+        backdrop-filter: blur(22px) saturate(145%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+        border: 1px solid rgba(56, 189, 248, 0.28) !important;
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65) !important;
+        padding: 14px !important;
+    }
+    .nav-links a.nav-a,
+    .store-nav-drawer .nav-link-plain,
+    .status-nav-drawer .nav-link-plain {
+        border-radius: 14px !important;
     }
 }
 
