@@ -203,22 +203,47 @@ class PteroAPI {
     async resolveEggDeployConfig(requestedEggId, fallbackNestId = 5) {
         const reqId = parseInt(requestedEggId, 10) || 15;
         const reqNest = parseInt(fallbackNestId, 10);
-        const isPythonHint = reqId === 18 || reqId === 20 || String(requestedEggId || '').toLowerCase().includes('python');
-        const fallback = isPythonHint
+        const rawHint = String(requestedEggId || '').toLowerCase();
+        const isRustHint = reqId === 14 || rawHint.includes('rust');
+        const isPythonHint = !isRustHint && (reqId === 18 || reqId === 20 || rawHint.includes('python'));
+        const fallback = isRustHint
             ? {
-                nestId: 6,
-                eggId: 18,
-                dockerImage: 'ghcr.io/ptero-eggs/yolks:python_3.13',
-                startup: 'if [[ -d .git ]] && [[ "{{AUTO_UPDATE}}" == "1" ]]; then git pull; fi; if [[ ! -z "{{PY_PACKAGES}}" ]]; then pip install -U --prefix .local {{PY_PACKAGES}}; fi; if [[ -f /home/container/${REQUIREMENTS_FILE} ]]; then pip install -U --prefix .local -r ${REQUIREMENTS_FILE}; fi; /usr/local/bin/python /home/container/{{PY_FILE}}',
-                environment: { USER_UPLOAD: '0', AUTO_UPDATE: '0', PY_FILE: 'app.py', REQUIREMENTS_FILE: 'requirements.txt', PY_PACKAGES: '' },
+                nestId: (Number.isFinite(reqNest) && reqNest !== 5) ? reqNest : 4,
+                eggId: reqId || 14,
+                dockerImage: 'ghcr.io/pterodactyl/games:rust',
+                startup: './RustDedicated -batchmode +server.port {{SERVER_PORT}} +server.identity "rust" +rcon.port {{RCON_PORT}} +rcon.web true +server.hostname "{{HOSTNAME}}" +server.level "{{LEVEL}}" +server.description "{{DESCRIPTION}}" +server.url "{{SERVER_URL}}" +server.headerimage "{{SERVER_IMG}}" +server.maxplayers {{MAX_PLAYERS}} +rcon.password "{{RCON_PASS}}" +server.saveinterval {{SAVEINTERVAL}} {{ADDITIONAL_ARGS}}',
+                environment: {
+                    HOSTNAME: 'A Rust Server',
+                    LEVEL: 'Procedural Map',
+                    DESCRIPTION: 'Powered by Pterodactyl',
+                    SERVER_URL: '',
+                    SERVER_IMG: '',
+                    SERVER_LOGO: '',
+                    WORLD_SIZE: '3000',
+                    WORLD_SEED: '',
+                    MAX_PLAYERS: '40',
+                    RCON_PORT: '28016',
+                    RCON_PASS: 'CHANGEME',
+                    SAVEINTERVAL: '60',
+                    APP_PORT: '28017',
+                    ADDITIONAL_ARGS: '',
+                },
             }
-            : {
-                nestId: Number.isFinite(reqNest) ? reqNest : 5,
-                eggId: reqId || 15,
-                dockerImage: 'ghcr.io/parkervcp/yolks:nodejs_20',
-                startup: 'if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == "1" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi;  if [[ ! -z ${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then      vars=$(echo ${CUSTOM_ENVIRONMENT_VARIABLES} | tr ";" "\\n");      for line in $vars;     do export $line;     done fi;  /usr/local/bin/${CMD_RUN};',
-                environment: { INST: 'npm', USER_UPLOAD: '0', AUTO_UPDATE: '0', CMD_RUN: 'npm start' },
-            };
+            : isPythonHint
+                ? {
+                    nestId: 6,
+                    eggId: 18,
+                    dockerImage: 'ghcr.io/ptero-eggs/yolks:python_3.13',
+                    startup: 'if [[ -d .git ]] && [[ "{{AUTO_UPDATE}}" == "1" ]]; then git pull; fi; if [[ ! -z "{{PY_PACKAGES}}" ]]; then pip install -U --prefix .local {{PY_PACKAGES}}; fi; if [[ -f /home/container/${REQUIREMENTS_FILE} ]]; then pip install -U --prefix .local -r ${REQUIREMENTS_FILE}; fi; /usr/local/bin/python /home/container/{{PY_FILE}}',
+                    environment: { USER_UPLOAD: '0', AUTO_UPDATE: '0', PY_FILE: 'app.py', REQUIREMENTS_FILE: 'requirements.txt', PY_PACKAGES: '' },
+                }
+                : {
+                    nestId: Number.isFinite(reqNest) ? reqNest : 5,
+                    eggId: reqId || 15,
+                    dockerImage: 'ghcr.io/parkervcp/yolks:nodejs_20',
+                    startup: 'if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == "1" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi;  if [[ ! -z ${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then      vars=$(echo ${CUSTOM_ENVIRONMENT_VARIABLES} | tr ";" "\\n");      for line in $vars;     do export $line;     done fi;  /usr/local/bin/${CMD_RUN};',
+                    environment: { INST: 'npm', USER_UPLOAD: '0', AUTO_UPDATE: '0', CMD_RUN: 'npm start' },
+                };
 
         let resolvedNestId = fallback.nestId;
         let resolvedEggId = fallback.eggId;
@@ -242,7 +267,12 @@ class PteroAPI {
             let match = (Number.isFinite(reqNest) && candidates.find(c => c.eggId === reqId && c.nestId === reqNest))
                 || candidates.find(c => c.eggId === reqId);
 
-            if (!match && isPythonHint) {
+            if (!match && isRustHint) {
+                match = candidates.find(c => (c.eggId === 14 || c.eggId === reqId) && /\brust\b/i.test(`${c.eggName} ${c.nestName}`))
+                    || candidates.find(c => /\brust\b/i.test(c.eggName))
+                    || candidates.find(c => /\brust\b/i.test(c.nestName))
+                    || candidates.find(c => c.eggId === 14 || c.eggId === reqId);
+            } else if (!match && isPythonHint) {
                 match = candidates.find(c => (c.eggId === 18 || c.eggId === reqId) && /python|phyton/i.test(`${c.eggName} ${c.nestName}`))
                     || candidates.find(c => /python|phyton/i.test(c.eggName))
                     || candidates.find(c => /python|phyton/i.test(c.nestName))
@@ -265,10 +295,11 @@ class PteroAPI {
             const eggAttr = eggRes?.attributes || {};
             const variables = eggAttr.relationships?.variables?.data || [];
             const eggMetaText = `${matchedCandidate?.eggName || ''} ${matchedCandidate?.nestName || ''} ${eggAttr.name || ''}`;
-            const resolvedIsPython = matchedCandidate ? /python|phyton/i.test(eggMetaText) : isPythonHint;
-            const resolvedIsNode = matchedCandidate
-                ? /node|bot|js|wa|tele/i.test(eggMetaText) && !resolvedIsPython
-                : (!isPythonHint && reqId === 15);
+            const resolvedIsRust = isRustHint || resolvedEggId === 14 || (matchedCandidate ? /\brust\b/i.test(eggMetaText) : false);
+            const resolvedIsPython = !resolvedIsRust && (matchedCandidate ? /python|phyton/i.test(eggMetaText) : isPythonHint);
+            const resolvedIsNode = !resolvedIsRust && !resolvedIsPython && (matchedCandidate
+                ? /node|bot|js|wa|tele/i.test(eggMetaText)
+                : (reqId === 15));
 
             const preset = {};
             if (resolvedIsPython) {
@@ -325,7 +356,19 @@ class PteroAPI {
 
     // Ganti game (menukar egg server tanpa hardcode ID karena ID berbeda antar panel)
     async getNests() {
-        return this._request('/api/application/nests?include=eggs');
+        const first = await this._request('/api/application/nests?include=eggs&per_page=100');
+        const totalPages = Number(first?.meta?.pagination?.total_pages || 1);
+        if (totalPages <= 1 || !Array.isArray(first?.data)) {
+            return first;
+        }
+        const merged = [...first.data];
+        for (let page = 2; page <= totalPages; page++) {
+            const next = await this._request(`/api/application/nests?include=eggs&per_page=100&page=${page}`);
+            if (Array.isArray(next?.data)) {
+                merged.push(...next.data);
+            }
+        }
+        return { ...first, data: merged };
     }
 
     /**
@@ -340,6 +383,7 @@ class PteroAPI {
         const fallbackEggs = [
             { nestId: 5, nestName: 'NodeJS', eggId: 15, eggName: 'NodeJS (Bot / Server)', dockerImage: '', label: '[NodeJS] NodeJS (Bot / Server)', isFallback: true },
             { nestId: 6, nestName: 'Python', eggId: 18, eggName: 'Python (Bot / Server)', dockerImage: '', label: '[Python] Python (Bot / Server)', isFallback: true },
+            { nestId: 4, nestName: 'Rust', eggId: 14, eggName: 'Rust', dockerImage: '', label: '[Rust] Rust', isFallback: true },
         ];
 
         try {
@@ -480,7 +524,7 @@ class PteroAPI {
         if (statusEl) {
             const isFallback = eggs.every(e => e.isFallback);
             if (isFallback) {
-                statusEl.textContent = 'Panel tidak merespons scan; menampilkan 2 egg bawaan.';
+                statusEl.textContent = `Panel tidak merespons scan; menampilkan ${eggs.length} egg bawaan.`;
                 statusEl.dataset.state = 'fallback';
             } else {
                 const nestTotal = new Set(eggs.map(e => e.nestId)).size;

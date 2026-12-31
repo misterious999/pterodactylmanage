@@ -952,7 +952,7 @@
                     <div class="spec-icon" aria-hidden="true"><i class="ri-server-line"></i></div>
                     <div class="spec-info">
                         <h4>Engine &amp; Storage</h4>
-                        <p id="specClusterSummary"><b>Disk:</b> Storage NVMe<br><b>Sistem:</b> Linux x64<br>Mendukung runtime NodeJS dan Python.</p>
+                        <p id="specClusterSummary"><b>Disk:</b> Storage NVMe<br><b>Sistem:</b> Linux x64<br>Mendukung runtime NodeJS, Python &amp; Rust.</p>
                     </div>
                 </article>
             </div>
@@ -1281,6 +1281,7 @@
                     <select id="pfEgg">
                         <option value="15">NodeJS (Cocok untuk Bot WA Baileys &amp; JS)</option>
                         <option value="18">Python (Cocok untuk Script / Bot Python)</option>
+                        <option value="14">Rust (Game Server · Nest 4 Egg 14)</option>
                     </select>
                 </label>
                 <div class="voucher-box" id="pfVoucherWrap">
@@ -1851,7 +1852,7 @@
                 summaryEl.innerHTML =
                     `<b>Total RAM Cluster:</b> ${fmtGbNode(sumRamTotal)} (Kosong ${fmtGbNode(sumRamFree)})<br>` +
                     `<b>Total Disk:</b> ${sumDiskTotal > 0 ? `${fmtGbNode(sumDiskUsed)} / ${fmtGbNode(sumDiskTotal)}` : 'Storage NVMe'}<br>` +
-                    `<b>Server Aktif:</b> ${sumServers} instance &bull; NodeJS &amp; Python 24/7.`;
+                    `<b>Server Aktif:</b> ${sumServers} instance &bull; NodeJS, Python &amp; Rust 24/7.`;
             }
         }
 

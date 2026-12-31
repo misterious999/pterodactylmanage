@@ -3040,9 +3040,35 @@ const PANEL_AUTHOR = 'admin';
 const DEPLOY = { locationId: 1, nestId: 5 }; // sama dengan GlobalConfig.getDefaultDeploy()
 const NODE_STARTUP = "if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == \"1\" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi; if [[ ! -z ${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then vars=$(echo ${CUSTOM_ENVIRONMENT_VARIABLES} | tr \";\" \"\\n\"); for line in $vars; do export $line; done fi; /usr/local/bin/${CMD_RUN};";
 const PYTHON_STARTUP = "if [[ -d .git ]] && [[ \"{{AUTO_UPDATE}}\" == \"1\" ]]; then git pull; fi; if [[ ! -z \"{{PY_PACKAGES}}\" ]]; then pip install -U --prefix .local {{PY_PACKAGES}}; fi; if [[ -f /home/container/${REQUIREMENTS_FILE} ]]; then pip install -U --prefix .local -r ${REQUIREMENTS_FILE}; fi; /usr/local/bin/python /home/container/{{PY_FILE}}";
+const RUST_STARTUP = "./RustDedicated -batchmode +server.port {{SERVER_PORT}} +server.identity \"rust\" +rcon.port {{RCON_PORT}} +rcon.web true +server.hostname \"{{HOSTNAME}}\" +server.level \"{{LEVEL}}\" +server.description \"{{DESCRIPTION}}\" +server.url \"{{SERVER_URL}}\" +server.headerimage \"{{SERVER_IMG}}\" +server.maxplayers {{MAX_PLAYERS}} +rcon.password \"{{RCON_PASS}}\" +server.saveinterval {{SAVEINTERVAL}} {{ADDITIONAL_ARGS}}";
 const EGG_PROFILES = {
+    14: {
+        isPython: false,
+        isRust: true,
+        nestId: 4,
+        eggId: 14,
+        image: 'ghcr.io/pterodactyl/games:rust',
+        startup: RUST_STARTUP,
+        environment: {
+            HOSTNAME: 'A Rust Server',
+            LEVEL: 'Procedural Map',
+            DESCRIPTION: 'Powered by Pterodactyl',
+            SERVER_URL: '',
+            SERVER_IMG: '',
+            SERVER_LOGO: '',
+            WORLD_SIZE: '3000',
+            WORLD_SEED: '',
+            MAX_PLAYERS: '40',
+            RCON_PORT: '28016',
+            RCON_PASS: 'CHANGEME',
+            SAVEINTERVAL: '60',
+            APP_PORT: '28017',
+            ADDITIONAL_ARGS: '',
+        },
+    },
     15: {
         isPython: false,
+        isRust: false,
         nestId: 5,
         eggId: 15,
         image: 'ghcr.io/parkervcp/yolks:nodejs_20',
@@ -3051,6 +3077,7 @@ const EGG_PROFILES = {
     },
     18: {
         isPython: true,
+        isRust: false,
         nestId: 6,
         eggId: 18,
         image: 'ghcr.io/ptero-eggs/yolks:python_3.13',
@@ -3067,11 +3094,19 @@ async function resolveWorkerEggConfig(ptero, requestedEggId) {
     const fallback = EGG_PROFILES[reqId] || EGG_PROFILES[15];
     let resolvedNestId = fallback.nestId;
     let resolvedEggId = fallback.eggId;
+    let matchedCandidate = null;
 
     try {
-        const nestsRes = await ptero('/nests?include=eggs');
+        const firstNests = await ptero('/nests?include=eggs&per_page=100');
+        const nestPages = [...(firstNests?.data || [])];
+        const totalPages = Number(firstNests?.meta?.pagination?.total_pages || 1);
+        for (let page = 2; page <= totalPages; page++) {
+            const nextNests = await ptero(`/nests?include=eggs&per_page=100&page=${page}`);
+            if (Array.isArray(nextNests?.data)) nestPages.push(...nextNests.data);
+        }
+
         const candidates = [];
-        for (const n of nestsRes?.data || []) {
+        for (const n of nestPages) {
             const nId = parseInt(n.attributes?.id, 10);
             const nName = String(n.attributes?.name || '');
             for (const e of n.relationships?.eggs?.data || []) {
@@ -3083,39 +3118,60 @@ async function resolveWorkerEggConfig(ptero, requestedEggId) {
                 });
             }
         }
-        const match = fallback.isPython
-            ? (candidates.find((c) => (c.eggId === 18 || c.eggId === reqId) && /python|phyton/i.test(`${c.eggName} ${c.nestName}`))
-                || candidates.find((c) => /python|phyton/i.test(c.eggName))
-                || candidates.find((c) => /python|phyton/i.test(c.nestName))
-                || candidates.find((c) => c.eggId === 18 || c.eggId === reqId))
-            : (candidates.find((c) => c.eggId === reqId && c.nestId === fallback.nestId)
+        const match = fallback.isRust
+            ? (candidates.find((c) => c.eggId === reqId && c.nestId === fallback.nestId)
                 || candidates.find((c) => c.eggId === reqId)
-                || candidates.find((c) => /node|bot|js|wa|tele/i.test(c.eggName)));
+                || candidates.find((c) => /\brust\b/i.test(`${c.eggName} ${c.nestName}`)))
+            : fallback.isPython
+                ? (candidates.find((c) => (c.eggId === 18 || c.eggId === reqId) && /python|phyton/i.test(`${c.eggName} ${c.nestName}`))
+                    || candidates.find((c) => /python|phyton/i.test(c.eggName))
+                    || candidates.find((c) => /python|phyton/i.test(c.nestName))
+                    || candidates.find((c) => c.eggId === 18 || c.eggId === reqId))
+                : (candidates.find((c) => c.eggId === reqId && c.nestId === fallback.nestId)
+                    || candidates.find((c) => c.eggId === reqId)
+                    || candidates.find((c) => /node|bot|js|wa|tele/i.test(c.eggName)));
         if (match) {
             resolvedNestId = match.nestId;
             resolvedEggId = match.eggId;
+            matchedCandidate = match;
         }
     } catch {}
 
     try {
         const egg = await ptero(`/nests/${resolvedNestId}/eggs/${resolvedEggId}?include=variables`);
         const eggAttr = egg?.attributes || {};
-        const preset = {
-            PY_FILE: 'app.py',
-            REQUIREMENTS_FILE: 'requirements.txt',
-            PY_PACKAGES: '',
-            MAIN_FILE: 'index.js',
-            CMD_RUN: 'npm start',
-            INST: 'npm',
-            USER_UPLOAD: '0',
-            AUTO_UPDATE: '0',
-        };
+        const eggMetaText = `${matchedCandidate?.eggName || ''} ${matchedCandidate?.nestName || ''} ${eggAttr.name || ''}`;
+        const resolvedIsRust = fallback.isRust || resolvedEggId === 14 || /\brust\b/i.test(eggMetaText);
+        const resolvedIsPython = !resolvedIsRust && (matchedCandidate ? /python|phyton/i.test(eggMetaText) : fallback.isPython);
+        const resolvedIsNode = !resolvedIsRust && !resolvedIsPython && (matchedCandidate
+            ? /node|bot|js|wa|tele/i.test(eggMetaText)
+            : (reqId === 15));
+
+        const preset = {};
+        if (resolvedIsPython) {
+            Object.assign(preset, {
+                PY_FILE: 'app.py',
+                REQUIREMENTS_FILE: 'requirements.txt',
+                PY_PACKAGES: '',
+                USER_UPLOAD: '0',
+                AUTO_UPDATE: '0',
+            });
+        } else if (resolvedIsNode) {
+            Object.assign(preset, {
+                MAIN_FILE: 'index.js',
+                CMD_RUN: 'npm start',
+                INST: 'npm',
+                USER_UPLOAD: '0',
+                AUTO_UPDATE: '0',
+            });
+        }
+
         const environment = {};
         for (const v of eggAttr.relationships?.variables?.data || []) {
             const a = v.attributes || {};
             const key = a.env_variable;
             if (!key) continue;
-            if (key in preset) environment[key] = preset[key];
+            if (Object.prototype.hasOwnProperty.call(preset, key)) environment[key] = preset[key];
             else if (String(a.rules || '').includes('required')) {
                 environment[key] = (a.default_value !== undefined && a.default_value !== null && a.default_value !== '') ? String(a.default_value) : 'default';
             } else if (a.default_value !== undefined && a.default_value !== null && a.default_value !== '') {
@@ -3124,7 +3180,7 @@ async function resolveWorkerEggConfig(ptero, requestedEggId) {
         }
         const dockerValues = Object.values(eggAttr.docker_images || {}).filter(Boolean);
         let dockerImage = eggAttr.docker_image || dockerValues[0] || fallback.image;
-        if (!fallback.isPython && dockerValues.includes('ghcr.io/parkervcp/yolks:nodejs_20')) {
+        if (resolvedIsNode && dockerValues.includes('ghcr.io/parkervcp/yolks:nodejs_20')) {
             dockerImage = 'ghcr.io/parkervcp/yolks:nodejs_20';
         }
         return {
@@ -3135,7 +3191,7 @@ async function resolveWorkerEggConfig(ptero, requestedEggId) {
             environment: Object.keys(environment).length ? environment : fallback.environment,
         };
     } catch {
-        return fallback;
+        return { ...fallback, dockerImage: fallback.dockerImage || fallback.image };
     }
 }
 
