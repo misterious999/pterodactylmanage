@@ -1963,34 +1963,6 @@ async function handleSuggestionReply(request, env, cors) {
     }, 200, cors);
 }
 
-async function sendReminderWebhook(env, reminders) {
-    const webhookUrl = String(env.WA_GATEWAY_URL || '').trim();
-    if (!webhookUrl || !Array.isArray(reminders) || !reminders.length) return false;
-    const token = String(env.WA_GATEWAY_TOKEN || '').trim();
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const tid = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
-    try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (token) headers['Authorization'] = `Bearer ${token}`;
-        const res = await fetch(webhookUrl, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-                event: 'expiry_reminders',
-                source: 'zeroix-gatekeeper',
-                timestamp: Date.now(),
-                reminders,
-            }),
-            ...(ctrl ? { signal: ctrl.signal } : {}),
-        });
-        return res.ok;
-    } catch {
-        return false;
-    } finally {
-        if (tid) clearTimeout(tid);
-    }
-}
-
 async function findRenewTarget(env, targetType, mode, username) {
     const cleanUser = String(username || '').trim().toLowerCase();
     if (!/^[a-z0-9][a-z0-9_.@-]{1,63}$/.test(cleanUser)) {
@@ -4603,11 +4575,6 @@ async function sweepExpired(env, scheduledTime) {
 
     if (Object.keys(updates).length) {
         await firebase('', 'PATCH', updates);
-    }
-
-    if (remindersToSend.length && budget >= 2 && env.WA_GATEWAY_URL) {
-        budget--;
-        await sendReminderWebhook(env, remindersToSend);
     }
 
     const isDailySummaryTick = t.getUTCHours() === 1 && t.getUTCMinutes() < 5;

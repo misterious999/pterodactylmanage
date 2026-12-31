@@ -4,7 +4,6 @@
   "rewrites": [
     { "source": "/workers.js", "destination": "/404.html" },
     { "source": "/README_FIREBASE.md", "destination": "/404.html" },
-    { "source": "/bot-zeroix-whatsapp/(.*)", "destination": "/404.html" },
     { "source": "/bot-zeroix-telegram/(.*)", "destination": "/404.html" }
   ],
   "headers": [
