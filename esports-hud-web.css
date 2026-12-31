@@ -151,6 +151,9 @@ header.topbar {
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     padding: 12px 18px !important;
     margin-bottom: 24px !important;
     border-radius: 22px !important;
@@ -160,6 +163,42 @@ header.topbar {
     border: 1px solid rgba(56, 189, 248, 0.28) !important;
     border-bottom: 1px solid rgba(56, 189, 248, 0.28) !important;
     box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 16px 38px rgba(0, 0, 0, 0.42) !important;
+}
+
+.zx-capsule-topbar > *,
+header.topbar > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+header.topbar .brand,
+.zx-capsule-topbar .brand {
+    white-space: normal !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: 0 1 auto !important;
+}
+
+header.topbar .brand > div,
+.zx-capsule-topbar h1 {
+    min-width: 0;
+    max-width: 100%;
+}
+
+header.topbar .subtitle,
+header.topbar .brand p {
+    margin: 4px 0 0 !important;
+    overflow-wrap: anywhere;
+}
+
+.zx-capsule-topbar nav,
+header.topbar nav {
+    display: flex !important;
+    align-items: center;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .zx-capsule-brand {
@@ -248,30 +287,52 @@ header.topbar {
 }
 
 .navbar .zx-cmd-trigger,
-.zx-capsule-topbar .zx-cmd-trigger {
+.zx-capsule-topbar .zx-cmd-trigger,
+header.topbar .zx-cmd-trigger {
     background: rgba(15, 25, 45, 0.78) !important;
     border: 1px solid #263449 !important;
     color: #cbd5e1 !important;
     padding: 7px 12px !important;
     gap: 6px !important;
     display: inline-flex !important;
+    align-items: center !important;
     font-size: 12.5px !important;
     font-weight: 600 !important;
+    white-space: nowrap !important;
 }
 .navbar .zx-cmd-trigger:hover,
-.zx-capsule-topbar .zx-cmd-trigger:hover {
+.zx-capsule-topbar .zx-cmd-trigger:hover,
+header.topbar .zx-cmd-trigger:hover {
     border-color: #38bdf8 !important;
     color: #ffffff !important;
 }
 
-.zx-capsule-topbar .expiry-timer {
+.zx-capsule-topbar .nav-link-plain,
+header.topbar .nav-link-plain {
     display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 40px !important;
+    padding: 7px 13px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border: 1px solid rgba(56, 189, 248, 0.16) !important;
+    background: rgba(15, 25, 45, 0.55) !important;
+}
+
+.zx-capsule-topbar .expiry-timer,
+header.topbar .expiry-timer {
+    display: inline-flex;
     flex-direction: column;
     align-items: center !important;
     justify-content: center !important;
     padding: 6px 14px !important;
     min-height: 40px;
     line-height: 1.2;
+}
+.zx-capsule-topbar .expiry-timer:empty,
+header.topbar .expiry-timer:empty {
+    display: none !important;
 }
 
 .nav-links a.nav-a:hover,
@@ -282,6 +343,8 @@ header.topbar {
 
 .nav-links a.nav-a.is-active,
 .nav-link-plain.is-active,
+.zx-capsule-topbar .nav-link-plain.is-active,
+header.topbar .nav-link-plain.is-active,
 header.topbar .nav-btn.is-active,
 .zx-capsule-topbar .nav-btn.is-active {
     background: linear-gradient(135deg, #f8fafc 0%, #dbeafe 100%) !important;
@@ -306,10 +369,15 @@ header.topbar .nav-btn.is-active,
 .zx-capsule-topbar .expiry-timer,
 header.topbar .nav-btn,
 header.topbar .back-btn,
+header.topbar .btn-back,
+header.topbar .zx-cmd-trigger,
+header.topbar .expiry-timer,
 .top-nav .zx-cmd-trigger,
 .top-nav .btn-menu,
 .top-nav .user-profile {
-    min-height: 40px;
+    min-height: 40px !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
     height: auto;
     line-height: 1.2;
     align-items: center;
@@ -341,6 +409,11 @@ header.topbar .back-btn,
     header.topbar {
         padding: 12px 14px !important;
         border-radius: 18px !important;
+        gap: 10px !important;
+    }
+    .zx-capsule-topbar nav,
+    header.topbar nav {
+        width: 100%;
     }
     .top-nav {
         min-height: 64px;
