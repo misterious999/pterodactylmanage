@@ -326,8 +326,9 @@
         .live-chip { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 6px; background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.35); color: var(--success); font-size: 11px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
         .live-chip i { width: 7px; height: 7px; border-radius: 2px; background: var(--success); }
 
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; margin-bottom: 30px; }
+        .stats-grid { display: grid; grid-template-columns: minmax(min(360px, 100%), 1.65fr) repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 16px; margin-bottom: 30px; align-items: stretch; }
         .stat-card { min-width: 0; background: var(--glossy-surface); padding: 20px 16px; border-radius: 14px; border: 1px solid var(--border-color); border-top-color: rgba(125, 211, 252, 0.16); box-shadow: var(--glossy-sheen); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; transition: border-color 180ms ease, transform 180ms ease; }
+        .stat-card.stat-duo { align-items: stretch; justify-content: flex-start; text-align: left; padding: 18px; gap: 14px; }
         @media (hover: hover) {
             .stat-card:hover, .menu-card:hover { transform: translateY(-2px); }
         }
@@ -335,20 +336,59 @@
         .stat-icon-wrapper { width: 42px; height: 42px; flex-shrink: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--surface-2); border: 1px solid var(--line); }
         .stat-icon-wrapper svg { width: 22px; height: 22px; }
         .stat-info { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; }
+        .stat-card.stat-duo .stat-info { align-items: stretch; gap: 12px; }
+        .stat-duo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .stat-duo-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .stat-duo-name { font-size: 13.5px; font-weight: 800; color: var(--text-main); line-height: 1.2; }
+        .stat-duo-sub { font-size: 11px; color: var(--text-sub); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+        .stat-duo-counters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .stat-mini-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 10px; background: #08101e; border: 1px solid var(--line); }
+        .stat-mini-pill .mini-lbl { font-size: 10.5px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: .04em; }
+        .stat-mini-pill .mini-val { font-size: 15px; font-weight: 800; color: var(--text-main); font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; line-height: 1; }
         .stat-value { font-size: 26px; font-weight: 700; color: var(--text-main); margin: 0; line-height: 1.1; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
         .stat-title { color: var(--text-sub); font-size: 11.5px; text-transform: uppercase; font-weight: 600; letter-spacing: .04em; margin: 0; display: flex; align-items: center; justify-content: center; max-width: 100%; overflow: hidden; }
         .stat-title .glyph { width: 12px; height: 12px; min-width: 12px; fill: currentColor; margin-right: 5px; flex: none; }
         .stat-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .stat-value-sm { font-size: 16px; font-weight: 700; color: var(--text-main); }
         .stat-split { width: 58%; height: 1px; background: var(--line); margin: 4px auto 0; }
-        .stat-vps { margin-top: 6px; padding: 6px 10px; border-radius: 8px; width: 100%; background: var(--surface-2); border: 1px solid var(--line); font-size: 11px; font-weight: 600; color: var(--text-sub); line-height: 1.45; font-variant-numeric: tabular-nums; }
-        .stat-vps b { color: var(--primary); }
+        .stat-vps { width: 100%; border-radius: 11px; background: #08101e; border: 1px solid var(--line); overflow: hidden; }
+        .zx-vps-table { width: 100%; border-collapse: collapse; margin: 0; font-variant-numeric: tabular-nums; }
+        .zx-vps-table th {
+            background: rgba(23, 32, 48, 0.85) !important; color: var(--text-sub) !important;
+            font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: .06em; padding: 7px 10px; text-align: left;
+            border-bottom: 1px solid var(--line);
+        }
+        .zx-vps-table th:nth-child(n+2), .zx-vps-table td.num { text-align: right; }
+        .zx-vps-table td {
+            padding: 8px 10px; font-size: 11.5px; color: var(--text-main);
+            border-bottom: 1px solid rgba(30, 41, 59, 0.65); vertical-align: middle;
+        }
+        .zx-vps-table tr:last-child td { border-bottom: none; }
+        .zx-vps-table .m-lbl { font-weight: 700; color: var(--text-sub); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .top-nav .zx-cmd-trigger { background: rgba(15, 25, 45, 0.78) !important; border: 1px solid #263449 !important; color: #cbd5e1 !important; padding: 7px 12px !important; gap: 6px !important; display: inline-flex !important; align-items: center !important; font-size: 12px !important; font-weight: 600 !important; }
+        .zx-vps-table .m-lbl i { color: var(--primary); font-size: 13px; }
+        .zx-vps-table .m-total { font-family: 'JetBrains Mono', monospace; color: var(--text-sub); font-weight: 600; white-space: nowrap; }
+        .zx-vps-table .m-used { font-family: 'JetBrains Mono', monospace; color: var(--text-main); font-weight: 700; white-space: nowrap; }
+        .zx-vps-table .m-free { font-family: 'JetBrains Mono', monospace; color: var(--success); font-weight: 700; white-space: nowrap; }
+        .zx-vps-table .m-free.warn { color: var(--warning); }
+        .zx-vps-table .m-free.crit { color: var(--danger); }
+        .zx-vps-bar { width: 100%; max-width: 72px; height: 3px; border-radius: 99px; background: rgba(148, 163, 184, 0.16); margin: 4px 0 0 auto; overflow: hidden; }
+        .zx-vps-bar > i { display: block; height: 100%; border-radius: 99px; background: var(--primary); transition: width 260ms ease; }
+        .zx-vps-bar > i.warn { background: var(--warning); }
+        .zx-vps-bar > i.crit { background: var(--danger); }
+        .zx-proc-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.25); color: #bae6fd; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; }
 
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
             .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+            #cardPublic { grid-column: 1 / -1; }
+        }
+        @media (max-width: 768px) {
             .stat-card { padding: 16px 12px; }
+            .stat-card.stat-duo { padding: 14px; }
             .stat-value { font-size: 21px; }
             .live-chip { display: none; }
+            .zx-vps-table th, .zx-vps-table td { padding: 7px 7px; font-size: 11px; }
         }
         @media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
 
@@ -656,12 +696,37 @@
 
         <div class="stats-grid">
             <div class="stat-card stat-duo" id="cardPublic" style="display: none;">
-                <div class="stat-icon-wrapper"><svg viewBox="0 0 24 24" style="fill: var(--success);" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div>
                 <div class="stat-info">
-                    <p class="stat-value" id="countPublic"><span class="zx-skel zx-skel-num" aria-label="Memuat"></span></p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg> <span>Server Publik</span></p>
-                    <div class="stat-split"></div>
-                    <p class="stat-value stat-value-sm" id="usersPublic"><span class="zx-skel zx-skel-pill" aria-label="Memuat"></span></p><p class="stat-title"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> <span>User Publik</span></p>
-                    <div class="stat-vps" id="vpsPublic">RAM: <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span> · CPU: <span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                    <div class="stat-duo-head">
+                        <div class="stat-duo-title">
+                            <div class="stat-icon-wrapper"><svg viewBox="0 0 24 24" style="fill: var(--success);" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div>
+                            <div>
+                                <div class="stat-duo-name">Panel Server Publik</div>
+                                <div class="stat-duo-sub">Node DE · Telemetri VPS</div>
+                            </div>
+                        </div>
+                        <div class="stat-duo-counters">
+                            <div class="stat-mini-pill">
+                                <span class="mini-lbl">Server</span>
+                                <span class="mini-val" id="countPublic"><span class="zx-skel zx-skel-pill" style="width:42px;height:18px;" aria-label="Memuat"></span></span>
+                            </div>
+                            <div class="stat-mini-pill">
+                                <span class="mini-lbl">User</span>
+                                <span class="mini-val" id="usersPublic"><span class="zx-skel zx-skel-pill" style="width:42px;height:18px;" aria-label="Memuat"></span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-vps" id="vpsPublic">
+                        <table class="zx-vps-table" aria-label="Statistik Resource Node Publik">
+                            <thead><tr><th>Metrik</th><th>Total</th><th>Pakai</th><th>Kosong</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="m-lbl"><i class="ri-ram-line" aria-hidden="true"></i>RAM</span></td><td class="num"><span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></td><td class="num">-</td><td class="num">-</td></tr>
+                                <tr><td><span class="m-lbl"><i class="ri-cpu-line" aria-hidden="true"></i>CPU</span></td><td class="num"><span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></td><td class="num">-</td><td class="num">-</td></tr>
+                                <tr><td><span class="m-lbl"><i class="ri-hard-drive-2-line" aria-hidden="true"></i>Disk</span></td><td class="num"><span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></td><td class="num">-</td><td class="num">-</td></tr>
+                                <tr><td><span class="m-lbl"><i class="ri-chip-line" aria-hidden="true"></i>Prosesor</span></td><td class="num" colspan="3"><span class="zx-wave-dots" aria-hidden="true"><i></i><i></i><i></i></span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
             <div class="stat-card" id="boxTotalUserPanel" style="display: none;">
@@ -1349,32 +1414,72 @@
                         ? GlobalConfig.normalizeNodeTelemetry(mode, nodes[mode])
                         : nodes[mode];
                     const hasData = info && (info.online || Number(info.memoryTotalMb || 0) > 0 || info.cpuThreads);
+                    const toneCls = (pct) => (pct >= 90 ? 'crit' : (pct >= 70 ? 'warn' : ''));
+                    const barHtml = (pct) => {
+                        if (!Number.isFinite(pct)) return '';
+                        const w = Math.max(0, Math.min(100, Math.round(pct)));
+                        return `<div class="zx-vps-bar"><i class="${toneCls(w)}" style="width:${w}%"></i></div>`;
+                    };
                     if (!hasData) {
-                        el.innerHTML = 'VPS: <b style="color:var(--danger)">Offline</b>';
+                        el.innerHTML = `<table class="zx-vps-table" aria-label="Statistik Node Offline"><tbody><tr><td><span class="m-lbl"><i class="ri-server-line" aria-hidden="true"></i>Status VPS</span></td><td class="num" colspan="3"><b style="color:var(--danger)">Offline</b></td></tr></tbody></table>`;
                         return;
                     }
                     const memUsed = Number(info.memoryUsedMb ?? info.memoryAllocatedMb ?? 0);
                     const memTotal = Number(info.osMemoryMb || 0) > 0 ? Number(info.osMemoryMb) : Number(info.memoryTotalMb || 0);
                     const memFree = Math.max(0, memTotal > 0 ? memTotal - memUsed : Number(info.memoryFreeMb || 0));
-                    const ramTxt = memTotal > 0
-                        ? `Total ${fmtGb(memTotal)} · Pakai ${fmtGb(memUsed)} · Kosong ${fmtGb(memFree)}`
-                        : `Pakai ${fmtGb(memUsed)}`;
-                    let cpuTxt;
+                    const memPct = memTotal > 0 ? (memUsed / memTotal) * 100 : NaN;
+
+                    let cpuTotalTxt = '-';
+                    let cpuUsedTxt = '-';
+                    let cpuFreeTxt = '-';
+                    let cpuPct = NaN;
                     if ((info.cpuSource === 'vps-agent' || info.cpuSource === 'wings-live') && info.cpuUsedPercent !== undefined && info.cpuUsedPercent !== null) {
-                        const thr = info.cpuThreads ? `${info.cpuThreads} vCPU` : '100%';
-                        cpuTxt = `Total ${thr} · Pakai ${info.cpuUsedPercent}% · Kosong ${info.cpuFreePercent ?? Math.max(0, 100 - info.cpuUsedPercent)}%`;
+                        cpuTotalTxt = info.cpuThreads ? `${info.cpuThreads} vCPU` : '100%';
+                        cpuPct = Number(info.cpuUsedPercent || 0);
+                        cpuUsedTxt = `${cpuPct}%`;
+                        cpuFreeTxt = `${info.cpuFreePercent ?? Math.max(0, 100 - cpuPct)}%`;
                     } else if (Number(info.cpuThreads || 0) > 0 && Number(info.cpuCapacityPercent || 0) > 0) {
-                        const freeCap = Math.max(0, info.cpuCapacityPercent - Number(info.cpuAllocatedPercent || 0));
-                        cpuTxt = `Total ${info.cpuThreads} vCPU (${info.cpuCapacityPercent}%) · Pakai ${info.cpuAllocatedPercent || 0}% · Kosong ${freeCap}%`;
+                        const usedAlloc = Number(info.cpuAllocatedPercent || 0);
+                        const cap = Number(info.cpuCapacityPercent || 0);
+                        cpuTotalTxt = `${info.cpuThreads} vCPU`;
+                        cpuPct = (usedAlloc / cap) * 100;
+                        cpuUsedTxt = `${usedAlloc}%`;
+                        cpuFreeTxt = `${Math.max(0, cap - usedAlloc)}%`;
                     } else {
-                        cpuTxt = `Pakai ${info.cpuAllocatedPercent || 0}% (Total CPU perlu vps-agent)`;
+                        cpuUsedTxt = `${info.cpuAllocatedPercent || 0}%`;
                     }
+
                     const dskTotal = Number(info.diskTotalMb || 0);
                     const dskUsed = Number(info.diskUsedMb ?? info.diskAllocatedMb ?? 0);
                     const dskFree = Number(info.diskFreeMb ?? Math.max(0, dskTotal - dskUsed));
-                    const dskTxt = dskTotal > 0 ? `<br>Disk: <b>Total ${fmtGb(dskTotal)} · Pakai ${fmtGb(dskUsed)} · Kosong ${fmtGb(dskFree)}</b>` : '';
-                    const procTxt = info.processor ? `<br>Prosesor: <b>${esc(info.processor)}</b>` : '';
-                    el.innerHTML = `RAM: <b>${ramTxt}</b><br>CPU: <b>${cpuTxt}</b>${dskTxt}${procTxt}`;
+                    const dskPct = dskTotal > 0 ? (dskUsed / dskTotal) * 100 : NaN;
+
+                    const rowsHtml = [
+                        `<tr>
+                            <td><span class="m-lbl"><i class="ri-ram-line" aria-hidden="true"></i>RAM</span></td>
+                            <td class="num m-total">${memTotal > 0 ? fmtGb(memTotal) : '-'}</td>
+                            <td class="num m-used">${fmtGb(memUsed)}${barHtml(memPct)}</td>
+                            <td class="num m-free ${toneCls(memPct)}">${memTotal > 0 ? fmtGb(memFree) : '-'}</td>
+                        </tr>`,
+                        `<tr>
+                            <td><span class="m-lbl"><i class="ri-cpu-line" aria-hidden="true"></i>CPU</span></td>
+                            <td class="num m-total">${esc(cpuTotalTxt)}</td>
+                            <td class="num m-used">${esc(cpuUsedTxt)}${barHtml(cpuPct)}</td>
+                            <td class="num m-free ${toneCls(cpuPct)}">${esc(cpuFreeTxt)}</td>
+                        </tr>`,
+                        dskTotal > 0 ? `<tr>
+                            <td><span class="m-lbl"><i class="ri-hard-drive-2-line" aria-hidden="true"></i>Disk</span></td>
+                            <td class="num m-total">${fmtGb(dskTotal)}</td>
+                            <td class="num m-used">${fmtGb(dskUsed)}${barHtml(dskPct)}</td>
+                            <td class="num m-free ${toneCls(dskPct)}">${fmtGb(dskFree)}</td>
+                        </tr>` : '',
+                        info.processor ? `<tr>
+                            <td><span class="m-lbl"><i class="ri-chip-line" aria-hidden="true"></i>Prosesor</span></td>
+                            <td class="num" colspan="3"><span class="zx-proc-badge">${esc(info.processor)}</span></td>
+                        </tr>` : ''
+                    ].join('');
+
+                    el.innerHTML = `<table class="zx-vps-table" aria-label="Statistik Resource Node Publik"><thead><tr><th>Metrik</th><th>Total</th><th>Pakai</th><th>Kosong</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
                 });
             } catch { /* biarkan kartu menampilkan status sebelumnya bila node timeout */ }
         }
