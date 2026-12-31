@@ -113,7 +113,7 @@
         a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
         .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
-        section { padding: 68px 0; scroll-margin-top: 80px; }
+        section { padding: 68px 0; scroll-margin-top: 96px; }
         section + section { border-top: 1px solid var(--line); }
 
         /* Navbar */
@@ -599,7 +599,7 @@
     <button type="button" class="play-toggle" id="promoPlayToggle" aria-label="Putar atau jeda slide promo"><i class="ri-pause-line" aria-hidden="true"></i></button>
 </div>
 
-<script src="page-loader.js?v=81"></script>
+<script src="page-loader.js?v=82"></script>
 <script src="config.js?v=84"></script>
 
 <header class="navbar">
@@ -1341,12 +1341,28 @@
                 }
             });
         }
-        document.querySelectorAll('.nav-anchors a.nav-a[href^="#"]').forEach((link) => {
+        const navAnchors = Array.from(document.querySelectorAll('.nav-anchors a.nav-a[href^="#"]'));
+        navAnchors.forEach((link) => {
             link.addEventListener('click', () => {
-                document.querySelectorAll('.nav-anchors a.nav-a').forEach((n) => n.classList.remove('is-active'));
+                navAnchors.forEach((n) => n.classList.remove('is-active'));
                 link.classList.add('is-active');
             });
         });
+        if ('IntersectionObserver' in window && navAnchors.length) {
+            const secMap = navAnchors
+                .map((a) => ({ a, el: document.querySelector(a.getAttribute('href')) }))
+                .filter((item) => item.el);
+            const spyObs = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    const hit = secMap.find((x) => x.el === entry.target);
+                    if (!hit) return;
+                    navAnchors.forEach((n) => n.classList.remove('is-active'));
+                    hit.a.classList.add('is-active');
+                });
+            }, { rootMargin: '-32% 0px -54% 0px', threshold: 0.05 });
+            secMap.forEach((item) => spyObs.observe(item.el));
+        }
     }
 })();
 </script>
@@ -1354,6 +1370,6 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js"></script>
-<script defer src="motion-fx.js?v=9"></script>
+<script defer src="motion-fx.js?v=10"></script>
 </body>
 </html>

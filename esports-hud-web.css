@@ -114,10 +114,32 @@ body.lite-mode header.topbar {
     width: 100% !important;
     max-width: none !important;
     margin: 0 !important;
-    display: flex;
-    align-items: center;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
     gap: 14px !important;
     padding: 9px 0 !important;
+}
+
+.navbar .brand {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    color: #f8fafc !important;
+    text-decoration: none !important;
+    font-weight: 800 !important;
+    font-size: 1.08rem !important;
+    flex-shrink: 0 !important;
+}
+
+.navbar .brand svg {
+    width: 30px !important;
+    height: 30px !important;
+    flex-shrink: 0 !important;
+}
+
+.navbar .nav-link-plain {
+    text-decoration: none !important;
 }
 
 /* Post-login & Standalone Glassy V10 Capsule Topbar */

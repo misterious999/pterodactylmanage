@@ -382,14 +382,24 @@
     <link rel="stylesheet" href="esports-hud-web.css?v=6">
 </head>
 <body>
-    <script src="page-loader.js?v=81"></script>
+    <script src="page-loader.js?v=82"></script>
     <script>try { if (localStorage.getItem('lite_mode') === 'true') document.body.classList.add('lite-mode'); } catch (e) {}</script>
 
     <main class="container">
         <header class="topbar">
             <div class="brand">
-                <div class="brand-icon" aria-hidden="true">
-                    <i class="ri-inbox-2-line"></i>
+                <div class="brand-icon" aria-hidden="true" style="padding:8px;">
+                    <svg viewBox="0 0 64 64" width="32" height="32" fill="none" aria-hidden="true">
+                        <rect x="2.5" y="2.5" width="59" height="59" rx="16.5" fill="#0d1729" stroke="#38bdf8" stroke-width="2.4"/>
+                        <rect x="5.5" y="5.5" width="53" height="53" rx="13.8" fill="none" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1.2"/>
+                        <polygon points="15.5,15.5 48,15.5 39,21.5 22.5,21.5" fill="#ffffff"/>
+                        <polygon points="48,15.5 32.5,31 32,26 39,21.5" fill="#cbd5e1"/>
+                        <polygon points="24.5,24.8 30.2,24.8 18,39.5 22,30.5" fill="#7dd3fc"/>
+                        <polygon points="46,23.5 41.5,33.5 35.5,39.2 41,30" fill="#38bdf8"/>
+                        <polygon points="16,48.5 31.5,33.2 32,38 25,42.5" fill="#7dd3fc"/>
+                        <polygon points="16,48.5 48.5,48.5 41.5,42.5 25,42.5" fill="#0ea5e9"/>
+                        <path d="M 32 25.2 L 33.4 30.6 L 38.8 32 L 33.4 33.4 L 32 38.8 L 30.6 33.4 L 25.2 32 L 30.6 30.6 Z" fill="#ffffff"/>
+                    </svg>
                 </div>
                 <div>
                     <h1>Kotak Masukan</h1>
@@ -405,9 +415,17 @@
                     <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
                     Toko
                 </a>
+                <a href="/status" class="nav-btn">
+                    <i class="ri-pulse-line" aria-hidden="true"></i>
+                    Status
+                </a>
                 <a href="/" class="nav-btn">
                     <i class="ri-home-5-line" aria-hidden="true"></i>
                     Beranda
+                </a>
+                <a href="/inbox" class="nav-btn is-active" aria-current="page">
+                    <i class="ri-inbox-2-line" aria-hidden="true"></i>
+                    Masukan
                 </a>
                 <a href="login.html" id="btnNavLogin" class="nav-btn primary" style="display: none;">
                     <i class="ri-login-box-line" aria-hidden="true"></i>
@@ -504,7 +522,11 @@
                 </div>
 
                 <div id="suggestionList" class="feed-list">
-                    <div class="empty-state">Memuat daftar Kotak Masukan...</div>
+                    <div class="zx-orbital-wrap">
+                        <span class="zx-orbital zx-orbital-sm" aria-hidden="true"><span class="zx-orbital-core"></span></span>
+                        <div class="zx-orbital-title">Memuat Kotak Masukan</div>
+                        <div class="zx-orbital-sub">Menyinkronkan daftar saran &amp; balasan resmi dari Owner...</div>
+                    </div>
                 </div>
             </section>
         </div>
@@ -938,6 +960,6 @@
 
         refreshAuthSession();
     </script>
-    <script defer src="motion-fx.js?v=9"></script>
+    <script defer src="motion-fx.js?v=10"></script>
 </body>
 </html>

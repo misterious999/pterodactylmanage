@@ -216,7 +216,7 @@
     <link rel="stylesheet" href="esports-hud-web.css?v=6">
 </head>
 <body>
-    <script src="page-loader.js?v=81"></script>
+    <script src="page-loader.js?v=82"></script>
 
     <main>
         <div id="accessDenied" class="access-denied">
@@ -243,11 +243,14 @@
                         <p class="subtitle">Pengaturan siklus aktif dan otorisasi akses pengguna ke dalam Control Center.</p>
                     </div>
                 </div>
-                <nav aria-label="Navigasi kembali">
+                <nav aria-label="Navigasi kembali" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <a href="dashboard.html" class="back-btn">
                         <i class="ri-arrow-left-line" aria-hidden="true"></i>
                         Dashboard
                     </a>
+                    <a href="manage_panel_users.html" class="nav-link-plain" style="text-decoration:none;">Akses Web</a>
+                    <a href="manage_expired.html" class="nav-link-plain is-active" style="text-decoration:none;">Lisensi</a>
+                    <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i> <span>Cari</span> <kbd>Ctrl+K</kbd></button>
                 </nav>
             </header>
 
@@ -687,6 +690,6 @@
             });
         }
     </script>
-    <script defer src="motion-fx.js?v=9"></script>
+    <script defer src="motion-fx.js?v=10"></script>
 </body>
 </html>

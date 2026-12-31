@@ -201,7 +201,7 @@
     <link rel="stylesheet" href="esports-hud-web.css?v=6">
 </head>
 <body>
-    <script src="page-loader.js?v=81"></script>
+    <script src="page-loader.js?v=82"></script>
 
     <header class="zx-capsule-topbar">
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -222,11 +222,13 @@
             <span class="zx-capsule-chip">Alokasi Server</span>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <nav aria-label="Navigasi kembali">
+            <nav aria-label="Navigasi kembali" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <a href="dashboard.html" class="btn-back" style="margin-bottom:0 !important;">
                     <i class="ri-arrow-left-line" aria-hidden="true"></i>
                     Dashboard
                 </a>
+                <a href="manage_ptero_users.html?mode=public" class="nav-link-plain" style="text-decoration:none;">Deploy</a>
+                <a href="manage_ptero_servers.html?mode=public" class="nav-link-plain is-active" style="text-decoration:none;">Tambah Server</a>
             </nav>
             <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i> <span>Cari Cepat</span> <kbd>Ctrl+K</kbd></button>
             <span id="expiryTimerNav" class="expiry-timer" style="margin-left:0;"></span>
@@ -1592,6 +1594,6 @@
             });
         }
     </script>
-    <script defer src="motion-fx.js?v=9"></script>
+    <script defer src="motion-fx.js?v=10"></script>
 </body>
 </html>

@@ -171,18 +171,22 @@
     <link rel="stylesheet" href="esports-hud-web.css?v=6">
 </head>
 <body>
-    <script src="page-loader.js?v=81"></script>
+    <script src="page-loader.js?v=82"></script>
     <script>try { if (localStorage.getItem('lite_mode') === 'true') document.body.classList.add('lite-mode'); } catch (e) {}</script>
 
     <main class="container">
         <header class="header zx-capsule-topbar">
             <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg> Kelola Etalase Produk</h1>
-            <nav aria-label="Navigasi kembali">
-                <a href="dashboard.html" class="btn-back">
-                    <i class="ri-arrow-left-line" aria-hidden="true"></i>
-                    Dashboard
-                </a>
-            </nav>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <nav aria-label="Navigasi kembali" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <a href="dashboard.html" class="btn-back">
+                        <i class="ri-arrow-left-line" aria-hidden="true"></i>
+                        Dashboard
+                    </a>
+                    <a href="/store" class="nav-link-plain" style="text-decoration:none;">Lihat Toko</a>
+                </nav>
+                <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i> <span>Cari</span> <kbd>Ctrl+K</kbd></button>
+            </div>
         </header>
 
         <div class="card">
@@ -1354,6 +1358,6 @@
             }
         };
     </script>
-    <script defer src="motion-fx.js?v=9"></script>
+    <script defer src="motion-fx.js?v=10"></script>
 </body>
 </html>

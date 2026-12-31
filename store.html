@@ -861,7 +861,7 @@
     <link rel="stylesheet" href="esports-hud-web.css?v=6">
 </head>
 <body>
-    <script src="page-loader.js?v=81"></script>
+    <script src="page-loader.js?v=82"></script>
 
     <header class="navbar">
         <div class="nav-inner">
@@ -882,6 +882,7 @@
             <nav class="nav-actions" aria-label="Navigasi Toko">
                 <div class="store-nav-drawer" id="storeNavDrawer">
                     <a href="/" class="nav-link-plain"><i class="ri-home-5-line" aria-hidden="true"></i> <span>Beranda</span></a>
+                    <a href="/store" class="nav-link-plain is-active"><i class="ri-shopping-bag-3-line" aria-hidden="true"></i> <span>Toko</span></a>
                     <a href="/status" class="nav-link-plain" title="Status Node"><i class="ri-pulse-line" aria-hidden="true"></i> <span>Status Node</span></a>
                     <span class="nav-sep" aria-hidden="true"></span>
                     <button type="button" class="zx-cmd-trigger" data-zx-cmd aria-label="Menu cepat Ctrl+K"><i class="ri-search-2-line" aria-hidden="true"></i> <span>Cari</span> <kbd>Ctrl+K</kbd></button>
@@ -960,6 +961,18 @@
         <div class="section-head-row">
             <h2 class="section-title">Katalog Layanan</h2>
             <span class="catalog-count-pill" id="catalogResultCount">Memuat katalog...</span>
+        </div>
+
+        <div style="margin:0 5% 14px;padding:12px 15px;border-radius:14px;background:rgba(16,22,34,0.9);border:1px solid rgba(56,189,248,0.28);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:12px;min-width:220px;flex:1;">
+                <img src="/maskot-zeroixdark.jpg" alt="Maskot ZeroixDark" width="46" height="46" loading="lazy" style="width:46px;height:46px;border-radius:12px;object-fit:cover;border:1px solid rgba(56,189,248,0.42);flex-shrink:0;background:#08101e;">
+                <div style="font-size:12.8px;color:#cbd5e1;line-height:1.45;">
+                    <b style="color:#f8fafc;">Baru pertama kali pesan?</b> Pilih produk sesuai kebutuhan, lalu bayar QRIS dari aplikasi apa saja &mdash; akun panel langsung aktif otomatis.
+                </div>
+            </div>
+            <button type="button" class="btn-renew-quick btn-advisor-quick" onclick="bukaModalAdvisor()" style="min-height:40px;">
+                <i class="ri-compass-3-line" aria-hidden="true"></i> Bantu Pilih Paket
+            </button>
         </div>
 
         <div id="promoBannerStrip" class="promo-strip" hidden>
@@ -4758,6 +4771,6 @@
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js"></script>
-    <script defer src="motion-fx.js?v=9"></script>
+    <script defer src="motion-fx.js?v=10"></script>
 </body>
 </html>

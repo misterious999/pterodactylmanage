@@ -135,8 +135,16 @@
         '.zx-badge-checking { border-color: rgba(56, 189, 248, 0.35) !important; color: #7dd3fc !important; background: rgba(14, 165, 233, 0.1) !important; }',
         '.zx-reveal { animation: zxFadeRise 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }',
 
+        /* Branded ZeroixDark Glassy Capsule Splash Overlay */
+        '#zxSplash { position: fixed; inset: 0; z-index: 2147482900; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(6, 11, 22, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); opacity: 1; transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), visibility 280ms ease; }',
+        '#zxSplash.zx-splash-out { opacity: 0; visibility: hidden; pointer-events: none; }',
+        '.zx-splash-pill { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 999px; background: linear-gradient(180deg, rgba(20, 34, 58, 0.92) 0%, rgba(10, 17, 31, 0.96) 100%); border: 1px solid rgba(56, 189, 248, 0.36); box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.18), 0 24px 56px rgba(0, 0, 0, 0.65); max-width: min(92vw, 380px); }',
+        '.zx-splash-copy { display: flex; flex-direction: column; min-width: 0; }',
+        '.zx-splash-title { font-family: "Plus Jakarta Sans", "Sora", system-ui, sans-serif; font-size: 13.5px; font-weight: 800; color: #f8fafc; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+        '.zx-splash-sub { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #7dd3fc; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+
         /* Reduced motion & Lite mode safeguards */
-        'body.lite-mode #zxLoader, body.lite-mode #zxNetLoader { display: none !important; }',
+        'body.lite-mode #zxLoader, body.lite-mode #zxNetLoader, body.lite-mode #zxSplash { display: none !important; }',
         'body.lite-mode .zx-orbital::before, body.lite-mode .zx-orbital::after, body.lite-mode .zx-orbital-core, body.lite-mode .zx-btn-spinner, body.lite-mode .zx-wave-dots i, body.lite-mode .zx-skel, body.lite-mode .zx-bar-sweep, body.lite-mode .zx-marker-checking, body.lite-mode .zx-reveal { animation: none !important; }',
         '@media (prefers-reduced-motion: reduce) { .zx-orbital::before, .zx-orbital::after, .zx-orbital-core, .zx-btn-spinner, .zx-wave-dots i, .zx-skel, .zx-bar-sweep, .zx-marker-checking, .zx-reveal, #zxNetLoader::after { animation: none !important; } }'
     ].join('\n');
@@ -230,6 +238,77 @@
     netBar.setAttribute('aria-hidden', 'true');
     (document.body || document.documentElement).appendChild(netBar);
 
+    var splashEl = null;
+    var splashHideTimer = null;
+
+    function buildSplash(label, sub) {
+        if (splashEl && splashEl.parentNode) {
+            var t = splashEl.querySelector('.zx-splash-title');
+            var s = splashEl.querySelector('.zx-splash-sub');
+            if (t && label) t.textContent = label;
+            if (s && sub) s.textContent = sub;
+            splashEl.classList.remove('zx-splash-out');
+            return splashEl;
+        }
+        var el = document.createElement('div');
+        el.id = 'zxSplash';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        el.innerHTML = '<div class="zx-splash-pill">'
+            + '<span class="zx-orbital zx-orbital-sm" aria-hidden="true"><span class="zx-orbital-core"></span></span>'
+            + '<div class="zx-splash-copy">'
+            + '<span class="zx-splash-title">ZeroixDark Control</span>'
+            + '<span class="zx-splash-sub">Memuat antarmuka...</span>'
+            + '</div></div>';
+        if (label) el.querySelector('.zx-splash-title').textContent = label;
+        if (sub) el.querySelector('.zx-splash-sub').textContent = sub;
+        (document.body || document.documentElement).appendChild(el);
+        splashEl = el;
+        return el;
+    }
+
+    function hideSplashOverlay(immediate) {
+        if (!splashEl) return;
+        clearTimeout(splashHideTimer);
+        if (immediate) {
+            if (splashEl.parentNode) splashEl.remove();
+            return;
+        }
+        splashEl.classList.add('zx-splash-out');
+        setTimeout(function () {
+            if (splashEl && splashEl.classList.contains('zx-splash-out') && splashEl.parentNode) {
+                splashEl.remove();
+            }
+        }, 300);
+    }
+
+    // Expose showSplash / hideSplash inside ZeroixLoader
+    var manualSplash = false;
+    window.ZeroixLoader.showSplash = function (label, sub) {
+        if (reduce) return;
+        manualSplash = true;
+        clearTimeout(splashHideTimer);
+        buildSplash(label || 'ZeroixDark', sub || 'Menyiapkan data...');
+    };
+    window.ZeroixLoader.hideSplash = function () {
+        manualSplash = false;
+        hideSplashOverlay(false);
+    };
+
+    var pathLower = (window.location.pathname || '/').toLowerCase();
+    var isSplashRoute = /\/(dashboard|store|status|inbox|manage_)/.test(pathLower) || pathLower === '/' || pathLower === '/index.html';
+    var splashStartedAt = Date.now();
+    if (isSplashRoute) {
+        var routeSub = pathLower.includes('dashboard') ? 'Sinkronisasi Control Center...'
+            : pathLower.includes('store') ? 'Memuat katalog & node QRIS...'
+            : pathLower.includes('status') ? 'Mengecek kesiapan server...'
+            : pathLower.includes('inbox') ? 'Membuka Kotak Masukan...'
+            : pathLower.includes('manage_') ? 'Menyiapkan panel kelola...'
+            : 'Menyiapkan platform ZeroixDark...';
+        buildSplash('ZeroixDark', routeSub);
+        setTimeout(function () { if (!manualSplash) hideSplashOverlay(false); }, 1800);
+    }
+
     var progress = 16;
     var closed = false;
     var trickleTimer = null;
@@ -249,6 +328,13 @@
         closed = true;
         clearInterval(trickleTimer);
         fill.style.width = '100%';
+        if (!manualSplash) {
+            var elapsed = Date.now() - splashStartedAt;
+            var minShowMs = 520;
+            var waitSplash = isSplashRoute ? Math.max(0, minShowMs - elapsed) : 0;
+            clearTimeout(splashHideTimer);
+            splashHideTimer = setTimeout(function () { if (!manualSplash) hideSplashOverlay(false); }, waitSplash);
+        }
         setTimeout(function () {
             bar.classList.add('zx-hide');
             setTimeout(function () {
@@ -262,7 +348,7 @@
     else window.addEventListener('load', closeLoader, { once: true });
     setTimeout(closeLoader, 2400);
 
-    // Trigger page progress bar again when clicking same-origin links
+    // Trigger page progress bar & orbital capsule splash again when clicking same-origin links
     document.addEventListener('click', function (ev) {
         if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
         var anchor = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
@@ -278,6 +364,7 @@
             bar.classList.remove('zx-hide');
             if (!bar.parentNode) (document.body || document.documentElement).appendChild(bar);
             startTrickle();
+            buildSplash('ZeroixDark', 'Membuka halaman...');
         } catch {
             // Abaikan URL tidak valid
         }
@@ -308,7 +395,7 @@
 
     window.addEventListener('pageshow', function (e) {
         if (!e.persisted) return;
-        document.querySelectorAll('#zxLoader').forEach(function (n) { n.remove(); });
+        document.querySelectorAll('#zxLoader, #zxSplash').forEach(function (n) { n.remove(); });
         netBar.classList.remove('is-active');
     });
 })();

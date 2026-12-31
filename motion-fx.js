@@ -54,9 +54,12 @@
             '.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }',
             '.lenis.lenis-stopped { overflow: hidden; }',
 
-            /* Floating Kotak Masukan & Back-to-Top */
-            '#zxKotakMasukanFab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 9490; min-height: 44px; padding: 10px 15px; border-radius: 999px; border: 1px solid #3b82f6; background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 12px 26px rgba(0, 0, 0, 0.45); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: "Plus Jakarta Sans", "Sora", system-ui, sans-serif; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform 150ms ease, filter 150ms ease, border-color 150ms ease; }',
-            '#zxKotakMasukanFab:hover { filter: brightness(1.08); border-color: #93c5fd; transform: translateY(-2px); color: #ffffff; }',
+            /* Floating Kotak Masukan (Glassy V10 Capsule) & Back-to-Top */
+            '#zxKotakMasukanFab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 9490; min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.42); background: linear-gradient(180deg, rgba(20, 34, 58, 0.86) 0%, rgba(10, 17, 31, 0.94) 100%); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); color: #f8fafc; box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.18), 0 14px 32px rgba(0, 0, 0, 0.52); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: "Plus Jakarta Sans", "Sora", system-ui, sans-serif; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform 150ms ease, filter 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }',
+            '#zxKotakMasukanFab svg { color: #38bdf8; }',
+            '#zxKotakMasukanFab.zx-fab-left { right: auto; left: max(18px, env(safe-area-inset-left)); }',
+            'body.lite-mode #zxKotakMasukanFab { background: #101622; backdrop-filter: none; -webkit-backdrop-filter: none; }',
+            '#zxKotakMasukanFab:hover { filter: brightness(1.08); border-color: #7dd3fc; transform: translateY(-2px); color: #ffffff; box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.24), 0 16px 36px rgba(14, 165, 233, 0.22); }',
             '#zxKotakMasukanFab:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }',
             '#zxKotakMasukanFab svg { width: 18px; height: 18px; flex-shrink: 0; }',
             '@media (max-width: 520px) { #zxKotakMasukanFab { padding: 10px 13px; font-size: 12px; gap: 6px; } }',
@@ -359,6 +362,9 @@
         if (document.getElementById('zxKotakMasukanFab')) return;
         var fab = document.createElement('a');
         fab.id = 'zxKotakMasukanFab';
+        if (document.querySelector('.sidebar.zx-v10')) {
+            fab.className = 'zx-fab-left';
+        }
         fab.href = '/inbox';
         fab.setAttribute('aria-label', 'Buka Kotak Masukan');
         fab.setAttribute('title', 'Kotak Masukan & Saran Web');

@@ -203,15 +203,19 @@
 
         .top-controls {
             position: fixed;
-            top: max(16px, env(safe-area-inset-top));
-            right: max(18px, env(safe-area-inset-right));
-            z-index: 60; display: flex; align-items: center; gap: 10px;
+            top: max(14px, env(safe-area-inset-top));
+            right: max(16px, env(safe-area-inset-right));
+            z-index: 60; display: flex; align-items: center; gap: 8px;
+            padding: 6px 8px; border-radius: 999px;
+            background: rgba(14, 24, 42, 0.80); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 12px 28px rgba(0, 0, 0, 0.45);
         }
         .btn-top-home, .dl-btn {
             display: inline-flex; align-items: center; gap: 7px;
-            min-height: 44px; padding: 9px 15px; border-radius: 10px;
-            font-weight: 700; font-size: .84rem;
-            background: var(--glossy-surface); color: var(--ink); border: 1px solid var(--line-strong);
+            min-height: 40px; padding: 8px 14px; border-radius: 999px;
+            font-weight: 700; font-size: .83rem;
+            background: rgba(16, 22, 34, 0.85); color: var(--ink); border: 1px solid var(--line-strong);
             cursor: pointer; text-decoration: none; white-space: nowrap; font-family: inherit;
         }
         .btn-top-home:hover { border-color: var(--accent); color: var(--accent); }
@@ -232,8 +236,12 @@
             pointer-events: none; text-align: center;
         }
         .watermark {
-            position: fixed; top: max(18px, env(safe-area-inset-top)); left: max(20px, env(safe-area-inset-left));
-            z-index: 50; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .95rem;
+            position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left));
+            z-index: 50; display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: .92rem;
+            padding: 7px 14px 7px 8px; border-radius: 999px;
+            background: rgba(14, 24, 42, 0.80); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 12px 28px rgba(0, 0, 0, 0.45);
         }
         .watermark svg { width: 28px; height: 28px; }
         .watermark span b { color: var(--accent); }
