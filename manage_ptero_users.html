@@ -175,7 +175,7 @@
         }
         @keyframes spin { 100% { transform: rotate(360deg); } }
     </style>
-    <link rel="stylesheet" href="ptero-ui.css?v=10">
+    <link rel="stylesheet" href="ptero-ui.css?v=11">
     <link rel="stylesheet" href="esports-hud-web.css?v=7">
 </head>
 <body>
@@ -306,13 +306,17 @@
             <div style="margin-bottom: 15px;">
                 <label id="lblNewEgg">Lingkungan (Egg)</label>
                 <select id="newEggId" style="display: none;">
-                    <option value="15" selected>NodeJS (Bot / Server)</option>
-                    <option value="18">Python (Bot / Server)</option>
+                    <option value="15" data-nest-id="5" selected>[NodeJS] NodeJS (Bot / Server)</option>
+                    <option value="18" data-nest-id="6">[Python] Python (Bot / Server)</option>
                 </select>
-                <button type="button" class="custom-select-trigger" id="trigger_newEggId" aria-labelledby="lblNewEgg label_newEggId" onclick="bukaModalSelect('newEggId', 'PILIH LINGKUNGAN (EGG)', 'Runtime engine eksekusi server')">
-                    <span id="label_newEggId">NodeJS (Bot / Server)</span>
+                <button type="button" class="custom-select-trigger" id="trigger_newEggId" aria-labelledby="lblNewEgg label_newEggId" onclick="bukaModalSelect('newEggId', 'PILIH LINGKUNGAN (EGG)', 'Semua Egg hasil scan dari panel Pterodactyl')">
+                    <span id="label_newEggId">Memindai Egg Panel...</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
                 </button>
+                <div class="egg-scan-bar">
+                    <span id="eggScanStatus_newEggId" class="egg-scan-status" data-state="loading">Memindai daftar egg dari panel...</span>
+                    <button type="button" class="egg-rescan-btn" onclick="scanUlangEggs(this)">Scan Ulang</button>
+                </div>
             </div>
 
             <div id="roleContainer">
@@ -466,7 +470,7 @@
     <div id="modalAiSuccess" class="system-modal-overlay" style="z-index: 999999;"><div class="system-modal-popup mode-success" id="popupSuccessMode"><div class="modal-icon-top" id="iconSuccessMode"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="system-modal-header" id="aiSuccessTitle">STATUS OK</div><div class="system-modal-body" id="aiSuccessBody">Operasi berhasil diselesaikan.</div><div class="system-btn-group"><button class="system-btn btn-success-action" id="btnTutupSuccess" onclick="tutupModal('modalAiSuccess')">Tutup</button></div></div></div>
 
     <script src="config.js?v=84"></script>
-    <script src="api-services.js?v=80"></script>
+    <script src="api-services.js?v=81"></script>
     <script src="db-bridge.js?v=80"></script>
 
     <script>
@@ -497,7 +501,7 @@
             
             Array.from(selectEl.options).forEach((opt, idx) => {
                 const item = document.createElement('div');
-                const isSelected = String(opt.value) === currentVal || (!selectEl.value && idx === selectEl.selectedIndex);
+                const isSelected = idx === selectEl.selectedIndex || (selectEl.selectedIndex < 0 && String(opt.value) === currentVal);
                 item.className = 'select-picker-item' + (isSelected ? ' selected' : '');
                 
                 let optText = opt.text;
@@ -1245,7 +1249,9 @@
             let serverName = document.getElementById('newServerName').value.trim(); 
             
             let locId = (window.GlobalConfig && GlobalConfig.getDefaultDeploy) ? (GlobalConfig.getDefaultDeploy().locationId || "1") : "1";
-            let eggId = document.getElementById('newEggId').value;
+            const eggSelEl = document.getElementById('newEggId');
+            let eggId = eggSelEl.value;
+            const selectedEggOpt = eggSelEl.selectedIndex >= 0 ? eggSelEl.options[eggSelEl.selectedIndex] : null;
             let isAdmin = document.getElementById('newRole').value === "true"; 
             
             if(!username || !password || !email || !serverName || !eggId) { 
@@ -1291,11 +1297,11 @@
                 let allocData = await getFreeNodeAndAllocation(locId);
 
                 btn.innerHTML = `${spinnerSvg} Loading Environment...`;
-                let defaultNest = 5;
-                if(window.GlobalConfig && GlobalConfig.getDefaultDeploy) {
-                    defaultNest = parseInt(GlobalConfig.getDefaultDeploy().nestId) || 5;
+                let defaultNest = parseInt(selectedEggOpt?.dataset?.nestId || '', 10);
+                if(!Number.isFinite(defaultNest) && window.GlobalConfig && GlobalConfig.getDefaultDeploy) {
+                    defaultNest = parseInt(GlobalConfig.getDefaultDeploy().nestId, 10) || 5;
                 }
-                let deployCfg = await apiPtero.resolveEggDeployConfig(eggId, defaultNest);
+                let deployCfg = await apiPtero.resolveEggDeployConfig(eggId, defaultNest || 5);
 
                 btn.innerHTML = `${spinnerSvg} Server Execution...`;
                 let serverPayload = { 
@@ -1479,11 +1485,37 @@
             }, 2000); 
         }
 
+        async function scanUlangEggs(btnEl, forceRefresh = true) {
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.textContent = 'Memindai...';
+            }
+            try {
+                const defaults = (window.GlobalConfig && GlobalConfig.getDefaultDeploy)
+                    ? GlobalConfig.getDefaultDeploy()
+                    : { eggId: 15, nestId: 5 };
+                await apiPtero.populateEggSelect({
+                    selectId: 'newEggId',
+                    statusElId: 'eggScanStatus_newEggId',
+                    preferredEggId: defaults.eggId || 15,
+                    preferredNestId: defaults.nestId || 5,
+                    forceRefresh,
+                    onSync: syncCustomSelect,
+                });
+            } finally {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.textContent = 'Scan Ulang';
+                }
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             syncCustomSelect('newRam');
             syncCustomSelect('newCpu');
             syncCustomSelect('newDisk');
             syncCustomSelect('newEggId');
+            scanUlangEggs(null, false);
         });
 
         ambilDataPtero();

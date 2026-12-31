@@ -197,7 +197,7 @@
         }
         @keyframes spin { 100% { transform: rotate(360deg); } }
     </style>
-    <link rel="stylesheet" href="ptero-ui.css?v=10">
+    <link rel="stylesheet" href="ptero-ui.css?v=11">
     <link rel="stylesheet" href="esports-hud-web.css?v=7">
 </head>
 <body>
@@ -333,13 +333,17 @@
             <div class="input-group">
                 <label id="lblEggId">Lingkungan Server (Egg)</label>
                 <select id="eggId" style="display: none;">
-                    <option value="15" selected>NodeJS (Bot / Server)</option>
-                    <option value="18">Python (Bot / Server)</option>
+                    <option value="15" data-nest-id="5" selected>[NodeJS] NodeJS (Bot / Server)</option>
+                    <option value="18" data-nest-id="6">[Python] Python (Bot / Server)</option>
                 </select>
-                <button type="button" class="custom-select-trigger" id="trigger_eggId" aria-labelledby="lblEggId label_eggId" onclick="bukaModalSelect('eggId', 'PILIH LINGKUNGAN (EGG)', 'Runtime engine eksekusi server')">
-                    <span id="label_eggId">NodeJS (Bot / Server)</span>
+                <button type="button" class="custom-select-trigger" id="trigger_eggId" aria-labelledby="lblEggId label_eggId" onclick="bukaModalSelect('eggId', 'PILIH LINGKUNGAN (EGG)', 'Semua Egg hasil scan dari panel Pterodactyl')">
+                    <span id="label_eggId">Memindai Egg Panel...</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
                 </button>
+                <div class="egg-scan-bar">
+                    <span id="eggScanStatus_eggId" class="egg-scan-status" data-state="loading">Memindai daftar egg dari panel...</span>
+                    <button type="button" class="egg-rescan-btn" onclick="scanUlangEggs(this)">Scan Ulang</button>
+                </div>
             </div>
 
             <div class="grid-2" style="display: none;">
@@ -484,7 +488,7 @@
 
     <script src="config.js?v=84"></script>
     <script src="ui-confirm.js?v=79"></script>
-    <script src="api-services.js?v=80"></script>
+    <script src="api-services.js?v=81"></script>
     <script src="db-bridge.js?v=80"></script>
 
     <script>
@@ -513,7 +517,7 @@
             
             Array.from(selectEl.options).forEach((opt, idx) => {
                 const item = document.createElement('div');
-                const isSelected = String(opt.value) === currentVal || (!selectEl.value && idx === selectEl.selectedIndex);
+                const isSelected = idx === selectEl.selectedIndex || (selectEl.selectedIndex < 0 && String(opt.value) === currentVal);
                 item.className = 'select-picker-item' + (isSelected ? ' selected' : '');
                 
                 let optText = opt.text;
@@ -657,6 +661,32 @@
             setInterval(detakPresensi, 60 * 1000);
         }
         
+        async function scanUlangEggs(btnEl, forceRefresh = true) {
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.textContent = 'Memindai...';
+            }
+            try {
+                const defaults = (window.GlobalConfig && GlobalConfig.getDefaultDeploy)
+                    ? GlobalConfig.getDefaultDeploy()
+                    : { locationId: 1, eggId: 15, nodeId: 1, nestId: 5 };
+                await apiPtero.populateEggSelect({
+                    selectId: 'eggId',
+                    nestInputId: 'nestId',
+                    statusElId: 'eggScanStatus_eggId',
+                    preferredEggId: defaults.eggId || 15,
+                    preferredNestId: defaults.nestId || 5,
+                    forceRefresh,
+                    onSync: syncCustomSelect,
+                });
+            } finally {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.textContent = 'Scan Ulang';
+                }
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             syncCustomSelect('serverRam');
             syncCustomSelect('serverCpu');
@@ -675,6 +705,7 @@
             if(elEggId) elEggId.value = defaults.eggId || 15;
             if(elNodeId) elNodeId.value = defaults.nodeId || 1;
             if(elNestId) elNestId.value = defaults.nestId || 5;
+            scanUlangEggs(null, false);
         });
 
         const spinnerSvg = `<span class="zx-btn-spinner" aria-hidden="true"></span>`;
@@ -1057,8 +1088,10 @@
             let name = document.getElementById('serverName').value.trim();
             
             let locId = document.getElementById('locId').value || "1"; 
-            let eggId = document.getElementById('eggId').value || "15";
-            let nestId = document.getElementById('nestId').value || "5";
+            const eggSelEl = document.getElementById('eggId');
+            let eggId = eggSelEl.value || "15";
+            const selectedEggOpt = eggSelEl.selectedIndex >= 0 ? eggSelEl.options[eggSelEl.selectedIndex] : null;
+            let nestId = selectedEggOpt?.dataset?.nestId || document.getElementById('nestId').value || "5";
             
             if(!uId || !name) return showAiAlert("Data belum lengkap. Pilih pemilik akun serta isi Nama Server sebelum melanjutkan.", "Data Belum Lengkap");
 

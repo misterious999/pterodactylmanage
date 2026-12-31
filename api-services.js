@@ -198,12 +198,13 @@ class PteroAPI {
 
     /**
      * Resolve nestId, eggId, docker_image, startup, dan environment secara dinamis dari panel
-     * berdasarkan ID egg yang diminta (15 = NodeJS, 18/20 = Python).
+     * berdasarkan ID egg (dan optional nestId) yang dipilih dari hasil scan atau default preset.
      */
     async resolveEggDeployConfig(requestedEggId, fallbackNestId = 5) {
         const reqId = parseInt(requestedEggId, 10) || 15;
-        const isPython = reqId === 18 || reqId === 20 || String(requestedEggId || '').toLowerCase().includes('python');
-        const fallback = isPython
+        const reqNest = parseInt(fallbackNestId, 10);
+        const isPythonHint = reqId === 18 || reqId === 20 || String(requestedEggId || '').toLowerCase().includes('python');
+        const fallback = isPythonHint
             ? {
                 nestId: 6,
                 eggId: 18,
@@ -212,7 +213,7 @@ class PteroAPI {
                 environment: { USER_UPLOAD: '0', AUTO_UPDATE: '0', PY_FILE: 'app.py', REQUIREMENTS_FILE: 'requirements.txt', PY_PACKAGES: '' },
             }
             : {
-                nestId: parseInt(fallbackNestId, 10) || 5,
+                nestId: Number.isFinite(reqNest) ? reqNest : 5,
                 eggId: reqId || 15,
                 dockerImage: 'ghcr.io/parkervcp/yolks:nodejs_20',
                 startup: 'if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == "1" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi;  if [[ ! -z ${CUSTOM_ENVIRONMENT_VARIABLES} ]]; then      vars=$(echo ${CUSTOM_ENVIRONMENT_VARIABLES} | tr ";" "\\n");      for line in $vars;     do export $line;     done fi;  /usr/local/bin/${CMD_RUN};',
@@ -221,6 +222,7 @@ class PteroAPI {
 
         let resolvedNestId = fallback.nestId;
         let resolvedEggId = fallback.eggId;
+        let matchedCandidate = null;
 
         try {
             const nestsRes = await this.getNests();
@@ -237,20 +239,22 @@ class PteroAPI {
                 }
             }
 
-            let match = null;
-            if (isPython) {
+            let match = (Number.isFinite(reqNest) && candidates.find(c => c.eggId === reqId && c.nestId === reqNest))
+                || candidates.find(c => c.eggId === reqId);
+
+            if (!match && isPythonHint) {
                 match = candidates.find(c => (c.eggId === 18 || c.eggId === reqId) && /python|phyton/i.test(`${c.eggName} ${c.nestName}`))
                     || candidates.find(c => /python|phyton/i.test(c.eggName))
                     || candidates.find(c => /python|phyton/i.test(c.nestName))
                     || candidates.find(c => c.eggId === 18 || c.eggId === reqId);
-            } else {
-                match = candidates.find(c => c.eggId === reqId && c.nestId === fallback.nestId)
-                    || candidates.find(c => c.eggId === reqId)
-                    || candidates.find(c => /node|bot|js|wa|tele/i.test(c.eggName));
+            } else if (!match) {
+                match = candidates.find(c => /node|bot|js|wa|tele/i.test(c.eggName))
+                    || candidates[0];
             }
             if (match) {
                 resolvedNestId = match.nestId;
                 resolvedEggId = match.eggId;
+                matchedCandidate = match;
             }
         } catch (e) {
             console.warn('[PteroAPI] Gagal memuat daftar nests, memakai fallback egg:', e?.message || e);
@@ -260,16 +264,31 @@ class PteroAPI {
             const eggRes = await this.getEggVariables(resolvedNestId, resolvedEggId);
             const eggAttr = eggRes?.attributes || {};
             const variables = eggAttr.relationships?.variables?.data || [];
-            const preset = {
-                PY_FILE: 'app.py',
-                REQUIREMENTS_FILE: 'requirements.txt',
-                PY_PACKAGES: '',
-                MAIN_FILE: 'index.js',
-                CMD_RUN: 'npm start',
-                INST: 'npm',
-                USER_UPLOAD: '0',
-                AUTO_UPDATE: '0',
-            };
+            const eggMetaText = `${matchedCandidate?.eggName || ''} ${matchedCandidate?.nestName || ''} ${eggAttr.name || ''}`;
+            const resolvedIsPython = matchedCandidate ? /python|phyton/i.test(eggMetaText) : isPythonHint;
+            const resolvedIsNode = matchedCandidate
+                ? /node|bot|js|wa|tele/i.test(eggMetaText) && !resolvedIsPython
+                : (!isPythonHint && reqId === 15);
+
+            const preset = {};
+            if (resolvedIsPython) {
+                Object.assign(preset, {
+                    PY_FILE: 'app.py',
+                    REQUIREMENTS_FILE: 'requirements.txt',
+                    PY_PACKAGES: '',
+                    USER_UPLOAD: '0',
+                    AUTO_UPDATE: '0',
+                });
+            } else if (resolvedIsNode) {
+                Object.assign(preset, {
+                    MAIN_FILE: 'index.js',
+                    CMD_RUN: 'npm start',
+                    INST: 'npm',
+                    USER_UPLOAD: '0',
+                    AUTO_UPDATE: '0',
+                });
+            }
+
             const environment = {};
             for (const v of variables) {
                 const a = v.attributes || {};
@@ -277,17 +296,17 @@ class PteroAPI {
                 if (!key) continue;
                 if (Object.prototype.hasOwnProperty.call(preset, key)) {
                     environment[key] = preset[key];
-                } else if (String(a.rules || '').includes('required')) {
-                    environment[key] = (a.default_value !== undefined && a.default_value !== null && a.default_value !== '') ? String(a.default_value) : 'default';
                 } else if (a.default_value !== undefined && a.default_value !== null && a.default_value !== '') {
                     environment[key] = String(a.default_value);
+                } else if (String(a.rules || '').includes('required')) {
+                    environment[key] = 'default';
                 }
             }
 
             const dockerImagesObj = eggAttr.docker_images || {};
             const dockerValues = Object.values(dockerImagesObj).filter(Boolean);
             let dockerImage = eggAttr.docker_image || dockerValues[0] || fallback.dockerImage;
-            if (!isPython && dockerValues.includes('ghcr.io/parkervcp/yolks:nodejs_20')) {
+            if (resolvedIsNode && dockerValues.includes('ghcr.io/parkervcp/yolks:nodejs_20')) {
                 dockerImage = 'ghcr.io/parkervcp/yolks:nodejs_20';
             }
 
@@ -307,6 +326,170 @@ class PteroAPI {
     // Ganti game (menukar egg server tanpa hardcode ID karena ID berbeda antar panel)
     async getNests() {
         return this._request('/api/application/nests?include=eggs');
+    }
+
+    /**
+     * Memindai seluruh Nest dan Egg dari panel Pterodactyl dalam bentuk daftar datar terurut.
+     * Menjaga opsi bawaan jika endpoint nest tidak tersedia.
+     */
+    async scanAllEggs(forceRefresh = false) {
+        if (!forceRefresh && Array.isArray(this._scannedEggsCache) && this._scannedEggsCache.length) {
+            return this._scannedEggsCache.map(item => ({ ...item }));
+        }
+
+        const fallbackEggs = [
+            { nestId: 5, nestName: 'NodeJS', eggId: 15, eggName: 'NodeJS (Bot / Server)', dockerImage: '', label: '[NodeJS] NodeJS (Bot / Server)', isFallback: true },
+            { nestId: 6, nestName: 'Python', eggId: 18, eggName: 'Python (Bot / Server)', dockerImage: '', label: '[Python] Python (Bot / Server)', isFallback: true },
+        ];
+
+        try {
+            const nestsRes = await this.getNests();
+            const nests = Array.isArray(nestsRes?.data) ? nestsRes.data : [];
+            const scanned = [];
+            const seen = new Set();
+
+            for (const n of nests) {
+                const nAttr = n?.attributes || {};
+                const nestId = parseInt(nAttr.id, 10);
+                const nestName = String(nAttr.name || `Nest #${nestId}`).trim();
+                const eggs = Array.isArray(n?.relationships?.eggs?.data) ? n.relationships.eggs.data : [];
+
+                for (const e of eggs) {
+                    const eAttr = e?.attributes || {};
+                    const eggId = parseInt(eAttr.id, 10);
+                    if (!Number.isFinite(nestId) || !Number.isFinite(eggId)) continue;
+                    const key = `${nestId}:${eggId}`;
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+
+                    const eggName = String(eAttr.name || `Egg #${eggId}`).trim();
+                    scanned.push({
+                        nestId,
+                        nestName,
+                        eggId,
+                        eggName,
+                        dockerImage: String(eAttr.docker_image || ''),
+                        label: `[${nestName}] ${eggName}`,
+                        isFallback: false,
+                    });
+                }
+            }
+
+            if (!scanned.length) return fallbackEggs;
+
+            scanned.sort((a, b) => {
+                const nestCmp = a.nestName.localeCompare(b.nestName, 'id', { sensitivity: 'base' });
+                if (nestCmp !== 0) return nestCmp;
+                return a.eggName.localeCompare(b.eggName, 'id', { sensitivity: 'base' });
+            });
+
+            this._scannedEggsCache = scanned;
+            return scanned.map(item => ({ ...item }));
+        } catch (e) {
+            console.warn('[PteroAPI] Gagal scan daftar egg panel, memakai daftar bawaan:', e?.message || e);
+            return fallbackEggs;
+        }
+    }
+
+    /**
+     * Mengisi elemen <select> pilihan Egg dengan hasil scan panel dan menyinkronkan custom select UI.
+     */
+    async populateEggSelect({
+        selectId,
+        nestInputId = null,
+        statusElId = null,
+        preferredEggId = 15,
+        preferredNestId = null,
+        forceRefresh = false,
+        onSync = null,
+    } = {}) {
+        if (typeof document === 'undefined') return [];
+        const selectEl = document.getElementById(selectId);
+        if (!selectEl) return [];
+
+        const labelEl = document.getElementById('label_' + selectId);
+        const nestEl = nestInputId ? document.getElementById(nestInputId) : null;
+        const statusEl = statusElId ? document.getElementById(statusElId) : null;
+
+        const prevSelectedOpt = selectEl.selectedIndex >= 0 ? selectEl.options[selectEl.selectedIndex] : null;
+        const prevEggId = selectEl.value ? parseInt(selectEl.value, 10) : parseInt(preferredEggId, 10);
+        const prevNestId = prevSelectedOpt?.dataset?.nestId
+            ? parseInt(prevSelectedOpt.dataset.nestId, 10)
+            : (nestEl?.value ? parseInt(nestEl.value, 10) : parseInt(preferredNestId, 10));
+
+        if (labelEl) labelEl.textContent = 'Memindai Egg Panel...';
+        if (statusEl) {
+            statusEl.textContent = 'Memindai semua nest & egg dari panel...';
+            statusEl.dataset.state = 'loading';
+        }
+
+        const eggs = await this.scanAllEggs(forceRefresh);
+
+        if (nestEl && !selectEl.dataset.nestSyncBound) {
+            selectEl.dataset.nestSyncBound = '1';
+            selectEl.addEventListener('change', () => {
+                const activeOpt = selectEl.selectedIndex >= 0 ? selectEl.options[selectEl.selectedIndex] : null;
+                if (activeOpt?.dataset?.nestId) {
+                    nestEl.value = activeOpt.dataset.nestId;
+                }
+            });
+        }
+
+        selectEl.innerHTML = '';
+        for (const item of eggs) {
+            const opt = document.createElement('option');
+            opt.value = String(item.eggId);
+            opt.dataset.nestId = String(item.nestId);
+            opt.dataset.nestName = item.nestName;
+            opt.dataset.eggName = item.eggName;
+            opt.textContent = item.label;
+            selectEl.appendChild(opt);
+        }
+
+        const findIdx = (eId, nId) => {
+            if (Number.isFinite(eId) && Number.isFinite(nId)) {
+                const exact = eggs.findIndex(e => e.eggId === eId && e.nestId === nId);
+                if (exact >= 0) return exact;
+            }
+            if (Number.isFinite(eId)) {
+                const byEgg = eggs.findIndex(e => e.eggId === eId);
+                if (byEgg >= 0) return byEgg;
+            }
+            return -1;
+        };
+
+        let targetIdx = findIdx(prevEggId, prevNestId);
+        if (targetIdx < 0) targetIdx = findIdx(parseInt(preferredEggId, 10), parseInt(preferredNestId, 10));
+        if (targetIdx < 0) targetIdx = eggs.findIndex(e => /node/i.test(`${e.eggName} ${e.nestName}`));
+        if (targetIdx < 0) targetIdx = 0;
+
+        if (selectEl.options.length > 0) {
+            selectEl.selectedIndex = targetIdx;
+            const chosen = selectEl.options[targetIdx];
+            if (nestEl && chosen?.dataset?.nestId) {
+                nestEl.value = chosen.dataset.nestId;
+            }
+        }
+
+        if (typeof onSync === 'function') {
+            onSync(selectId);
+        } else if (labelEl && selectEl.options[selectEl.selectedIndex]) {
+            labelEl.textContent = selectEl.options[selectEl.selectedIndex].text;
+        }
+
+        if (statusEl) {
+            const isFallback = eggs.every(e => e.isFallback);
+            if (isFallback) {
+                statusEl.textContent = 'Panel tidak merespons scan; menampilkan 2 egg bawaan.';
+                statusEl.dataset.state = 'fallback';
+            } else {
+                const nestTotal = new Set(eggs.map(e => e.nestId)).size;
+                statusEl.textContent = `${eggs.length} egg terdeteksi dari ${nestTotal} kategori panel.`;
+                statusEl.dataset.state = 'ready';
+            }
+        }
+
+        return eggs;
     }
 
     // PATCH startup resmi Pterodactyl v1 (PUT ditolak 405).
