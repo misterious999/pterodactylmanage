@@ -440,6 +440,7 @@
                     items.unshift({ icon: 'ri-dashboard-3-line', title: 'Control Center Dashboard', sub: 'Ringkasan node & manajemen', tag: 'Admin', run: function () { window.location.href = '/dashboard.html'; } });
                     if (admRole === 'pemilik') {
                         items.splice(1, 0,
+                            { icon: 'ri-vip-crown-line', title: 'Server Milik User #1', sub: 'Tambah, lihat & hapus server User #1 (Khusus Pemilik)', tag: 'Pemilik', run: function () { window.location.href = '/manage_ptero_servers.html?mode=public&tab=user1#sectionUser1Servers'; } },
                             { icon: 'ri-store-3-line', title: 'Kelola Produk & Voucher', sub: 'Etalase produk, harga role & kode promo', tag: 'Admin', run: function () { window.location.href = '/manage_products.html'; } }
                         );
                     }

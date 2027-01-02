@@ -84,7 +84,7 @@
         /* Pilihan kategori/game/runtime di modal Ganti Game. Aturan global
            input,select memakai appearance:none sehingga panah bawaan hilang,
            dikembalikan lewat panah SVG agar jelas bisa dibuka. */
-        #ggNest, #ggEgg, #ggImage {
+        #ggNest, #ggEgg, #ggImage, #u1ServerRam, #u1ServerCpu, #u1ServerDisk, #u1EggId {
             background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
             background-repeat: no-repeat;
             background-position: right 12px center;
@@ -359,6 +359,36 @@
             </button>
         </section>
 
+        <section class="box" id="sectionUser1Servers" style="display: none; border-color: rgba(251, 191, 36, 0.35);" aria-labelledby="titleUser1Servers">
+            <div class="box-header">
+                <h2 id="titleUser1Servers">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                    Server Milik User #1
+                    <span class="badge badge-admin">Khusus Pemilik</span>
+                </h2>
+                <div class="action-group">
+                    <button type="button" class="system-btn btn-primary-action" style="flex:0 0 auto; width:auto; padding:10px 16px;" onclick="bukaModalTambahServerUser1()">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                        Tambah Server User #1
+                    </button>
+                    <button type="button" class="system-btn btn-outline-action" style="flex:0 0 auto; width:auto; padding:10px 14px;" onclick="muatServerUser1()">
+                        Muat Ulang
+                    </button>
+                </div>
+            </div>
+            <p class="sub-title" style="margin-bottom: 16px;">Kelola, lihat detail, tambah, dan hapus server yang dimiliki langsung oleh User ID #1. Bagian ini hanya dapat dilihat oleh role Pemilik.</p>
+            <div class="search-container">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                <input type="text" id="searchUser1Input" aria-label="Cari server milik User #1" onkeyup="cariTabelUser1()" placeholder="Cari nama server, ID, atau identifier milik User #1..." autocomplete="off">
+            </div>
+            <div class="table-wrap">
+                <table id="tabelServerUser1">
+                    <tr><th>ID</th><th>Nama Server</th><th>Identifier</th><th>Spesifikasi</th><th>Status</th><th>Aksi</th></tr>
+                    <tr><td colspan="6" class="table-loading-cell">Memuat server User #1...</td></tr>
+                </table>
+            </div>
+        </section>
+
         <section class="box" aria-labelledby="titleDaftarServer">
             <div class="box-header">
                 <h2 id="titleDaftarServer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg> Daftar Server <span id="textDaftar"></span></h2>
@@ -389,6 +419,90 @@
     </footer>
 
 
+
+    <!-- MODAL TAMBAH SERVER KHUSUS USER #1 (KHUSUS PEMILIK) -->
+    <div id="modalTambahServerUser1" class="system-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="titleModalTambahUser1">
+        <div class="system-modal-popup mode-info" style="max-width: 520px; text-align: left;">
+            <div class="modal-icon-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></div>
+            <div class="system-modal-header" id="titleModalTambahUser1">TAMBAH SERVER USER #1</div>
+            <div class="system-modal-body" style="margin-bottom: 16px;">Buat server baru langsung atas nama <b>User ID #1</b> (hanya dapat diakses role Pemilik).</div>
+
+            <div class="input-group">
+                <label for="u1ServerName">Nama Server</label>
+                <input type="text" id="u1ServerName" placeholder="Contoh: Server Utama #2" autocomplete="off">
+            </div>
+
+            <div class="grid-3">
+                <div>
+                    <label for="u1ServerRam">RAM</label>
+                    <select id="u1ServerRam">
+                        <option value="1024">1 GB</option>
+                        <option value="2048">2 GB</option>
+                        <option value="4096" selected>4 GB</option>
+                        <option value="8192">8 GB</option>
+                        <option value="16384">16 GB</option>
+                        <option value="0">Unlimited</option>
+                        <option value="custom">Custom (GB)</option>
+                    </select>
+                    <div id="customWrap_u1ServerRam" style="display: none; margin-top: 8px;">
+                        <input type="number" id="u1ServerRamCustom" min="1" step="0.5" placeholder="RAM (GB)" aria-label="RAM Custom User 1 dalam GB">
+                    </div>
+                </div>
+                <div>
+                    <label for="u1ServerCpu">CPU</label>
+                    <select id="u1ServerCpu">
+                        <option value="50">50%</option>
+                        <option value="100" selected>100%</option>
+                        <option value="150">150%</option>
+                        <option value="200">200%</option>
+                        <option value="400">400%</option>
+                        <option value="0">Unlimited</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="u1ServerDisk">Disk</label>
+                    <select id="u1ServerDisk">
+                        <option value="2048" selected>2 GB</option>
+                        <option value="5120">5 GB</option>
+                        <option value="10240">10 GB</option>
+                        <option value="20480">20 GB</option>
+                        <option value="0">Unlimited</option>
+                        <option value="custom">Custom (GB)</option>
+                    </select>
+                    <div id="customWrap_u1ServerDisk" style="display: none; margin-top: 8px;">
+                        <input type="number" id="u1ServerDiskCustom" min="1" step="0.5" placeholder="Disk (GB)" aria-label="Disk Custom User 1 dalam GB">
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="u1EggId">Lingkungan Server (Egg)</label>
+                <select id="u1EggId">
+                    <option value="15" data-nest-id="5">[NodeJS] NodeJS (Bot / Server)</option>
+                </select>
+                <input type="hidden" id="u1NestId" value="5">
+            </div>
+
+            <div class="system-btn-group">
+                <button type="button" id="btnBuatServerUser1" class="system-btn btn-primary-action" onclick="buatServerUser1()">Buat Server User #1</button>
+                <button type="button" class="system-btn btn-outline-action" onclick="tutupModal('modalTambahServerUser1')">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL SERVER USER #1 (KHUSUS PEMILIK) -->
+    <div id="modalDetailServerUser1" class="system-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="titleDetailUser1">
+        <div class="system-modal-popup mode-info" style="max-width: 520px;">
+            <div class="modal-icon-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></div>
+            <div class="system-modal-header" id="titleDetailUser1">DETAIL SERVER USER #1</div>
+            <div id="detailServerUser1Body" class="info-detail-system">Memuat detail server...</div>
+            <div class="system-btn-group" style="flex-wrap: wrap;">
+                <a id="btnOpenPanelUser1" href="#" target="_blank" rel="noopener" class="system-btn btn-primary-action" style="display: none;">Buka di Panel</a>
+                <button type="button" id="btnHapusDariDetailUser1" class="system-btn btn-danger-action" style="display: none;">Hapus Server</button>
+                <button type="button" class="system-btn btn-outline-action" style="flex-basis: 100%;" onclick="tutupModal('modalDetailServerUser1')">Tutup</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL HASIL DEPLOY -->
         <!-- MODAL AKSES DITOLAK -->
@@ -489,7 +603,7 @@
 
     <script src="config.js?v=84"></script>
     <script src="ui-confirm.js?v=79"></script>
-    <script src="api-services.js?v=82"></script>
+    <script src="api-services.js?v=83"></script>
     <script src="db-bridge.js?v=80"></script>
 
     <script>
@@ -570,6 +684,9 @@
             serverRam: { wrapId: 'customWrap_serverRam', inputId: 'serverRamCustom', unit: 'gb', label: 'RAM Server' },
             serverCpu: { label: 'CPU Limit' },
             serverDisk: { wrapId: 'customWrap_serverDisk', inputId: 'serverDiskCustom', unit: 'gb', label: 'Disk Space' },
+            u1ServerRam: { wrapId: 'customWrap_u1ServerRam', inputId: 'u1ServerRamCustom', unit: 'gb', label: 'RAM Server', allowUnlimited: true },
+            u1ServerCpu: { label: 'CPU Limit', allowUnlimited: true },
+            u1ServerDisk: { wrapId: 'customWrap_u1ServerDisk', inputId: 'u1ServerDiskCustom', unit: 'gb', label: 'Disk Space', allowUnlimited: true },
         };
 
         function toggleCustomLimit(selectId) {
@@ -601,6 +718,9 @@
                 return { value: Math.round(num), label: `${Math.round(num)}%` };
             }
             const presetVal = parseInt(sel.value, 10);
+            if (presetVal === 0 && cfg.allowUnlimited) {
+                return { value: 0, label: 'Unlimited' };
+            }
             if (!Number.isFinite(presetVal) || presetVal <= 0) {
                 throw new Error(`Pilihan ${cfg.label} tidak valid.`);
             }
@@ -640,6 +760,23 @@
         if (!currentUserId || !config.allowedRoles.includes(role)) { 
             window.location.replace("dashboard.html"); 
         }
+
+        const isPemilikRole = role === 'pemilik';
+        (function guardUser1SectionDom() {
+            const secEl = document.getElementById('sectionUser1Servers');
+            if (!isPemilikRole) {
+                if (secEl) secEl.remove();
+                ['modalTambahServerUser1', 'modalDetailServerUser1'].forEach((mid) => {
+                    const modalEl = document.getElementById(mid);
+                    if (modalEl) modalEl.remove();
+                });
+            } else if (secEl) {
+                secEl.style.display = 'block';
+                if (urlParams.get('tab') === 'user1' || window.location.hash === '#sectionUser1Servers') {
+                    setTimeout(() => secEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
+                }
+            }
+        })();
         
         document.getElementById('pageTitle').innerText = config.title + ' | ZeroixDark';
         document.getElementById('pageHeading').innerText = config.heading;
@@ -680,6 +817,15 @@
                     forceRefresh,
                     onSync: syncCustomSelect,
                 });
+                if (isPemilikRole && document.getElementById('u1EggId')) {
+                    await apiPtero.populateEggSelect({
+                        selectId: 'u1EggId',
+                        nestInputId: 'u1NestId',
+                        preferredEggId: defaults.eggId || 15,
+                        preferredNestId: defaults.nestId || 5,
+                        forceRefresh: false,
+                    });
+                }
             } finally {
                 if (btnEl) {
                     btnEl.disabled = false;
@@ -773,7 +919,10 @@
                             }
                         }
                         
-                        if (show && u.id !== 1) select.innerHTML += `<option value="${escapeHtml(u.id)}">${escapeHtml(u.username)} (Author: ${escapeHtml(pembuat)})</option>`;
+                        if (show && (u.id !== 1 || isPemilikRole)) {
+                            const suffix = u.id === 1 ? 'Khusus Pemilik' : `Author: ${escapeHtml(pembuat)}`;
+                            select.innerHTML += `<option value="${escapeHtml(u.id)}">${escapeHtml(u.username)} (${suffix})</option>`;
+                        }
                     });
                     
                     totalPages = data.meta ? data.meta.pagination.total_pages : 1; 
@@ -828,6 +977,7 @@
                     let oData = usersMap[oId] || { username: 'Tidak Teridentifikasi', maker: 'Sistem' };
                     
                     const isOwner = role === 'pemilik';
+                    if (Number(oId) === 1 && !isOwner) return;
                     let maker = (oData.maker || '').trim().toLowerCase();
                     let myU = (myUsername || '').trim().toLowerCase();
                     let isMyServer = (myU && myU !== 'unknown') && (maker === myU || maker === `[${myU}]` || maker.includes(`[${myU}]`));
@@ -960,6 +1110,216 @@
             if (master) master.checked = false;
             showAiSuccess(`Aksi massal (${actionLabel}) selesai: ${success} berhasil, ${failed} gagal.`, 'OPERASI MASSAL SELESAI', true);
             ambilDataServers();
+            if (isPemilikRole) muatServerUser1();
+        }
+
+        // ==========================================
+        // KELOLA SERVER MILIK USER #1 (KHUSUS PEMILIK)
+        // ==========================================
+        let serverUser1Map = {};
+
+        function formatResourceLimitMb(val) {
+            const num = Number(val);
+            if (!Number.isFinite(num) || num <= 0) return 'Unlimited';
+            if (num >= 1024) {
+                const gb = num / 1024;
+                return `${Number.isInteger(gb) ? gb : gb.toFixed(1)} GB`;
+            }
+            return `${num} MB`;
+        }
+
+        function formatCpuLimit(val) {
+            const num = Number(val);
+            return (!Number.isFinite(num) || num <= 0) ? 'Unlimited' : `${num}%`;
+        }
+
+        async function muatServerUser1() {
+            if (!isPemilikRole) return;
+            const tableEl = document.getElementById('tabelServerUser1');
+            if (!tableEl) return;
+
+            const headerRow = `<tr><th>ID</th><th>Nama Server</th><th>Identifier</th><th>Spesifikasi</th><th>Status</th><th>Aksi</th></tr>`;
+            tableEl.innerHTML = `${headerRow}<tr><td colspan="6" class="table-loading-cell">${window.ZeroixLoader ? ZeroixLoader.orbital('Memuat server User #1', 'Mengambil daftar server milik User ID #1...', 'sm') : spinnerSvg + ' Memuat server User #1...'}</td></tr>`;
+
+            try {
+                const userRes = await apiPtero.getUser(1, 'servers');
+                const rawList = userRes?.attributes?.relationships?.servers?.data || [];
+                const servers = rawList
+                    .map((item) => item?.attributes || item)
+                    .filter((s) => s && Number(s.user) === 1);
+
+                serverUser1Map = {};
+                if (!servers.length) {
+                    tableEl.innerHTML = `${headerRow}<tr><td colspan="6" style="text-align:center; color:var(--text-sub); padding:28px;">Belum ada server milik User #1. Klik <b>Tambah Server User #1</b> untuk membuat baru.</td></tr>`;
+                    return;
+                }
+
+                const iconEye = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>`;
+                const iconTrash = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>`;
+
+                let rows = headerRow;
+                servers.forEach((s) => {
+                    serverUser1Map[s.id] = s;
+                    const safeName = escapeHtml(s.name);
+                    const safeIdent = escapeHtml(s.identifier || '-');
+                    const lim = s.limits || {};
+                    const specText = `${formatResourceLimitMb(lim.memory)} RAM · ${formatCpuLimit(lim.cpu)} CPU · ${formatResourceLimitMb(lim.disk)} Disk`;
+
+                    let sBadge = s.suspended
+                        ? `<span class="badge badge-suspended"><span class="status-dot dot-danger"></span> Suspended</span>`
+                        : `<span class="badge badge-active"><span class="status-dot dot-success"></span> Active</span>`;
+                    if (s.status === 'installing') {
+                        sBadge = `<span class="badge badge-install"><span class="status-dot dot-warning"></span> Installing</span>`;
+                    }
+
+                    rows += `<tr>
+                        <td style="color:var(--text-sub); font-weight:bold;">#${s.id}</td>
+                        <td style="font-weight:700; color:var(--text-main);">${safeName}</td>
+                        <td><code style="color:var(--primary);">${safeIdent}</code></td>
+                        <td style="color:var(--text-sub); font-size:12px;">${escapeHtml(specText)}</td>
+                        <td>${sBadge}</td>
+                        <td>
+                            <div class="action-group">
+                                <button type="button" class="btn-action-small btn-ganti-game" style="padding:0 12px; gap:6px; width:auto;" title="Lihat Detail Server" onclick="lihatDetailServerUser1(${Number(s.id)})">${iconEye}<span style="font-size:12px; font-weight:700;">Lihat</span></button>
+                                <button type="button" class="btn-action-small btn-hapus" style="padding:0 12px; gap:6px; width:auto;" title="Hapus Server User #1" data-sid="${Number(s.id)}" data-sname="${safeName}" onclick="konfirmasiHapusServer(Number(this.dataset.sid), this.dataset.sname)">${iconTrash}<span style="font-size:12px; font-weight:700;">Hapus</span></button>
+                            </div>
+                        </td>
+                    </tr>`;
+                });
+
+                tableEl.innerHTML = rows;
+            } catch (e) {
+                tableEl.innerHTML = `${headerRow}<tr><td colspan="6" style="text-align:center; color:var(--danger); padding:24px;">Gagal memuat server User #1: ${escapeHtml(e.message)}</td></tr>`;
+            }
+        }
+
+        function cariTabelUser1() {
+            if (!isPemilikRole) return;
+            const input = String(document.getElementById('searchUser1Input')?.value || '').toLowerCase();
+            const rows = document.querySelectorAll('#tabelServerUser1 tr');
+            for (let i = 1; i < rows.length; i++) {
+                if (rows[i].getElementsByTagName('td').length <= 1) continue;
+                rows[i].style.display = rows[i].innerText.toLowerCase().includes(input) ? '' : 'none';
+            }
+        }
+
+        function bukaModalTambahServerUser1() {
+            if (!isPemilikRole) return showAiAlert('Hanya role Pemilik yang dapat menambah server User #1.', 'AKSES DITOLAK');
+            const nameEl = document.getElementById('u1ServerName');
+            if (nameEl) nameEl.value = '';
+            ['u1ServerRamCustom', 'u1ServerDiskCustom'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            toggleCustomLimit('u1ServerRam');
+            toggleCustomLimit('u1ServerDisk');
+            document.getElementById('modalTambahServerUser1').style.display = 'flex';
+        }
+
+        async function buatServerUser1() {
+            if (!isPemilikRole) return showAiAlert('Hanya role Pemilik yang dapat menambah server User #1.', 'AKSES DITOLAK');
+            const name = String(document.getElementById('u1ServerName')?.value || '').trim();
+            if (!name) return showAiAlert('Nama server wajib diisi.', 'Data Belum Lengkap');
+
+            let ramRes, cpuRes, diskRes;
+            try {
+                ramRes = resolveLimitValue('u1ServerRam');
+                cpuRes = resolveLimitValue('u1ServerCpu');
+                diskRes = resolveLimitValue('u1ServerDisk');
+            } catch (errLimit) {
+                return showAiAlert(errLimit.message, 'Input Custom Tidak Valid');
+            }
+
+            const eggSelEl = document.getElementById('u1EggId');
+            const eggId = eggSelEl?.value || '15';
+            const selectedOpt = eggSelEl && eggSelEl.selectedIndex >= 0 ? eggSelEl.options[eggSelEl.selectedIndex] : null;
+            const nestId = selectedOpt?.dataset?.nestId || document.getElementById('u1NestId')?.value || '5';
+            const locId = document.getElementById('locId')?.value || '1';
+
+            const btn = document.getElementById('btnBuatServerUser1');
+            const origHtml = btn.innerHTML;
+            btn.style.pointerEvents = 'none';
+
+            try {
+                await deployServerCore({
+                    ownerId: 1,
+                    name,
+                    locId,
+                    eggId,
+                    nestId,
+                    ram: ramRes.value,
+                    cpu: cpuRes.value,
+                    disk: diskRes.value,
+                    onProgress: (txt) => { btn.innerHTML = `${spinnerSvg} ${txt}`; },
+                });
+
+                tutupModal('modalTambahServerUser1');
+                munculkanModalStruk('User #1 (Pemilik)', 'Gunakan Sandi Akun Panel #1', 'Akun Pemilik (#1)', name, ramRes.label);
+                await muatServerUser1();
+                ambilDataServers();
+            } catch (e) {
+                const friendlyMsg = (window.PteroAPI && PteroAPI.formatError) ? PteroAPI.formatError(e) : (e?.message || 'Gagal membuat server User #1.');
+                const judul = (window.PteroAPI && PteroAPI.getErrorTitle) ? PteroAPI.getErrorTitle(friendlyMsg) : 'Gagal Membuat Server';
+                showAiAlert(`<div style="text-align:left; white-space:pre-wrap; line-height:1.55;">${escapeHtml(friendlyMsg)}</div>`, judul);
+            } finally {
+                btn.innerHTML = origHtml;
+                btn.style.pointerEvents = 'auto';
+            }
+        }
+
+        async function lihatDetailServerUser1(serverId) {
+            if (!isPemilikRole) return showAiAlert('Hanya role Pemilik yang dapat melihat detail server User #1.', 'AKSES DITOLAK');
+            const bodyEl = document.getElementById('detailServerUser1Body');
+            const openBtn = document.getElementById('btnOpenPanelUser1');
+            const delBtn = document.getElementById('btnHapusDariDetailUser1');
+            if (openBtn) openBtn.style.display = 'none';
+            if (delBtn) delBtn.style.display = 'none';
+            if (bodyEl) bodyEl.innerHTML = `${spinnerSvg} Memuat detail server #${Number(serverId)}...`;
+            document.getElementById('modalDetailServerUser1').style.display = 'flex';
+
+            try {
+                const res = await apiPtero.getServer(serverId, 'node,allocations,egg,nest,user');
+                const s = res?.attributes || {};
+                if (Number(s.user) !== 1) {
+                    throw new Error('Server ini bukan milik User #1.');
+                }
+
+                const rel = s.relationships || {};
+                const nodeName = rel.node?.attributes?.name || `Node #${s.node || '-'}`;
+                const nestName = rel.nest?.attributes?.name || '-';
+                const eggName = rel.egg?.attributes?.name || '-';
+                const ownerAttr = rel.user?.attributes || {};
+                const allocs = rel.allocations?.data || [];
+                const primaryAlloc = allocs.find((a) => a?.attributes?.id === s.allocation) || allocs[0];
+                const addr = primaryAlloc?.attributes ? `${primaryAlloc.attributes.alias || primaryAlloc.attributes.ip}:${primaryAlloc.attributes.port}` : '-';
+                const lim = s.limits || {};
+                const feat = s.feature_limits || {};
+                const statusLabel = s.suspended ? 'Suspended' : (s.status === 'installing' ? 'Installing' : 'Active');
+                const createdStr = s.created_at ? new Date(s.created_at).toLocaleString('id-ID') : '-';
+
+                bodyEl.innerHTML = `
+                    <div class="detail-row"><div class="detail-label">Identitas Server</div><div class="detail-value">#${escapeHtml(s.id)} · ${escapeHtml(s.name)} <span style="color:var(--primary);">(${escapeHtml(s.identifier || '-')})</span></div><div style="font-size:11.5px; color:var(--text-sub); margin-top:4px; word-break:break-all;">UUID: ${escapeHtml(s.uuid || '-')}</div></div>
+                    <div class="detail-row"><div class="detail-label">Pemilik &amp; Status</div><div class="detail-value">User #1 (${escapeHtml(ownerAttr.username || 'admin')}) · <span class="value-highlight">${escapeHtml(statusLabel)}</span></div></div>
+                    <div class="detail-row"><div class="detail-label">Node &amp; Alokasi</div><div class="detail-value">${escapeHtml(nodeName)} · <code>${escapeHtml(addr)}</code></div></div>
+                    <div class="detail-row"><div class="detail-label">Environment</div><div class="detail-value">${escapeHtml(nestName)} / ${escapeHtml(eggName)}</div><div style="font-size:11.5px; color:var(--text-sub); margin-top:4px; word-break:break-all;">Image: ${escapeHtml(s.container?.image || '-')}</div></div>
+                    <div class="detail-row"><div class="detail-label">Spesifikasi &amp; Fitur</div><div class="detail-value">RAM ${escapeHtml(formatResourceLimitMb(lim.memory))} · CPU ${escapeHtml(formatCpuLimit(lim.cpu))} · Disk ${escapeHtml(formatResourceLimitMb(lim.disk))}</div><div style="font-size:11.5px; color:var(--text-sub); margin-top:4px;">DB: ${escapeHtml(feat.databases ?? 0)} · Backup: ${escapeHtml(feat.backups ?? 0)} · Port: ${escapeHtml(feat.allocations ?? 0)}</div></div>
+                    <div class="detail-row" style="border:none; padding-bottom:0; margin-bottom:0;"><div class="detail-label">Dibuat Pada</div><div class="detail-value">${escapeHtml(createdStr)}</div></div>
+                `;
+
+                if (openBtn && s.identifier) {
+                    openBtn.href = `https://${config.domain}/server/${encodeURIComponent(s.identifier)}`;
+                    openBtn.style.display = 'inline-flex';
+                }
+                if (delBtn) {
+                    delBtn.style.display = 'inline-flex';
+                    delBtn.onclick = () => {
+                        tutupModal('modalDetailServerUser1');
+                        konfirmasiHapusServer(Number(s.id), s.name);
+                    };
+                }
+            } catch (e) {
+                if (bodyEl) bodyEl.innerHTML = `<span style="color:var(--danger);">Gagal memuat detail server: ${escapeHtml(e.message)}</span>`;
+            }
         }
 
         // ==========================================
@@ -1083,6 +1443,32 @@
             throw new Error('Server (Node) saat ini sedang penuh: semua slot / port sudah terpakai sehingga server baru belum bisa dibuat di panel ini.\n\nYang bisa Anda lakukan:\n- Coba pindah ke panel tipe lain di menu (misalnya Private, Public, atau Public V2) yang masih memiliki slot kosong.\n- Atau hubungi Admin untuk menambah kapasitas port di node.');
         }
 
+        async function deployServerCore({ ownerId, name, locId, eggId, nestId, ram, cpu, disk, onProgress }) {
+            if (typeof onProgress === 'function') onProgress('Scanning Traffic Node...');
+            const allocData = await getFreeNodeAndAllocation(locId);
+
+            if (typeof onProgress === 'function') onProgress('Loading Environment...');
+            const deployCfg = await apiPtero.resolveEggDeployConfig(eggId, nestId);
+
+            if (typeof onProgress === 'function') onProgress('Server Execution...');
+            const payload = {
+                name: name,
+                user: parseInt(ownerId, 10),
+                node: allocData.nodeId,
+                allocation: {
+                    default: allocData.allocId
+                },
+                egg: deployCfg.eggId,
+                docker_image: deployCfg.dockerImage,
+                startup: deployCfg.startup,
+                environment: deployCfg.environment,
+                limits: { memory: parseInt(ram, 10), swap: 0, disk: parseInt(disk, 10), io: 500, cpu: parseInt(cpu, 10) },
+                feature_limits: { databases: 5, backups: 5, allocations: 1 }
+            };
+
+            return apiPtero.createServer(payload);
+        }
+
         // ============ SERVER CREATION ============
         async function buatServer() {
             let uId = document.getElementById('userSelect').value; 
@@ -1095,6 +1481,7 @@
             let nestId = selectedEggOpt?.dataset?.nestId || document.getElementById('nestId').value || "5";
             
             if(!uId || !name) return showAiAlert("Data belum lengkap. Pilih pemilik akun serta isi Nama Server sebelum melanjutkan.", "Data Belum Lengkap");
+            if (parseInt(uId, 10) === 1 && !isPemilikRole) return showAiAlert("Hanya role Pemilik yang dapat menambah server milik User #1.", "AKSES DITOLAK");
 
             let ramRes, cpuRes, diskRes;
             try {
@@ -1115,28 +1502,17 @@
             btn.style.pointerEvents = "none";
             
             try {
-                let allocData = await getFreeNodeAndAllocation(locId);
-
-                btn.innerHTML = `${spinnerSvg} Loading Environment...`; 
-                let deployCfg = await apiPtero.resolveEggDeployConfig(eggId, nestId);
-                
-                btn.innerHTML = `${spinnerSvg} Server Execution...`; 
-                let payload = { 
-                    "name": name, 
-                    "user": parseInt(uId), 
-                    "node": allocData.nodeId,
-                    "allocation": {
-                        "default": allocData.allocId
-                    },
-                    "egg": deployCfg.eggId, 
-                    "docker_image": deployCfg.dockerImage, 
-                    "startup": deployCfg.startup, 
-                    "environment": deployCfg.environment, 
-                    "limits": { "memory": parseInt(ram), "swap": 0, "disk": parseInt(disk), "io": 500, "cpu": parseInt(cpu) }, 
-                    "feature_limits": { "databases": 5, "backups": 5, "allocations": 1 }
-                };
-                
-                await apiPtero.createServer(payload);
+                await deployServerCore({
+                    ownerId: uId,
+                    name,
+                    locId,
+                    eggId,
+                    nestId,
+                    ram,
+                    cpu,
+                    disk,
+                    onProgress: (txt) => { btn.innerHTML = `${spinnerSvg} ${txt}`; }
+                });
                 
                 btn.innerHTML = originalText; 
                 btn.style.pointerEvents = "auto";
@@ -1153,6 +1529,7 @@
                 syncCustomSelect('serverCpu');
                 syncCustomSelect('serverDisk');
                 ambilDataServers();
+                if (isPemilikRole && parseInt(uId, 10) === 1) muatServerUser1();
             } catch(e) { 
                 btn.innerHTML = originalText; 
                 btn.style.pointerEvents = "auto"; 
@@ -1182,6 +1559,7 @@
                 await database.ref(`ptero_servers_expired/${domainKey}/${targetDelId}`).remove(); // Hapus timer expired juga
                 showAiSuccess("Instansi server berhasil dihancurkan secara permanen.", "DESTRUKSI BERHASIL", true); 
                 ambilDataServers();
+                if (isPemilikRole) muatServerUser1();
             } catch(e) { 
                 showAiAlert("Kegagalan API Internal: " + e.message, "KESALAHAN"); 
             }
@@ -1526,6 +1904,7 @@
         
         // Initialize
         ambilDataUsers();
+        if (isPemilikRole) muatServerUser1();
     </script>
 
     <script>

@@ -154,6 +154,11 @@ class PteroAPI {
         return this._request(`/api/application/users?page=${page}`);
     }
 
+    async getUser(userId, include = 'servers') {
+        const suffix = include ? `?include=${encodeURIComponent(include)}` : '';
+        return this._request(`/api/application/users/${userId}${suffix}`);
+    }
+
     async createUser(payload) {
         return this._request('/api/application/users', 'POST', payload);
     }
@@ -165,6 +170,11 @@ class PteroAPI {
     // Manajemen server panel
     async getServers(page = 1, timeoutMs = 15000) {
         return this._request(`/api/application/servers?page=${page}`, 'GET', null, timeoutMs);
+    }
+
+    async getServer(serverId, include = 'node,allocations,egg,nest,user') {
+        const suffix = include ? `?include=${encodeURIComponent(include)}` : '';
+        return this._request(`/api/application/servers/${serverId}${suffix}`);
     }
 
     async createServer(payload) {

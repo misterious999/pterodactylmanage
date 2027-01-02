@@ -508,6 +508,12 @@
                 <span class="link-name">Tambah Server</span>
             </a>
 
+            <a href="manage_ptero_servers.html?mode=public&tab=user1#sectionUser1Servers" id="navSideUser1Servers" class="sidebar-btn" style="display: none;" data-nav="user1-servers" data-tip="Server User #1">
+                <i class="nav-ico ri-vip-crown-line" aria-hidden="true"></i>
+                <span class="link-name">Server User #1</span>
+                <span class="zx-pill-tag">Pemilik</span>
+            </a>
+
             <a href="/store" class="sidebar-btn" data-nav="store" data-tip="Toko Server">
                 <i class="nav-ico ri-shopping-bag-3-line" aria-hidden="true"></i>
                 <span class="link-name">Toko Server</span>
@@ -752,6 +758,7 @@
             <div class="menu-grid">
                 <a href="manage_ptero_users.html?mode=public" class="menu-card card-public"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg><h3>Automasi Deploy (User+Server)</h3></div><p>Pembuatan akun user dan server baru pada Node Publik.</p></a>
                 <a href="manage_ptero_servers.html?mode=public" class="menu-card card-public"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v4h16V5H4zm0 14h16v-4H4v4zm0-7h16v-4H4v4z"/></svg><h3>Alokasi Server Tambahan</h3></div><p>Deploy server Publik tambahan untuk user yang sudah terdaftar.</p></a>
+                <a href="manage_ptero_servers.html?mode=public&tab=user1#sectionUser1Servers" id="cardMenuUser1Servers" class="menu-card card-internal" style="display: none;"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg><h3>Server Milik User #1</h3></div><p>Tambah, lihat detail, dan hapus server milik User ID #1 (Khusus Pemilik).</p></a>
                 <a href="/inbox" class="menu-card card-public"><div class="menu-card-header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 11h-4.18c-.41 1.16-1.51 2-2.82 2s-2.41-.84-2.82-2H5V5h14v9z"/></svg><h3>Kotak Masukan &amp; Saran</h3></div><p>Sampaikan saran penyesuaian web ke Owner dan pantau catatan Surat Peringatan.</p></a>
             </div>
         </section>
@@ -805,7 +812,7 @@
     <div id="modalConfirm" class="system-modal-overlay" role="dialog" aria-modal="true"><div class="system-modal-popup" style="border-top: 3px solid var(--danger);"><svg class="modal-icon danger" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg><h3 style="color: var(--danger);">OTORISASI EKSEKUSI</h3><p id="confirmBody" style="color: var(--text-main); font-size: 13px; margin-bottom: 18px;">Anda akan melakukan pencabutan broadcast. Lanjutkan operasi?</p><div style="display: flex; gap: 10px;"><button type="button" class="btn-action btn-danger" style="margin: 0; flex: 1;" onclick="eksekusiCabutPengumuman()">Eksekusi</button><button type="button" class="btn-batal" style="margin: 0; flex: 1;" onclick="tutupModal('modalConfirm')">Batal</button></div></div></div>
 
     <script src="config.js?v=84"></script>
-    <script src="api-services.js?v=82"></script>
+    <script src="api-services.js?v=83"></script>
     <script src="ui-confirm.js?v=79"></script>
     <script src="db-bridge.js?v=80"></script>
 
@@ -999,11 +1006,13 @@
         // Role-gate untuk menu sidebar agar sinkron dengan hak akses halaman.
         const sideDeployEl = document.getElementById('navSideDeploy');
         const sideAddSrvEl = document.getElementById('navSideAddServer');
+        const sideUser1SrvEl = document.getElementById('navSideUser1Servers');
+        const cardUser1SrvEl = document.getElementById('cardMenuUser1Servers');
         const sideWebUsersEl = document.getElementById('sideNavWebUsers');
         const sideExpiredEl = document.getElementById('sideNavExpired');
         const btnKelolaEl = document.getElementById('btnKelolaToko');
 
-        [sideDeployEl, sideAddSrvEl, sideWebUsersEl, sideExpiredEl, btnKelolaEl].forEach((el) => {
+        [sideDeployEl, sideAddSrvEl, sideUser1SrvEl, sideWebUsersEl, sideExpiredEl, btnKelolaEl].forEach((el) => {
             if (el) el.dataset.roleHidden = '1';
         });
 
@@ -1027,13 +1036,19 @@
             document.getElementById('menuExpired').style.display = 'block';
             document.getElementById('boxPengumumanAdmin').style.display = 'block';
             if (btnKelolaEl) { btnKelolaEl.dataset.roleHidden = '0'; btnKelolaEl.style.display = 'flex'; }
+            if (sideUser1SrvEl) { sideUser1SrvEl.dataset.roleHidden = '0'; sideUser1SrvEl.style.display = 'flex'; }
+            if (cardUser1SrvEl) { cardUser1SrvEl.style.display = 'block'; }
             document.getElementById('titleTotalUser').innerText = 'Total Entitas';
-        } else if (role === 'partner_public') {
+        } else {
+            if (sideUser1SrvEl) sideUser1SrvEl.remove();
+            if (cardUser1SrvEl) cardUser1SrvEl.remove();
+            if (role === 'partner_public') {
             document.getElementById('titleTotalUser').innerText = 'Jaringan Anda';
             document.getElementById('menuExpired').style.display = 'block';
         } else if (role === 'demo') {
             document.getElementById('boxTotalUserPanel').style.display = 'flex';
             document.getElementById('boxOnlineUser').style.display = 'flex';
+        }
         }
 
         const firebaseConfig = { databaseURL: GlobalConfig.getFirebaseUrl() };
@@ -1356,6 +1371,7 @@
                         const milikJaringan = {};
                         panelUsers.forEach((row) => {
                             const a = row.attributes || {};
+                            if (Number(a.id) === 1 && role !== 'pemilik') return;
                             if (termasukJaringan(namaPembuatPanelUser(a))) {
                                 nUsr++;
                                 milikJaringan[a.id] = true;
@@ -1363,6 +1379,7 @@
                         });
                         const panelServers = await kumpulkanHalaman((pg) => p.api.getServers(pg, 15000));
                         panelServers.forEach((row) => {
+                            if (Number(row.attributes && row.attributes.user) === 1 && role !== 'pemilik') return;
                             if (milikJaringan[row.attributes && row.attributes.user]) nSrv++;
                         });
                     }

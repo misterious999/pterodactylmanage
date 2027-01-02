@@ -563,7 +563,23 @@ async function authorizeDbWrite(rel, method, body, sess, env) {
     if (top === 'support_tickets') return isPemilik ? { ok: true, body } : { error: 'Hanya pemilik yang boleh mengelola tiket bantuan.', status: 403 };
     if (top === 'store_stats') return isPemilik ? { ok: true, body } : { error: 'Statistik dikunci.', status: 403 };
     if (PTERO_BOOKKEEPING_NODES.has(top)) {
-        return sess.r === 'demo' ? { error: 'Sesi Demo tidak memiliki otorisasi modifikasi.', status: 403 } : { ok: true, body };
+        if (sess.r === 'demo') return { error: 'Sesi Demo tidak memiliki otorisasi modifikasi.', status: 403 };
+        if (!isPemilik && top === 'ptero_users_expired' && seg.length >= 3 && String(seg[2]) === '1') {
+            return { error: 'Akses ditolak: User #1 hanya dapat dikelola oleh role pemilik.', status: 403 };
+        }
+        if (!isPemilik && top === 'ptero_servers_expired' && seg.length >= 3) {
+            const domainKey = String(seg[1] || '');
+            const srvId = String(seg[2] || '');
+            const matchedPanel = Object.values(PANELS).find((p) => p.host.replace(/\./g, '_') === domainKey);
+            const panelKey = matchedPanel && env[matchedPanel.key];
+            if (matchedPanel && panelKey && /^\d+$/.test(srvId)) {
+                const isU1 = await isUserOneOwnedServer(matchedPanel.host, panelKey, srvId);
+                if (isU1) {
+                    return { error: 'Akses ditolak: Server milik User #1 hanya dapat dikelola oleh role pemilik.', status: 403 };
+                }
+            }
+        }
+        return { ok: true, body };
     }
     return { error: `Menulis node "${top}" tanpa otorisasi tidak diizinkan.`, status: 403 };
 }
@@ -792,9 +808,20 @@ async function coreGateway(request, env, origin, cors) {
             return reply('Target URL not allowed', 403, cors);
         }
 
+        // 3b. Proteksi User #1 & server milik User #1: hanya role pemilik yang boleh tambah, lihat, ubah, atau hapus
+        let preReadBodyText;
+        if (role !== 'pemilik') {
+            const guard = await enforceUserOneProxyGuard(request, target, apiKey, cors);
+            if (guard.blocked) return guard.response;
+            preReadBodyText = guard.bodyText;
+        }
+
         // 4. Teruskan ke Pterodactyl dengan API key rahasia
         const hasBody = request.method !== 'GET';
         try {
+            const bodyToSend = hasBody
+                ? (preReadBodyText !== undefined ? preReadBodyText : await request.text())
+                : undefined;
             const upstream = await fetch(target.toString(), {
                 method: request.method,
                 headers: {
@@ -802,19 +829,137 @@ async function coreGateway(request, env, origin, cors) {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${apiKey}`,
                 },
-                body: hasBody ? await request.text() : undefined,
+                body: bodyToSend,
                 redirect: 'manual', // jangan ikuti redirect, supaya key tidak terbawa ke domain lain
             });
-            return new Response(await upstream.text(), {
+            const upstreamText = await upstream.text();
+            const ctype = upstream.headers.get('Content-Type') || 'application/json';
+            if (role !== 'pemilik' && upstream.ok && upstreamText && ctype.toLowerCase().includes('json')) {
+                const filtered = sanitizeUserOneProxyResponse(target.pathname, upstreamText, cors);
+                if (filtered.blocked) return filtered.response;
+                if (filtered.text !== undefined) {
+                    return new Response(filtered.text, {
+                        status: upstream.status,
+                        headers: { ...cors, 'Content-Type': ctype },
+                    });
+                }
+            }
+            return new Response(upstreamText, {
                 status: upstream.status,
                 headers: {
                     ...cors,
-                    'Content-Type': upstream.headers.get('Content-Type') || 'application/json',
+                    'Content-Type': ctype,
                 },
             });
         } catch (error) {
             return reply(error.message, 502, cors);
         }
+}
+
+async function isUserOneOwnedServer(panelHost, apiKey, serverIdOrExternal, isExternal = false) {
+    const path = isExternal
+        ? `/api/application/servers/external/${encodeURIComponent(serverIdOrExternal)}`
+        : `/api/application/servers/${encodeURIComponent(serverIdOrExternal)}`;
+    try {
+        const res = await fetch(`https://${panelHost}${path}`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+            redirect: 'manual',
+        });
+        if (!res.ok) return false;
+        const json = await res.json().catch(() => null);
+        return Number(json?.attributes?.user) === 1;
+    } catch {
+        return false;
+    }
+}
+
+async function enforceUserOneProxyGuard(request, target, apiKey, cors) {
+    const subPath = target.pathname.replace(/^\/api\/application/, '');
+
+    if (/^\/users\/1(?:\/|$)/.test(subPath)) {
+        return { blocked: true, response: reply('Akses ditolak: User #1 hanya dapat diakses oleh role pemilik.', 403, cors) };
+    }
+
+    let bodyText;
+    if (request.method === 'POST' && /^\/servers\/?$/.test(subPath)) {
+        bodyText = await request.text();
+        let parsed = null;
+        try { parsed = JSON.parse(bodyText); } catch { /* body non-JSON diteruskan apa adanya */ }
+        if (parsed && Number(parsed.user) === 1) {
+            return { blocked: true, response: reply('Akses ditolak: Hanya role pemilik yang dapat menambah server milik User #1.', 403, cors) };
+        }
+    }
+
+    const extMatch = subPath.match(/^\/servers\/external\/([^/]+)(?:\/|$)/);
+    if (extMatch) {
+        if (await isUserOneOwnedServer(target.hostname, apiKey, extMatch[1], true)) {
+            return { blocked: true, response: reply('Akses ditolak: Server milik User #1 hanya dapat dilihat atau dikelola oleh role pemilik.', 403, cors) };
+        }
+    } else {
+        const srvMatch = subPath.match(/^\/servers\/(\d+)(?:\/|$)/);
+        if (srvMatch && await isUserOneOwnedServer(target.hostname, apiKey, srvMatch[1], false)) {
+            return { blocked: true, response: reply('Akses ditolak: Server milik User #1 hanya dapat dilihat atau dikelola oleh role pemilik.', 403, cors) };
+        }
+    }
+
+    return { blocked: false, bodyText };
+}
+
+function stripUserOneFromRelationships(node) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+        node.forEach(stripUserOneFromRelationships);
+        return;
+    }
+    if (Array.isArray(node.data)) {
+        node.data.forEach(stripUserOneFromRelationships);
+    }
+    if (node.attributes && typeof node.attributes === 'object') {
+        stripUserOneFromRelationships(node.attributes);
+    }
+    if (node.relationships && typeof node.relationships === 'object') {
+        const rel = node.relationships;
+        if (rel.servers && Array.isArray(rel.servers.data)) {
+            rel.servers.data = rel.servers.data.filter((s) => Number(s?.attributes?.user) !== 1);
+        }
+        if (rel.server && rel.server.attributes && Number(rel.server.attributes.user) === 1) {
+            rel.server = null;
+        }
+        Object.values(rel).forEach(stripUserOneFromRelationships);
+    }
+}
+
+function sanitizeUserOneProxyResponse(pathname, rawText, cors) {
+    let payload;
+    try { payload = JSON.parse(rawText); } catch { return { blocked: false }; }
+    if (!payload || typeof payload !== 'object') return { blocked: false };
+
+    const subPath = pathname.replace(/^\/api\/application/, '');
+    if (/^\/users\/external\/[^/]+\/?$/.test(subPath) && Number(payload?.attributes?.id) === 1) {
+        return { blocked: true, response: reply('Akses ditolak: User #1 hanya dapat diakses oleh role pemilik.', 403, cors) };
+    }
+
+    if (Array.isArray(payload.data)) {
+        const origLen = payload.data.length;
+        if (/^\/users\/?$/.test(subPath)) {
+            payload.data = payload.data.filter((u) => Number(u?.attributes?.id) !== 1);
+        } else if (/^\/servers\/?$/.test(subPath)) {
+            payload.data = payload.data.filter((s) => Number(s?.attributes?.user) !== 1);
+        }
+        const removed = origLen - payload.data.length;
+        if (removed > 0 && payload.meta && payload.meta.pagination) {
+            if (typeof payload.meta.pagination.count === 'number') {
+                payload.meta.pagination.count = Math.max(0, payload.meta.pagination.count - removed);
+            }
+            if (typeof payload.meta.pagination.total === 'number') {
+                payload.meta.pagination.total = Math.max(0, payload.meta.pagination.total - removed);
+            }
+        }
+    }
+
+    stripUserOneFromRelationships(payload);
+    return { blocked: false, text: JSON.stringify(payload) };
 }
 
 // Dijalankan otomatis oleh Cron Trigger (Settings -> Triggers -> Cron, misal: */5 * * * *)

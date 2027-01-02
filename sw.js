@@ -1,5 +1,5 @@
 /* ZeroixDark PWA Service Worker */
-const CACHE_NAME = 'zeroixdark-v120';
+const CACHE_NAME = 'zeroixdark-v121';
 
 const PRECACHE_ASSETS = [
     '/manifest.json',
@@ -9,7 +9,7 @@ const PRECACHE_ASSETS = [
     '/config.js?v=84',
     '/ui-confirm.js?v=79',
     '/db-bridge.js?v=80',
-    '/api-services.js?v=82',
+    '/api-services.js?v=83',
     '/page-loader.js?v=82',
     '/motion-fx.js?v=10',
     '/ptero-ui.css?v=11',
